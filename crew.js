@@ -15,7 +15,8 @@ function seat(i){S.act=i;S.dr=S.crew[i].dr;S.tr=S.crew[i].tr;return S}
 function fixCrew(o){if(!o.crew||!o.crew.length){const c=mkCrew('robbie');if(o.dr)c.dr=o.dr;if(o.tr)c.tr=o.tr;c.r=o.races||0;c.w=o.wins||0;o.crew=[c]}o.crew=o.crew.filter(c=>CBY[c.id]);o.act=clamp(o.act||0,0,o.crew.length-1);o.dr=o.crew[o.act].dr;o.tr=o.crew[o.act].tr;return o}
 const cur=()=>S.crew[S.act],fn=id=>CBY[id].n.split(' ')[0];
 /* what a driver brings to one race: pace, mistakes, tyre wear, late charge */
-const HOME=.035,homeK=(f,race)=>FRAMES[f]&&FRAMES[f].hm&&(FRAMES[f].hm==race.ty)?HOME:0;
+/* pro cars are specialists, so their own kind of road is worth twice as much */
+const HOME=.035,homeOf=f=>f.cl==3?.075:HOME,homeK=(f,race)=>FRAMES[f]&&FRAMES[f].hm&&(FRAMES[f].hm==race.ty)?homeOf(FRAMES[f]):0;
 function perk(c,race,f=S.frame){const d=CBY[c.id];return{m:1+(d.b&&d.ty.includes(race.ty)?d.b:0)+(100-FR0)*FRK+legP()-1+homeK(f,race),e:d.e||1,w:d.w||1,late:d.late||0}}
 const pkEst=(p,race)=>p.m*(1+p.late*.25)*(1+race.wear*.18*(1-p.w))*(1+(1-p.e)*.006);
 /* helmets stand in for portraits */

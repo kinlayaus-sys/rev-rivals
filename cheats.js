@@ -5,7 +5,8 @@ const jump=(l,club_)=>{l=Math.max(l,lvl());S.races=Math.max(S.races,60);S.wins=M
 const CODES={
  GHOST:['Straight to the club, in Ghost\'s car',()=>{jump(8,1);S.cash=Math.max(S.cash,5000)}],
  VELVET:['Level 15, ready to race Velvet',()=>{jump(15,1);if(!S.owned.proto){S.owned.proto=1;S.cars.proto={...kitFor('proto',15,[],3),paint:SHOWC.proto,cos:{}}}assign(cur(),'proto');S.cash=Math.max(S.cash,80000)}],
- TOPDOG:['Up one level',()=>{const l=Math.min(20,lvl()+1);if(l>8&&!S.cleared)return'Beat Ghost first, or use his name';S.lv=l;S.rep=Math.max(S.rep,REPL[l-1]);S.races=Math.max(S.races,1);S.board=[];NM=null}],
+ ZERO:['Into the pro scene, in Velvet\'s car',()=>{jump(16,1);S.cup2=S.proSeen=1;S.leg.vel=1;S.owned.velvet=1;S.cars.velvet={...kitFor('velvet',15,['aero','cooling']),paint:RBY.r15.c,cos:{}};for(const q of S.crew)for(const k of DK)q.dr[k]=Math.max(q.dr[k],Math.min(CAP,64));assign(cur(),'velvet');flip(3);S.cash=Math.max(S.cash,150000)}],
+ TOPDOG:['Up one level',()=>{const l=Math.min(30,lvl()+1);if(l>8&&!S.cleared)return'Beat Ghost first, or use his name';if(l>20&&!S.cup2)return'Beat Velvet first, or use a champion\'s name';S.lv=l;S.rep=Math.max(S.rep,REPL[l-1]);S.races=Math.max(S.races,1);S.board=[];NM=null}],
  LUNCHMONEY:['$10,000',()=>{S.cash+=10000}],
  JACKPOT:['$100,000',()=>{S.cash+=100000}],
  FASTFWD:['4× speed in races',()=>{S.leg.kit.ff=1}],
