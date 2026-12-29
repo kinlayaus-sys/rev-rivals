@@ -14,7 +14,7 @@ function carStats(id=S.frame){const Q=carOf(id),F=FRAMES[id],c={...F.s};
 const baseStats=()=>({...FRAMES[S.frame].s});
 const lookOf=eq=>{const o={};for(const k in eq){const m=/(\d+)$/.exec(eq[k]||'');o[k]=m?+m[1]:0}const n=SLOTS.reduce((a,[k])=>a+(o[k]?1:0),0);o.vinyl=n>=2?1+(n-2)%4:0;if(S&&eq===S.eq&&S.cos&&S.cos.vin!==undefined)o.vinyl=S.cos.vin;if(S&&eq===S.eq&&['liv','rear','roof','arch','skirt'].some(k=>(S.cos||{})[k]))o.cos={...S.cos};return o};
 const me=m=>({id:'p',isP:true,name:CBY[cur().id].n,plate:S.name,pk:m?perk(cur(),m):null,color:S.paint,frame:S.frame,car:carStats(),dr:S.dr,look:lookOf(S.eq)});
-const lvl=()=>S.lv||1;const canUp=()=>lvOf(S.rep)>lvl()&&(lvl()<8||!!S.cleared);
+const lvl=()=>S.lv||1;const canDown=()=>!!S.upB&&S.upB.r==S.races&&lvl()>1;const canUp=()=>lvOf(S.rep)>lvl()&&(lvl()<8||!!S.cleared);
 
 const fmtT=s=>{s=Math.max(0,Math.round(s));return s>=3600?Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m':s>=60?Math.floor(s/60)+'m '+(s%60)+'s':s+'s'};
 const raceTime=t=>(t=Math.round(t*10)/10,Math.floor(t/60))+':'+(t%60).toFixed(1).padStart(4,'0');
@@ -137,9 +137,10 @@ function startRace(race){ const R=newRace(race,me(race),Math.floor(Math.random()
  closeM();document.body.style.overflow='hidden';$('#race').hidden=false;wipe();SND.whoosh();$('#race').classList.remove('meet');$('#slam').hidden=$('#ls').hidden=true;$('#race').scrollTop=0;
  $('#quit').textContent='Quit';inert(true);$('#enc').focus({preventScroll:true});$('#rname').textContent=race.n;$('#rsub').textContent=race.laps+' laps, '+(race.rv.length==1?'one on one':'four cars')+(race.tw?'. '+TW[race.tw].t:'');$('#tower').innerHTML='';$('#rpos').innerHTML='';$('#rlap').textContent='';$('#spd').textContent=SPD+'×';camLbl();$('#rfeed').textContent='';
  const rv=RBY[race.rv[Math.floor(Math.random()*race.rv.length)]];setTimeout(()=>{if(RUN&&RUN.R==R)note(R,nk(rv.id)+': "'+(S.leg.runs&&S.races<6?AGAIN[Math.floor(Math.random()*AGAIN.length)]:rv.q[Math.floor(Math.random()*3)])+'"',(R.cars.find(c=>c.e.id==rv.id)||{e:{color:rv.c}}).e.color)},1800);
- placeCars(R);const me_=RUN;$('#rl').classList.remove('off');
+ placeCars(R);const me_=RUN;/* the garage and the race share a 3D canvas. Keep it covered until the first race frame, or the garage shot shows stretched */
+ {const l=$('#rl');l.style.transition='none';l.classList.remove('off');void l.offsetWidth;l.style.transition=''}if(window.G3&&G3.canvas())G3.canvas().style.visibility='hidden';
  /* let the loading card paint before the heavy world build */
- setTimeout(()=>{if(RUN!==me_)return;G3OK=false;try{G3OK=!!(window.G3&&G3.start(R))}catch(e){console.error(e)}if(G3OK){const c=G3.canvas();if(c.parentNode!=$('#rv'))$('#rv').prepend(c)}$('#rc').hidden=G3OK;camLbl();try{drawRace(R,0,SPD)}catch(e){console.error(e)}
+ setTimeout(()=>{if(RUN!==me_)return;G3OK=false;try{G3OK=!!(window.G3&&G3.start(R))}catch(e){console.error(e)}if(G3OK){const c=G3.canvas();if(c.parentNode!=$('#rv'))$('#rv').prepend(c)}$('#rc').hidden=G3OK;camLbl();try{drawRace(R,0,SPD)}catch(e){console.error(e)}if(G3OK)G3.canvas().style.visibility='';
   requestAnimationFrame(()=>{if(RUN!==me_)return;$('#rl').classList.add('off');meetInit();RUN.last=performance.now();RUN.raf=requestAnimationFrame(loop)})},40)}
 function camLbl(){$('#zm').textContent=CAMN[CAMS[CAMI]];$('#vw').textContent=MAPV?'2D':'3D';if(window.G3)G3.setMode(MAPV?'map':CAMS[CAMI]);$('#zm').disabled=MAPV}
 let MAPV=false;
@@ -223,11 +224,12 @@ function endRace(){
 const nextUp=()=>{const l=lvl(),n=REPL[l];if(!n||canUp())return'';const w=Math.ceil((n-S.rep)/100),u=l+1==3?'three new cars':PARTS.filter(p=>p.p&&p.u+1==l+1&&(p.cl||1)==(S.league||1)).map(p=>p.n).slice(0,2).join(' and ')||(l+1==7?'your shot at Ghost':'');return `${(n-S.rep).toLocaleString('en-AU')} cred to level ${l+1}${u?', which unlocks '+u:''}`};
 function count(){const e=$('.win .big');if(!e||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const n=+e.dataset.n,t0=performance.now()+350;let k=-1;(function f(t){if(!e.isConnected)return;const q=clamp((t-t0)/900,0,1),v=Math.round(n*(1-(1-q)**3)/10)*10;e.textContent='+'+money(q>=1?n:v);const s=Math.floor(q*10);if(s!=k&&q>0){k=s;SND.cash()}if(q<1)requestAnimationFrame(f)})(performance.now())}
 /* a new level is a moment: what opened up, and fair warning */
-function levelCard(){const l=lvl(),o=[],ps=PARTS.filter(p=>p.p&&p.u+1==l),ds=CREW.filter(d=>d.lv==l),cs=Object.values(FRAMES).filter(f=>f.lv==l&&!f.slip);
+/* what the next level brings, asked before you commit to it */
+function levelCard(){const l=lvl()+1,o=[],ps=PARTS.filter(p=>p.p&&p.u+1==l),ds=CREW.filter(d=>d.lv==l),cs=Object.values(FRAMES).filter(f=>f.lv==l&&!f.slip);
  if(cs.length)o.push([IC.tyres,cs.length>1?cs.length+' new cars':'A cheap second car',cs.map(f=>f.n).join(', ')]);if(SEATS(l)>SEATS(l-1))o.push([IC.susp,'Another seat','Room for a driver number '+SEATS(l)]);
  if(ds.length)o.push([ds.map(d=>helm(d.id,34)).join(''),ds.length>1?'New drivers for hire':ds[0].n+' is for hire',ds.map(d=>fn(d.id)+': '+d.t.toLowerCase()).join(', ')]);if(ps.length)o.push([IC[ps[0].slot],ps.length+' new part'+(ps.length>1?'s':''),ps.map(p=>p.n).join(', ')]);
- if(l==2)o.push([IC.engine,'Difficulty','Easy pays less, Hard pays more'],[IC.cooling,'Garage upgrades','In the garage, under Upgrades']);if(l==7&&!S.cleared)o.push([IC.nos,'Ghost','He\'ll race you now'+(S.leg.runs?'':', best of three')]);if(l==15)o.push([IC.nos,'Velvet','The club boss will race you now, best of three']);if(S.cleared&&l>=8)o.push([IC.cooling,'Worth more fresh','Starting fresh now gives '+ptsNow()+' points']);
- modal(`<div class="lvc"><p>Street cred</p><div>Level ${l}</div></div><ul class="how lvl">${o.map(([i,t,d])=>`<li><i>${i}</i><span><b>${t}</b>${esc(d)}</span></li>`).join('')}</ul>${goBtn("Let's go",'close')}`)}
+ if(l==2)o.push([IC.engine,'Difficulty','Easy pays less, Hard pays more'],[IC.cooling,'Garage upgrades','In the garage, under Upgrades']);if(l==7&&!S.cleared)o.push([IC.nos,'Ghost','He\'ll race you now'+(S.leg.runs?'':', best of three')]);if(l==15)o.push([IC.nos,'Velvet','The club boss will race you now, best of three']);if(S.cleared&&l>=8)o.push([IC.cooling,'Worth more fresh','Starting fresh gives more points']);
+ modal(`<div class="lvc"><p>Street cred</p><div>Level ${l}</div></div><ul class="how lvl">${o.map(([i,t,d])=>`<li><i>${i}</i><span><b>${t}</b>${esc(d)}</span></li>`).join('')}</ul><p class="dim" style="margin:0 0 14px">Rivals step up too.</p><div class="end2"><button class="btn big" data-a="close">Not yet</button>${goBtn('Rep up','repok')}</div>`)}
 const note2=(t,d)=>{toast(3,`<b>${t}</b><span>${d}</span>`);$('#toast').firstChild.hidden=true};
 const goHome=()=>{tab='career';NM=null;render();window.scrollTo(0,0)};
 /* ===== events ===== */
@@ -264,7 +266,9 @@ document.addEventListener('click',e=>{
  else if(a=='close'){GOT=0;closeM();render();awayShow()}
  else if(a=='go'){if(RUN)return;board();startRace(NM)}
  else if(a=='again'){closeM();NM=applyDiff({...LASTM,tw:null,kd:''},LASTM.dl||0);startRace(NM)}
- else if(a=='repup'){if(canUp()){closeM();tab='career';SND.slam();S.lv=lvl()+1;S.lvOn=S.on||0;S.board=[];S.mine=0;NM=null;save();goHome();levelCard();swing(1)}}
+ else if(a=='repup'){if(canUp()){closeM();goHome();levelCard()}}
+ else if(a=='repok'){if(canUp()){closeM();SND.slam();S.upB={r:S.races,on:S.lvOn||0,board:S.board,bi:S.bi,bf:S.bf};S.lv=lvl()+1;S.lvOn=S.on||0;S.board=[];NM=null;save();goHome();swing(1);note2('Level '+lvl(),'Changed your mind? Tap the level dial before your next race.')}}
+ else if(a=='repback'){if(canDown()){const b=S.upB;delete S.upB;S.lv=lvl()-1;S.lvOn=b.on;S.board=b.board||[];S.bi=b.bi||0;S.bf=b.bf||0;closeM();save();goHome();note2('Back to level '+lvl(),'Rep up again whenever you like.')}}
  else if(a=='reroll'){const c=rollCost();if(S.cash>=c){S.cash-=c;S.bf=0;S.board=[];S.mine=0;NM=null;save();render()}}
  else if(a=='diff'){S.diff=+t.dataset.d;save();render()}
  else if(a=='showdown'){if(!RUN)startRace(showdownMatch())}
@@ -298,7 +302,7 @@ document.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.alt
  if(e.code=='KeyM'){$('#snd').click();return}
  if(RUN){if(e.code=='Space'){e.preventDefault();tap()}else if(e.code=='Enter'&&RUN.meet&&RUN.meet.length){e.preventDefault();meetEnd()}else{const b={KeyC:'#zm',KeyV:'#vw',KeyF:'#spd',KeyK:'#skip',Escape:'#quit'}[e.code];if(b)$(b).click()}return}
  if(!S)return;if(e.code=='KeyA'&&tab=='career'&&$('#modal').hidden){const b=document.querySelector(`#team [data-a=auto][data-i="${S.act}"]`);if(b)b.click();return}const i=['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code);if(i>=0&&$('#modal').hidden){document.querySelectorAll('#tabs button')[i].click();return}
- if(e.code=='Enter'||e.code=='Space'){if(e.target.closest&&e.target.closest('button')&&e.target.matches(':focus-visible'))return;if(performance.now()-ENDT<800){e.preventDefault();return}const b=$('#modal').hidden?$('#dock:not([hidden]) .go'):$('#modal .go');if(b){e.preventDefault();if(b.dataset.a!='repup')b.click()}}});
+ if(e.code=='Enter'||e.code=='Space'){if(e.target.closest&&e.target.closest('button')&&e.target.matches(':focus-visible'))return;if(performance.now()-ENDT<800){e.preventDefault();return}const b=$('#modal').hidden?$('#dock:not([hidden]) .go'):$('#modal .go');if(b){e.preventDefault();if(b.dataset.a!='repok')b.click()}}});
 $('#rv').addEventListener('click',()=>{if(RUN)meetEnd()});
 const sndL=()=>{$('#snd').textContent=SND.on?'Sound on':'Sound off'};$('#snd').addEventListener('click',()=>{SND.toggle();sndL();if(!RUN)SND.quiet()});sndL();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)SND.quiet();else awake()});
