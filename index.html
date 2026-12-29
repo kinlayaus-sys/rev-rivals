@@ -228,7 +228,7 @@ body.day #top{background:linear-gradient(#0b0d12e0,#0b0d1200)}body.day #top.sol{
 .asw{flex:none;width:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:var(--pn);font-size:13px;font-weight:600;color:#c3c9d3}.asw i{width:40px;height:22px;background:#ffffff26;transform:skewX(-14deg);position:relative}.asw i::after{content:"";position:absolute;inset:4px auto 4px 4px;width:14px;background:#fff;transition:transform .15s}.asw.on{color:var(--am)}.asw.on i{background:var(--am)}.asw.on i::after{transform:translateX(18px)}
 .ta{display:flex;align-items:center;gap:10px}.ta>div{flex:1;min-width:0}.tc .ta em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ta .asw{width:52px;min-height:44px;background:none}
 /* ---- calm: one orange button a screen. White is picked, green is good, everything else is quiet ---- */
-.btn.am,.nd button{background:var(--pn2);color:var(--ink)}.btn.am:active{background:#38414f}.nd button.hot,.btn.wh{background:var(--ink);color:#0b0d12}.trn .btn{background:var(--pn2)}
+.btn.am,.nd button{background:var(--pn2);color:var(--ink)}.btn.am:active{background:#38414f}.nd button.hot,.btn.wh{background:var(--ink);color:#0b0d12}.btn.wh:disabled{background:#1a1e27;color:#7d8592}.trn .btn{background:var(--pn2)}
 .btn.am:disabled{background:#1a1e27;color:#7d8592}
 .go::after{animation:none;opacity:.22}.go{background:#12151c}
 .tg1,.tg1.safe,.tg1.odd,.tg1.g{background:#ffffff1a;color:var(--ink);transform:none;font-style:normal;font-weight:600;font-size:13px;padding:1px 7px}.er.on .tg1{background:#0b0d1218;color:#0b0d12}
@@ -259,6 +259,11 @@ section.crw,section.evc{border:0!important;padding:12px 0 0!important}
 .er{grid-template-columns:auto minmax(0,1fr) auto!important}.er .rk{flex-direction:column;gap:4px;font-size:13px;min-width:28px}.yr{display:flex;justify-content:space-between;align-items:center;min-height:36px;font-size:15px;color:#c3c9d3;padding:0 2px 4px}
 .rks{display:grid;gap:3px;margin:12px 0}.rks>div{display:flex;align-items:center;gap:14px;background:var(--pn);padding:9px 14px}.rks>div.on{box-shadow:inset 0 0 0 2px var(--ink)}.prt .d b{font-weight:700;margin-right:10px;white-space:nowrap}
 .end2{display:grid;grid-template-columns:auto 1fr;gap:8px}
+.lvp{display:flex;align-items:center;gap:10px;min-height:48px;font-size:15px;color:#c3c9d3;padding:0 0 6px 2px}.lvp>span{flex:1}.lvp .btn{width:46px;padding:0;font-size:20px}.lvp b{min-width:22px;text-align:center;font-size:20px;font-style:italic;color:var(--ink)}
+.hc{background:var(--pn);margin:0 0 10px}.hc canvas,.arr canvas{width:100%;display:block}.hc .t{padding:10px 14px 12px}.hc .row>.row{gap:12px;justify-content:flex-start}.hc b{display:block;font-style:italic;font-weight:800;font-size:20px;line-height:1.15}.hc em{display:block;font-style:normal;font-size:15px;color:var(--gr)}.hc p{margin:8px 0}.hc .btn{margin-top:12px}
+.hl{display:flex;gap:4px}.hl>div{flex:1;background:var(--pn);padding:10px 4px;text-align:center;opacity:.75}.hl .helm{filter:brightness(.35)}.hl b{display:block;font-style:italic}.hl em{font-style:normal;font-size:13px;color:var(--dim)}
+.ua{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--ln)}.ua>span:nth-child(2){flex:1;min-width:0}.ua b{font-style:italic;font-size:17px}.ua em{display:block;font-style:normal;font-size:14px;color:var(--dim);margin-bottom:5px}.ua i{font-style:normal}
+.arr .row{gap:14px;justify-content:flex-start;margin-top:10px}.arr h2{font-size:32px}.arr .aq{font-size:20px;font-style:italic;margin:12px 0}
 #desk{display:none}#wc{position:absolute;z-index:3;right:12px;top:104px;pointer-events:none;text-shadow:0 1px 5px #000c}#wcd{display:none}#stk div{display:flex;gap:10px;justify-content:flex-end;font-size:14px;line-height:1.4}#stk b{font-weight:700}
 @media(max-width:899px){.ofr h2{font-size:20px}}
 @media(hover:hover){.go:hover,.nd button:hover,.btn:not(:disabled):hover,.bt:hover,.bb:hover{filter:brightness(1.14)}.er:not(.on):hover,.pt:hover,.seg button:not(.on):hover,.tips button:hover{background:var(--pn2)}#tabs button:hover{color:#fff}}
@@ -295,14 +300,14 @@ section.crw,section.evc{border:0!important;padding:12px 0 0!important}
 <div id="wipe" hidden></div>
 
 <script type="module" src="g3/index.js"></script>
-<script defer src="lines.js?v=3"></script>
-<script defer src="core.js?v=3"></script>
-<script defer src="audio.js?v=3"></script>
-<script defer src="spon.js?v=3"></script>
-<script defer src="crew.js?v=3"></script>
-<script defer src="act2.js?v=3"></script>
-<script defer src="idle.js?v=3"></script>
-<script defer src="home.js?v=3"></script>
-<script defer src="render.js?v=3"></script>
-<script defer src="ui.js?v=3"></script>
+<script defer src="lines.js?v=4"></script>
+<script defer src="core.js?v=4"></script>
+<script defer src="audio.js?v=4"></script>
+<script defer src="spon.js?v=4"></script>
+<script defer src="crew.js?v=4"></script>
+<script defer src="act2.js?v=4"></script>
+<script defer src="idle.js?v=4"></script>
+<script defer src="home.js?v=4"></script>
+<script defer src="render.js?v=4"></script>
+<script defer src="ui.js?v=4"></script>
 </body></html>
