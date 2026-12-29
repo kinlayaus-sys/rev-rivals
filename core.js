@@ -24,7 +24,7 @@ const FRAMES={
  /* act 2, the club. cl:2 means faster everywhere: cg is cornering, tm is top speed */
  sedan:{hm:'end',n:'City Sedan',p:7000,lv:7,cl:2,tag:'HANDLING',tm:1.2,cg:1.25,am:1.4,len:11,win:[4,6],bed:0,s:{spd:50,acc:46,grip:52,aero:34,end:48,brk:47},d:'The cheapest club car to build. Brakes and cooling come early.'},
  rally:{hm:'city',n:'Rally Hatch',p:11500,lv:9,cl:2,tag:'ACCELERATION',tm:1.2,cg:1.25,am:1.4,len:9,win:[4,6],bed:0,s:{spd:46,acc:74,grip:52,aero:36,end:43,brk:47},d:'Suspension and boost come early. Aero is dear.'},
- gt:{hm:'circuit',n:'Grand Tourer',p:21000,lv:12,cl:2,tag:'TOP SPEED',tm:1.2,cg:1.25,am:1.4,len:11,win:[4,6],bed:0,s:{spd:74,acc:54,grip:45,aero:44,end:46,brk:42},d:'Huge engines early. Brakes and suspension cost more.'},
+ gt:{hm:'circuit',n:'Grand Tourer',p:17000,lv:12,cl:2,tag:'TOP SPEED',tm:1.2,cg:1.25,am:1.4,len:11,win:[4,6],bed:0,s:{spd:74,acc:54,grip:48,aero:44,end:46,brk:42},d:'Huge engines early. Brakes and suspension cost more.'},
  proto:{n:'Track Prototype',p:38000,lv:14,cl:2,tag:'HANDLING',tm:1.2,cg:1.25,am:1.4,len:11,win:[4,6],bed:0,s:{spd:56,acc:62,grip:66,aero:62,end:38,brk:58},d:'Aero and suspension come cheap. Everything else is dear.'},
  velvet:{n:"Velvet's V12",p:0,lv:99,slip:2,cl:2,tag:'PINK SLIP',tm:1.2,cg:1.25,am:1.4,len:11,win:[4,6],bed:0,s:{spd:78,acc:74,grip:68,aero:60,end:44,brk:60},d:'Won from Velvet. The quickest thing in the city, and it knows it.'}
 };
@@ -40,7 +40,7 @@ P('engine','engine0','Stock Motor',0,0,{},'Whatever came with the car.');
 P('engine','engine1','Tuned ECU',160,0,{spd:8,acc:8},'A cheeky remap. More power everywhere.');
 P('engine','engine2','Turbo Kit',420,2,{spd:16,acc:16,end:-4},'Big power, a bit hard on the engine.');
 P('engine','engine3','Torquey V6 Swap',520,3,{spd:12,acc:12,end:6},'Strong and tough. Easy on the engine.');
-P('engine','engine4','Built V8',1000,6,{spd:26,acc:26,end:-8},'Maximum noise. Maximum power.');
+P('engine','engine4','Built V8',860,5,{spd:26,acc:26,end:-8},'Maximum noise. Maximum power.');
 P('tyres','tyres0','Road Tyres',0,0,{},'Budget rubber.');
 P('tyres','tyres1','Sport Tyres',140,0,{grip:8},'Sticky street rubber. A solid first upgrade.');
 P('tyres','tyres2','Touring Tyres',150,1,{grip:9,end:6},'Cheap, tough and long lasting.');
@@ -164,19 +164,19 @@ const RACES=[
  {id:'t1r1',n:'Ring Road Sprint',ty:'circuit',lay:'O',laps:6,w:17,wear:.05,diff:1,dirt:null,rv:['r2','r5','r1'],b:'A big ring road loop around downtown. Mostly flat out, so top speed counts.'},
  {id:'t1r2',n:'Harbour Street Run',ty:'city',lay:'B',laps:5,w:16,wear:.07,diff:1.6,dirt:null,fx:1,rv:['r1','r3','r2'],b:'Tight streets and hard braking. Mistakes are costly.'},
  {id:'t1r3',n:'Switchback Street Run',ty:'city',lay:'J',laps:3,w:16,wear:.1,diff:1.4,dirt:null,rv:['r0','r2','r5'],b:'A snake of hairpins through the back streets. Brakes and grip rule.'},
- {id:'t1r4',n:'Highway 9 Night Run',ty:'end',lay:'D',laps:6,w:17,wear:.2,diff:.9,dirt:null,rv:['r4','r3','r1'],b:'A long one. Tyres and engine fade if you are not prepared.'},
+ {id:'t1r4',n:'Highway 9 Night Run',ty:'end',lay:'D',laps:6,w:17,wear:.34,diff:.9,dirt:null,rv:['r4','r3','r1'],b:'A long one. Tyres and engine fade if you are not prepared.'},
  {id:'t1r5',n:'Downtown Club Trophy',ty:'circuit',lay:'G',laps:5,w:17,wear:.06,diff:1.1,dirt:null,fx:1,rv:['r5','r3','r4'],b:'Tight downtown corners with big braking zones.'},
  {id:'t1r6',n:'Neon Docks Sprint',ty:'city',lay:'B',laps:5,w:16,wear:.08,diff:1.7,dirt:null,fy:1,rv:['r1','r5','r3'],b:'Back among the warehouses. Do not clip a wall.'},
  {id:'t1r7',n:'Hilltop Heights Sprint',ty:'circuit',lay:'I',laps:6,w:17,wear:.12,diff:1.2,dirt:null,fy:1,rv:['r0','r4','r2'],b:'Fast stretches linked by tight kinks. Power and grip.'},
- {id:'t1r8',n:'Coastal 200',ty:'end',lay:'D',laps:6,w:17,wear:.24,diff:.9,dirt:null,fx:1,fy:1,rv:['r4','r0','r3'],b:'The toughest endurance test of the season.'},
+ {id:'t1r8',n:'Coastal 200',ty:'end',lay:'D',laps:6,w:17,wear:.4,diff:.9,dirt:null,fx:1,fy:1,rv:['r4','r0','r3'],b:'The toughest endurance test of the season.'},
  {id:'t1f',n:'Rookie Cup Grand Final',ty:'final',lay:'H',laps:6,w:17,wear:.14,diff:1.2,dirt:null,fy:1,fin:1,rv:['r6','r1','r3'],b:'The big one. Rain, neon and no room for mistakes. Podium to move up a tier.'},
  {id:'t2r1',t:2,n:'Riverside Sprint',ty:'circuit',lay:'A',fx:1,laps:6,w:18,wear:.07,diff:1,b:''},
  {id:'t2r2',t:2,n:'Container Port GP',ty:'city',lay:'F',laps:4,w:18,wear:.1,diff:1.2,b:''},
- {id:'t2r3',t:2,n:'Beach Road Classic',ty:'end',lay:'D',fx:1,laps:6,w:18,wear:.2,diff:.9,b:''},
+ {id:'t2r3',t:2,n:'Beach Road Classic',ty:'end',lay:'D',fx:1,laps:6,w:18,wear:.34,diff:.9,b:''},
  {id:'t2r4',t:2,n:'Market Square Cup',ty:'city',lay:'I',fx:1,laps:6,w:18,wear:.09,diff:1.3,b:''},
  {id:'t2r5',t:2,n:'Golden Mile',ty:'circuit',lay:'L',laps:5,w:18,wear:.08,diff:1,b:''},
  {id:'t2r6',t:2,n:'Stadium Loop',ty:'circuit',lay:'Q',laps:6,w:18,wear:.07,diff:1,b:''},
- {id:'t2r7',t:2,n:'Headland 300',ty:'end',lay:'K',laps:6,w:18,wear:.24,diff:.9,b:''},
+ {id:'t2r7',t:2,n:'Headland 300',ty:'end',lay:'K',laps:6,w:18,wear:.4,diff:.9,b:''},
  {id:'t2r8',t:2,n:'Old Town Hairpins',ty:'city',lay:'J',fx:1,laps:3,w:18,wear:.12,diff:1.4,b:''},
  {id:'t2r9',t:2,n:'Parliament Street',ty:'circuit',lay:'G',fy:1,laps:6,w:18,wear:.1,diff:1.1,b:''},
  {id:'t2f',t:2,n:'City Cup Final',ty:'final',lay:'H',fx:1,laps:7,w:18,wear:.16,diff:1.1,fin:1,b:''}
@@ -239,9 +239,9 @@ function getTrack(race){
 /* top speed is what you reach on a straight, acceleration is how fast you get there out of a corner, grip is corner speed, brakes how late you leave it.
    KK sets how much each track's corners bite, so circuits reward speed and downtown rewards getting going again */
 const KK={t1r1:1.2,t1r2:.85,t1r3:1.2,t1r4:.85,t1r5:1,t1r6:.85,t1r7:.7,t1r8:.85,t1f:.9,t2r1:.7,t2r2:1.5,t2r3:.85,t2r4:1,t2r5:.7,t2r6:.85,t2r7:1.2,t2r8:1.2,t2r9:.85,t2f:.9};
-const vmax=c=>(7+c.spd*.51+c.aero*.03)*(c.tm||1),accel=c=>Math.max(.7,-1.05+c.acc*.098)*(c.am||1);
+const vmax=c=>(4.5+c.spd*.555+c.aero*.03)*(c.tm||1),accel=c=>Math.max(.7,-1.05+c.acc*.098)*(c.am||1);
 function profile(tr,c){
- const N=tr.N,ds=tr.ds,v=new Float32Array(N),kk=KK[tr.race.tid||tr.race.id]||1,vt=vmax(c),a=accel(c),b=Math.max(1,-1+c.brk*.125),g=39*Math.sqrt((58+c.grip*1.27+c.aero*.65)*(c.cg||1)/153.5);
+ const N=tr.N,ds=tr.ds,v=new Float32Array(N),kk=KK[tr.race.tid||tr.race.id]||1,vt=vmax(c),a=accel(c),b=Math.max(1,-1+c.brk*.125),g=39*Math.sqrt((66+c.grip*1.12+c.aero*.68)*(c.cg||1)/153.5);
  for(let i=0;i<N;i++)v[i]=Math.min(vt,g*Math.pow(.02/Math.max(Math.abs(tr.rk[i])*kk,1e-4),1.1));
  for(let p=0;p<2;p++)for(let i=N-1;i>=0;i--){const j=(i+1)%N;v[i]=Math.min(v[i],Math.sqrt(v[j]*v[j]+2*b*ds*tr.rr[i]))}
  for(let p=0;p<2;p++)for(let i=0;i<N;i++){const j=(i+1)%N;v[j]=Math.min(v[j],Math.sqrt(v[i]*v[i]+2*a*Math.max(.15,1-.95*v[i]*v[i]/vt/vt)*ds*tr.rr[i]))}
@@ -250,9 +250,10 @@ function profile(tr,c){
 function lapTime(tr,c){const v=profile(tr,c);let t=0;for(let i=0;i<tr.N;i++)t+=tr.ds*tr.rr[i]/v[i];return t}
 const pace=d=>.93+d.skill*.0013;
 /* LAUNCH: how hard they leave the grid. What it costs to get going is part of the race */
+const wearRed=(m,car,dr)=>m.t==2?clamp((car.end*.65+dr.stamina*.4)/100,0,.95):clamp((car.end*.8+dr.stamina*.5)/100,0,.85);
 const LAUNCH=1.6;
-function estTime(tr,car,dr){const race=tr.race,red=clamp((car.end*.8+dr.stamina*.5)/100,0,.85);return race.laps*lapTime(tr,car)/(pace(dr)*(1-race.wear*.5*(1-red)))+vmax(car)*.32/(accel(car)*LAUNCH)}
-const RTG=[31.2,34,37.5,52,60,64.5,73.5,81,87],rating=i=>{const a=clamp(Math.floor(i),0,7);return RTG[a]+(RTG[a+1]-RTG[a])*(Math.min(i,8)-a)};
+function estTime(tr,car,dr){const race=tr.race,red=wearRed(race,car,dr);return race.laps*lapTime(tr,car)/(pace(dr)*(1-race.wear*.5*(1-red)))+vmax(car)*.32/(accel(car)*LAUNCH)}
+const RTG=[31.2,34,39.5,54,64.5,72,80.5,89,95],rating=i=>{const a=clamp(Math.floor(i),0,7);return RTG[a]+(RTG[a+1]-RTG[a])*(Math.min(i,8)-a)};
 /* club rivals are measured against club cars: C2R at level 8, steeper every level */
 /* WALL: from a couple of levels in, club rivals gain pace that parts alone cannot match. Permanent bonuses can */
 const WALL=[.03,1.25,1.5],wall=i=>WALL[0]*Math.pow(Math.max(0,i-8-WALL[2]),WALL[1]);
@@ -313,7 +314,7 @@ function stepRace(R,dt,morale,spF){
   const od=c.isP&&!c.fin?c.ord||0:0,O=ORD[od+1],rq=c.rd&&R.t<c.rd.till?c.rd:null;if(c.isP&&!c.fin)R.eff=(R.eff||0)+od*dt;let pk=c.e.pk,m=pace(dr)*c.day*O.m*(rq?rq.m:1)*(pk?pk.m*(prog>.75?1+pk.late:1):1);c.wp=(c.wp||0)+Math.max(0,prog-(c.pg||0))*O.w*(rq?rq.w:1)*(pk?pk.w:1);c.pg=prog;
   c.form=clamp(c.form+(Math.random()-.5)*1.2*dt-c.form*.6*dt,-.035,.035);
   m*=1+c.form*(1.3-dr.focus/100);
-  const red=clamp((car.end*.8+dr.stamina*.5)/100,0,.85);m*=1-race.wear*c.wp*(1-red);
+  const red=wearRed(race,car,dr);m*=1-race.wear*c.wp*(1-red);
   if(c.mist>0){c.mist-=dt;m*=c.spin?.3:.62}
   else if(c.p>0&&!c.fin){
    let rate=race.diff*.025*(1.4-dr.focus/100)*O.e*(rq?rq.e:1)*(pk?pk.e:1)*Math.min(3,Math.max(0,Math.abs(tr.rk[idx])/tr.mk-.4)*1.5);/* mistakes happen in corners */

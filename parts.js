@@ -32,7 +32,7 @@ const VSET={
   susp:['Tarmac Springs|grip 6|Lower, stiffer, still a bit muddy.','Twin Dampers|grip 10 brk 3|Two on each back wheel.','Long-Travel Wishbones|grip 13 end 4|Jumps are now optional but encouraged.','Active Diffs|grip 16 brk 5 acc 4|Sends the power to whoever is gripping.'],
   aero:['Gravel Splitter|aero 7|Has met several kangaroos.','Big Rear Wing|aero 14|Steers it in the air as well.','Vented Bonnet|aero 17 end 6|Lets the heat out in a hurry.','Group B Wings|aero 27 grip 2|Front, back and probably the roof.'],
   cooling:['Water Spray|end 11|Sprays the intercooler. And the car behind.','Stage Tank|end 17 acc 2|Enough to get to the next service.','Dry Sump|end 22 acc 6|Oil stays put, engine stays happy.','Water Injection|end 27 acc 12|Straight into the engine. On purpose.']},
- gt:{engine:['Race ECU|spd 12 acc 8|Mapped on a proper rolling road.','Straight-Cut Six-Speed|spd 14 acc 18 end 3|Whines all day and never breaks.','Race V12|spd 28 acc 20|Twelve of everything.','Twin-Turbo V12|spd 46 acc 24 end -8|Crosses countries. Bends time.'],
+ gt:{engine:['Race ECU|spd 12 acc 8|Mapped on a proper rolling road.','Straight-Cut Six-Speed|spd 14 acc 18 end 3|Whines all day and never breaks.','Race V12|spd 30 acc 27|Twelve of everything.','Twin-Turbo V12|spd 50 acc 34 end -8|Crosses countries. Bends time.'],
   susp:['Adjustable Dampers|grip 4|Set it up for today\'s track.','Double Wishbones|grip 9 brk 3|Keeps the tyres flat on the road.','Rear Transaxle|grip 11 end 4|Moves the gearbox to the boot, for balance.','Active Ride|grip 13 aero 7 brk 5|The car thinks for itself.'],
   aero:['Front Splitter|aero 8|Nose down, tail tidy.','Ducktail and Dive Planes|aero 15 spd 1|Tasteful, until you see the front.','Flat Floor and Diffuser|aero 22 grip 1|All the work is underneath.','Le Mans Body|aero 32|Only the badge is original.'],
   cooling:['Race Radiator|end 12|Keeps its head on hot days.','Endurance Tank|end 19|Goes long.','Dry Sump|end 23 acc 6|Oil stays put, engine stays happy.','Night Stint Pack|end 28 acc 12|Bigger everything, and driving lights.']},
@@ -50,8 +50,8 @@ const RPART={engine:['Tiger Prawn Motor','Built in a van at 3 am. Do not ask abo
  for(const[sl]of SLOTS){F(sl,'',2,1);F(sl,'C',7,2)}}
 /* what makes each car its own project. [price, levels earlier or later] for each slot; anything not listed is standard */
 const PLAN={
- gti:{susp:[.6,-2],brakes:[.6,-2],tyres:[.8,0],engine:[1.3,0],aero:[.9,0]},
- muscle:{engine:[.5,-2],nos:[.75,-1],cooling:[.8,-1],tyres:[1.15,0],susp:[1.45,0],brakes:[1.4,0]},
+ gti:{susp:[.6,-2],brakes:[.6,-2],tyres:[.8,0],engine:[1.25,0],aero:[.9,0]},
+ muscle:{engine:[.6,-1],nos:[.75,-1],cooling:[.8,-1],tyres:[1.15,0],susp:[1.45,0],brakes:[1.4,0]},
  wedge:{aero:[.55,-2],tyres:[1.15,0],engine:[1.3,0],susp:[1.2,0],brakes:[1.2,0],cooling:[1.2,0],nos:[1.2,0]},
  ghost:{tyres:[.8,-1],aero:[.8,-1],engine:[1.35,0],susp:[1.2,0],brakes:[1.2,0],cooling:[1.2,0],nos:[1.2,0]},
  sedan:{brakes:[.55,-2],cooling:[.55,-2],tyres:[.85,0],susp:[.8,-1],engine:[.95,0],aero:[.9,0]},
@@ -60,14 +60,14 @@ const PLAN={
  proto:{aero:[.6,-2],susp:[.7,-2],engine:[1.3,0],tyres:[1.15,0],cooling:[1.2,0],nos:[1.2,0]}};
 /* one part each that fits nothing else */
 {const O=(only,slot,n,p,u,s,d)=>{const q={slot,id:slot+'X_'+only,n,p,u,s,d,only};if(FRAMES[only].cl==2)q.cl=2;PARTS.push(q);PBY[q.id]=q};
- O('gti','susp','Drift Angle Kit',2200,5,{grip:20,acc:5},'More steering lock than sense.');
- O('muscle','tyres','Drag Radials',2100,5,{grip:15,acc:14},'Leaves. Then you hear it.');
- O('wedge','aero','Active Aero',2200,5,{aero:32,spd:8,brk:6},'Flaps that move by themselves. Mostly when asked.');
- O('ghost','engine','Kenji\'s Notebook',18000,11,{spd:32,acc:32},'Every shift point, every corner, in very small writing.');
- O('sedan','brakes','Works Brake Bias',7600,10,{brk:28,grip:6},'A little knob on the dash. Do not lend it out.');
- O('rally','susp','Hydraulic Handbrake',9400,11,{grip:16,acc:12},'Pull for corners.');
- O('gt','engine','Long-Leg Gearset',11000,12,{spd:46,acc:24,end:2},'Still has a gear left. Always has a gear left.');
- O('proto','aero','Fan Car Kit',11500,14,{aero:30,grip:9},'Hoovers itself to the road. Banned almost everywhere.')}
+ O('gti','susp','Drift Angle Kit',3600,5,{grip:25,acc:9,brk:4},'More steering lock than sense.');
+ O('muscle','tyres','Drag Radials',3900,5,{grip:24,acc:16},'Leaves. Then you hear it.');
+ O('wedge','aero','Active Aero',3800,5,{aero:44,spd:10,brk:8},'Flaps that move by themselves. Mostly when asked.');
+ O('ghost','engine','Kenji\'s Notebook',26000,11,{spd:44,acc:38},'Every shift point, every corner, in very small writing.');
+ O('sedan','brakes','Works Brake Bias',12500,10,{brk:42,grip:12},'A little knob on the dash. Do not lend it out.');
+ O('rally','susp','Hydraulic Handbrake',15500,11,{grip:23,acc:16},'Pull for corners.');
+ O('gt','engine','Long-Leg Gearset',19000,12,{spd:60,acc:40,end:4},'Still has a gear left. Always has a gear left.');
+ O('proto','aero','Fan Car Kit',19500,14,{aero:44,grip:12},'Hoovers itself to the road. Banned almost everywhere.')}
 const baseOf=f=>f=='kei2'?'hatch':f[1]=='_'?(f[0]=='x'?SIG:SIG1)[f.slice(2)][0]:f,VC=new Map();
 /* a part as it is on one car. Rare parts beat that car's best by a third, with none of the drawbacks */
 function pv(id,f=S.frame){const b=baseOf(f),k=b+id;if(VC.has(k))return VC.get(k);const p=PBY[id];if(!p)return p;let o=p;const n=+(/(\d+)$/.exec(id)||[0,0])[1],q=((VSET[b]||{})[p.slot]||[])[n-1];
