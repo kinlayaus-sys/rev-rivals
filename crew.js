@@ -1,14 +1,14 @@
 /* ===== drivers: you run the garage, they race. Everyone trains at once, and anyone on auto goes racing by themselves ===== */
 const CREW=[
  {id:'robbie',n:'Robbie Tran',lv:1,fee:0,cut:0,c:['#ffa12b','#f4f1ea','band'],q:"I've watched heaps of videos about this.",t:'Self-starter',td:'Already knows how to race on auto',s:[25,25,25,25],al:1},
- {id:'maeve',n:'Maeve Colter',lv:2,fee:450,cut:.06,c:['#d81e2c','#f4f1ea','slash'],q:'Point me at a straight bit.',t:'Sprinter',td:'Faster on street circuits',s:[33,24,22,28],ty:['circuit','final'],b:.028},
- {id:'lou',n:'Lou Faleafa',lv:2,fee:500,cut:.06,c:['#1746ff','#ffc400','cap'],q:'No rush. Well. A bit of a rush.',t:'Tyre whisperer',td:'Tyres last longer, faster in endurance',s:[28,30,42,30],ty:['end'],b:.024,w:.65},
- {id:'ines',n:'Ines Duarte',lv:3,fee:1100,cut:.09,c:['#f4f1ea','#1b1d24','split'],q:'I do not crash. It is untidy.',t:'Ice cold',td:'Half the mistakes',s:[35,48,32,38],e:.5},
- {id:'sunny',n:'Sunny Park',lv:4,fee:1500,cut:.1,c:['#1fc7a0','#ff4a9e','bolt'],q:'I delivered pizzas down here. In a van. Faster.',t:'City rat',td:'Faster downtown',s:[42,36,30,34],ty:['city'],b:.03},
- {id:'dex',n:'Dex Holloway',lv:5,fee:2200,cut:.13,c:['#9b5cff','#ffe45e','stars'],q:'Are we filming this?',t:'Showboat',td:'Quicker but messier, and sponsors pay 25% more',s:[50,30,36,44],b:.022,ty:['circuit','city','end','final'],e:1.7,spon:1.25},
- {id:'nan',n:'Nan Whitlock',lv:6,fee:3200,cut:.15,c:['#2b2320','#c98b4a','checker'],q:"Retired twice. Didn't take.",t:'Closer',td:'Flies in the last quarter. Trains slowly',s:[54,50,40,60],late:.03,learn:.6}];
+ {id:'maeve',n:'Maeve Colter',fee:1,cut:.08,c:['#d81e2c','#f4f1ea','slash'],q:'Point me at a straight bit.',t:'Sprinter',td:'Faster on street circuits',s:[33,24,22,28],ty:['circuit','final'],b:.028},
+ {id:'lou',n:'Lou Faleafa',fee:1,cut:.08,c:['#1746ff','#ffc400','cap'],q:'No rush. Well. A bit of a rush.',t:'Tyre whisperer',td:'Tyres last longer, faster in endurance',s:[28,30,42,30],ty:['end'],b:.024,w:.65},
+ {id:'ines',n:'Ines Duarte',fee:1,cut:.08,c:['#f4f1ea','#1b1d24','split'],q:'I do not crash. It is untidy.',t:'Ice cold',td:'Half the mistakes',s:[35,48,32,38],e:.5},
+ {id:'sunny',n:'Sunny Park',fee:1,cut:.08,c:['#1fc7a0','#ff4a9e','bolt'],q:'I delivered pizzas down here. In a van. Faster.',t:'City rat',td:'Faster downtown',s:[42,36,30,34],ty:['city'],b:.03},
+ {id:'dex',n:'Dex Holloway',fee:1,cut:.08,c:['#9b5cff','#ffe45e','stars'],q:'Are we filming this?',t:'Showboat',td:'Quicker but messier, and sponsors pay 25% more',s:[50,30,36,44],b:.022,ty:['circuit','city','end','final'],e:1.7,spon:1.25},
+ {id:'nan',n:'Nan Whitlock',fee:1,cut:.08,c:['#2b2320','#c98b4a','checker'],q:"Retired twice. Didn't take.",t:'Closer',td:'Flies in the last quarter. Trains slowly',s:[54,50,40,60],late:.03,learn:.6}];
 let HN=0;const FRK=.0004,FR0=35;
-const CBY=Object.fromEntries(CREW.map(c=>[c.id,c])),DK=['skill','focus','stamina','nerve'],SEATS=l=>l<2?1:l<4?2:l<6?3:4;
+const CBY=Object.fromEntries(CREW.map(c=>[c.id,c])),DK=['skill','focus','stamina','nerve'],SEATS=l=>l<5?1:l<9?2:l<12?3:4,SEATL=[1,5,9,12];
 const mkCrew=id=>{const c=CBY[id];return{id,dr:Object.fromEntries(DK.map((k,i)=>[k,c.s[i]])),tr:{stat:'auto',acc:0},fresh:100,al:c.al||0,auto:c.fee?1:0,r:0,w:0}};
 /* S.dr and S.tr always point at whoever is in the car */
 function seat(i){S.act=i;S.dr=S.crew[i].dr;S.tr=S.crew[i].tr;return S}

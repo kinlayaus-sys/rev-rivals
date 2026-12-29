@@ -133,7 +133,7 @@ function vinyl(seed,a,b){const key=seed+a+b;return vinTex[key]||(vinTex[key]=can
 const plateTex={};
 function plate(txt){return plateTex[txt]||(plateTex[txt]=canvasTex(128,48,(g,w,h)=>{g.fillStyle='#f4f1e4';g.fillRect(0,0,w,h);g.strokeStyle='#223';g.lineWidth=4;g.strokeRect(3,3,w-6,h-6);g.fillStyle='#5a1030';g.font='bold 32px Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,h/2+2,w-18)}))}
 /* ---- assemble ---- */
-export function buildCar(frame,color,look={},plateTxt='REV 88',hero=0){if(frame=='kei2')frame='hatch';
+export function buildCar(frame,color,look={},plateTxt='REV 88',hero=0){frame={kei2:'hatch',x_maeve:'gt',x_lou:'sedan',x_ines:'proto',x_sunny:'rally',x_dex:'gt',x_nan:'sedan'}[frame]||frame;
  const d=DEF[frame]||DEF.hatch,L=d.L,W=d.W,club=!!d.club,ht=d.cab.bp&&!d.boot,{g:shell,F,Ra}=loft(d),c=d.cab,B={paint:[shell],glass:[],trim:[],carbon:[],chrome:[],head:[],tail:[],amber:[],under:[],louvre:[],accent:[],neon:[]};
  const X=u=>u-L/2,lk=k=>look[k]||0,cs=look.cos||{},top=u=>F.yTop(u),hw=u=>F.half(u),beltY=u=>top(u)+.02;
  const ty=lk('tyres'),tw=TIRE_W*(1+[0,.08,.14,.2,.34][ty]);
