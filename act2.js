@@ -19,24 +19,48 @@ const VET=2,vet=()=>S&&S.leg&&S.leg.runs&&!S.cleared?1+VET*Math.min(3,.5+S.leg.r
 const legK=()=>allK()*(1+.2*lg('name'))*vet(),legT=()=>allK()*(1+.2*lg('hands'))*vet(),legP=()=>1+WK*lg('works'),halfK=k=>1+(k-1)*.5;
 const setCap=()=>{CAP=70+5*lg('ceil')};
 const hasPaint=id=>S.leg.paint.includes(id)||(id=='r6'?!!S.cleared:id=='r15'?!!S.cup2:recOf(id).w>=5);
-const newGuy=id=>{const c=mkCrew(id);for(const k of DK)c.dr[k]=Math.min(CAP,c.dr[k]+3*lg('hands')+2*lg('ceil'));return c};
+const newGuy=id=>{const c=mkCrew(id);if(id!='robbie'){const l=lvl(),t=l<9?32:l<12?50:58,a=DK.reduce((x,k)=>x+c.dr[k],0)/4;for(const k of DK)c.dr[k]=Math.round(c.dr[k]*t/a)}for(const k of DK)c.dr[k]=Math.min(CAP,c.dr[k]+3*lg('hands')+2*lg('ceil'));return c};
 function fixAct2(o){o.leg=Object.assign(newLeg(),o.leg||{});o.league=o.cleared?(o.league||1):1;o.on=o.on||0;return o}
 /* moving between the street and the club keeps the right car in the bay */
-const hasC=()=>[...CLUBC,'velvet'].some(f=>S.owned[f]);
+const hasC=()=>[...CLUBC,'velvet','ghost'].some(f=>S.owned[f]);
 /* every driver has a car of their own. Pick a driver and you get their car, and whichever league it races in */
 const carFor=c=>c===cur()?S.frame:c.car||null;
-function fixCars(o){const me=o.crew[o.act],used=[o.frame];me.car=o.frame;for(const c of o.crew)if(c!==me){if(!c.car||!o.owned[c.car]||used.includes(c.car))c.car=null;else used.push(c.car)}
- for(const c of o.crew)if(!c.car){const f=Object.keys(FRAMES).filter(f=>o.owned[f]&&!used.includes(f)).sort((a,b)=>FRAMES[b].lv-FRAMES[a].lv)[0];if(f){c.car=f;used.push(f)}}return o}
+const fits=(f,id)=>!FRAMES[f].own||FRAMES[f].own==id;
+function fixCars(o){const me=o.crew[o.act],used=[o.frame];me.car=o.frame;for(const c of o.crew)if(c!==me){if(!c.car||!o.owned[c.car]||used.includes(c.car)||!fits(c.car,c.id))c.car=null;else used.push(c.car)}
+ for(const c of o.crew)if(!c.car){const f=Object.keys(FRAMES).filter(f=>o.owned[f]&&!used.includes(f)&&fits(f,c.id)).sort((a,b)=>!!FRAMES[b].own-!!FRAMES[a].own||FRAMES[b].lv-FRAMES[a].lv)[0];if(f){c.car=f;used.push(f)}}return o}
+/* the best shop parts for a car at a level, fitted and ready */
+function kitFor(f,l,skip=[],lv=1){const parts=stockParts(),eq=stockEq();for(const[sl]of SLOTS){if(skip.includes(sl))continue;const p=partsFor(f).filter(p=>p.slot==sl&&p.p&&p.u<l).sort((a,b)=>b.p-a.p)[0];if(p){parts[p.id]=lv;eq[sl]=p.id}}return{parts,eq}}
+const hisKit=f=>isC(f)?kitFor(f,lvl(),[],2):kitFor(f,Math.max(1,lvl()-2));
+const GKIT=()=>kitFor('ghost',8,['aero','brakes','cooling']);
+const FEES=[0,0,20000,35000],feeOf=d=>S.crew.length<2?0:Math.round((FEES[S.crew.length]||35000)*(S.old&&S.old[d.id]?.2:1));
+/* the order drivers turn up in, shuffled every run. The first asks to join, then it's a pick of two or three */
+const shuf=()=>{const a=CREW.filter(c=>c.fee).map(c=>c.id);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const around=()=>S.ord.filter(k=>!S.crew.some(c=>c.id==k)),joiner=()=>S.crew.length<2&&lvl()>=5?around()[0]:null,cands=()=>lvl()<9||S.crew.length<2?[]:around().slice(0,lvl()<12?2:3);
+/* a new driver arrives in their own car, set up for about where you are */
+function hireGuy(id){const d=CBY[id],f='x_'+id,club_=S.crew.length>1;S.cash-=feeOf(d);S.old=S.old||{};const c=S.old[id]||newGuy(id);delete S.old[id];delete c.job;delete c.car;if(club_){c.al=Math.max(2,c.al||0);c.auto=1;S.owned[f]=1;S.cars=S.cars||{};S.cars[f]=S.cars[f]||{...hisKit(f),paint:d.c[0],cos:{}};c.car=f}S.crew.push(c);fixCars(S);return c}
+/* the $500 Kei comes with whatever the last owner bolted on */
+function buyKei(c){if(S.owned.kei2||S.cash<FRAMES.kei2.p)return false;S.cash-=FRAMES.kei2.p;S.owned.kei2=1;(S.cars=S.cars||{}).kei2={...kitFor('kei2',3),paint:SHOWC.kei2,cos:{}};if(c&&c!==cur())assign(c,'kei2');else fixCars(S);return true}
+/* what they'd be worth to you today */
+function guyScore(id){const f='x_'+id,o=(S.cars||{})[f];S.cars=S.cars||{};if(!o)S.cars[f]={...hisKit(f),paint:CBY[id].c[0],cos:{}};const v=score((S.old||{})[id]||newGuy(id),f);if(!o)delete S.cars[f];return v}
+/* do something as if this driver and car were in front */
+function withCar(c,fn){if(c===cur())return fn();const f=carFor(c),k={frame:S.frame,eq:S.eq,parts:S.parts,dr:S.dr,league:S.league,board:S.board,act:S.act};S.cars=S.cars||{};S.cars[f]=S.cars[f]||{parts:stockParts(),eq:stockEq(),paint:S.paint,cos:{}};const q=S.cars[f];Object.assign(S,{frame:f,eq:q.eq,parts:q.parts,dr:c.dr,league:cls(f),board:[],act:S.crew.indexOf(c)});try{return fn()}finally{Object.assign(S,k);BBK=''}}
+/* everything worth buying for one car with the cash in hand */
+function planFor(c){return withCar(c,()=>{const e=S.eq,p=S.parts,m=S.cash,from=score();S.eq={...e};S.parts={...p};BBK='';let b,n=0;while(n<40&&(b=bestBuy())){S.cash-=b.c;S.parts[b.p.id]=b.to;S.eq[b.p.slot]=b.p.id;n++}const o={n,cost:m-S.cash,from,to:score(),eq:S.eq,parts:S.parts};S.eq=e;S.parts=p;S.cash=m;BBK='';return o})}
+function planBuy(c){const o=planFor(c);if(!o.n)return o;S.cash-=o.cost;if(c===cur()){S.eq=o.eq;S.parts=o.parts}else{const q=S.cars[carFor(c)];q.eq=o.eq;q.parts=o.parts}BBK='';return o}
+/* the level a driver races at. Your quickest pair race at your level, the rest where they stand a chance, unless you say otherwise */
+const FLV=new Map();
+function fitLv(c){const n=cls(carFor(c)),l=lvl(),lo=n==2?Math.min(8,l):1,k=[c.id,score(c),l,n].join();if(FLV.has(k))return FLV.get(k);const T=RACES.find(t=>(t.t||1)==n),rv=RIV.filter(v=>(v.t||1)==n&&v.lv<99).slice(0,3).map(v=>v.id);let L=l;while(L>lo&&gap({...T,rv,idx:n==2?Math.max(7,L-.5):Math.max(0,L-.5)},c)<8)L--;if(FLV.size>200)FLV.clear();FLV.set(k,L);return L}
+function raceLv(c=cur()){const l=lvl(),f=carFor(c);if(c.rl)return Math.min(c.rl,l);if(!f||S.races<1||S.crew.length<2)return l;const s=score(c);return S.crew.some(q=>q!==c&&carFor(q)&&cls(carFor(q))==cls(f)&&score(q)>s)?fitLv(c):l}
 /* each side keeps its own races, boss score and difficulty, so hopping across wins you nothing */
 function flip(n){const o=S.league||1;if(n==o)return;S.side=S.side||{};S.side[o]={board:S.board,bf:S.bf,gs:S.gs,diff:S.diff||0,bi:S.bi};const b=S.side[n];S.board=b?b.board:[];S.bf=b?b.bf:0;S.gs=b?b.gs:{w:0,l:0};S.bi=b?b.bi:0;S.diff=b?b.diff:n==2&&!S.leg.runs?-1:0;S.league=n;NM=null}
 function pick(i){const c=S.crew[i];if(!c||c===cur()||!c.car)return;S['last'+cls()]=cur().id;cur().car=S.frame;seat(i);switchCar(c.car);S['last'+cls()]=c.id;flip(cls());NM=null}
 /* give a driver a car. If someone has it, they swap */
-function assign(T,f){const old=carFor(T);if(old==f)return;const O=S.crew.find(c=>carFor(c)==f);
- if(T===cur()){if(O)O.car=old;T.car=f;switchCar(f)}
- else if(O===cur()&&O){if(old){O.car=old;T.car=f;switchCar(old)}else{seat(S.crew.indexOf(T));O.car=null;T.car=f}}
- else{if(O)O.car=old;T.car=f}
+function assign(T,f){const old=carFor(T);if(old==f||!fits(f,T.id))return;const O=S.crew.find(c=>carFor(c)==f),ok=O&&old&&fits(old,O.id);
+ if(T===cur()){if(O)O.car=ok?old:null;T.car=f;switchCar(f)}
+ else if(O===cur()&&O){if(ok){O.car=old;T.car=f;switchCar(old)}else{seat(S.crew.indexOf(T));O.car=null;T.car=f}}
+ else{if(O)O.car=ok?old:null;T.car=f}
  fixCars(S);flip(cls());NM=null;BBK=''}
-function setLeague(n){if(n==2&&!(S.cleared&&hasC()))return;if(cls()!=n){const can=c=>c!==cur()&&c.car&&cls(c.car)==n;let i=S.crew.findIndex(c=>c.id==S['last'+n]&&can(c));if(i<0)i=S.crew.findIndex(can);if(i>=0)pick(i);else{const f=owns().filter(k=>cls(k)==n).sort((a,b)=>FRAMES[b].lv-FRAMES[a].lv)[0];if(f)assign(cur(),f)}}if(cls()==n)flip(n)}
+function setLeague(n){if(n==2&&!(S.cleared&&hasC()))return;if(cls()!=n){const can=c=>c!==cur()&&c.car&&cls(c.car)==n;let i=S.crew.findIndex(c=>c.id==S['last'+n]&&can(c));if(i<0)i=S.crew.findIndex(can);if(i>=0)pick(i);else{const f=owns().filter(k=>cls(k)==n&&fits(k,cur().id)).sort((a,b)=>FRAMES[b].lv-FRAMES[a].lv)[0];if(f)assign(cur(),f)}}if(cls()==n)flip(n)}
 /* a clean new career that remembers your name, your looks and your points */
 const UNDO='revrivals_undo';
 function startFresh(){const o=S,g=ptsNow(),leg=JSON.parse(JSON.stringify(o.leg));try{localStorage.setItem(UNDO,JSON.stringify(o))}catch(e){}
@@ -60,6 +84,6 @@ function bonusModal(got){if(got===undefined)got=GOT;GOT=got||0;const t=S.leg.tim
  ${bonusList()}${!got&&t.length?`<h3 style="margin:16px 0 4px">Past runs</h3>${t.slice(-5).reverse().map((r,i)=>`<div class="row sm" style="padding:6px 0;border-top:1px solid var(--ln)"><span>Run ${t.length-i}, level ${r.lv}</span><span class="dim">${r.club?'club in '+hrs(r.club):''}</span><b>+${r.g}</b></div>`).join('')}`:''}<div style="height:12px"></div>${goBtn(got?'Back to day one':'Done','close')}`)}
 const sideOf=n=>S.league==n?S:(S.side||{})[n]
 /* the card you see the day the licence arrives */
-function licenceCard(){modal(`<div class="lvc"><p>You beat Ghost</p><div>Club</div></div><ul class="how lvl"><li><i>${IC.tyres}</i><span><b>Daylight racing</b>Ten city circuits, proper barriers, nobody calling the cops</span></li><li><i>${IC.engine}</i><span><b>Club cars and parts</b>Street parts don't fit them. The City Sedan is the cheapest way in</span></li><li><i>${IC.aero}</i><span><b>Eight new rivals</b>They have teams, vans and opinions</span></li><li><i>${IC.cooling}</i><span><b>Start fresh</b>Now open, on the Rivals page</span></li></ul><p style="margin:0 0 14px">Club is a big step up. Expect to lose at first, even on Easy. Club races are for club cars only, so you'll need one first. Street racing stays open for money.</p>${goBtn('See club cars','league','','data-n="2"')}`)}
+function licenceCard(){modal(`<div class="lvc"><p>You beat Ghost</p><div>Club</div></div><ul class="how lvl"><li><i>${IC.tyres}</i><span><b>Daylight racing</b>Ten city circuits, proper barriers, nobody calling the cops</span></li><li><i>${IC.engine}</i><span><b>Ghost's car is yours</b>It's club legal and ready to race, on Easy to start with</span></li><li><i>${IC.aero}</i><span><b>Eight new rivals</b>They have teams, vans and opinions</span></li><li><i>${IC.cooling}</i><span><b>Start fresh</b>Now open, on the Rivals page</span></li></ul><p style="margin:0 0 14px">Club cars take club parts, not street ones. Your other drivers can keep earning on the street.</p>${goBtn('Take it to the club','league','','data-n="2"')}`)}
 /* rivals notice you have done this before */
 const AGAIN=['Back again? I thought you retired.','New start, same driver. Cute.','Did the last garage burn down?','Oh good, the Kei Hatch is back.','You again. Smaller car, same face.','I was just telling people you quit.'];
