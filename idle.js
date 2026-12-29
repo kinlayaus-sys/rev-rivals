@@ -28,7 +28,7 @@ function bestCrew(m){let b=S.act,t=1e9;S.crew.forEach((c,i)=>{const q=crewTime(m
    The number on a race is the score you'd need there, so yours minus the race is always the real gap */
 const RK=700,RANKS=[[700,'S'],[570,'A'],[450,'B'],[340,'C'],[220,'D'],[0,'E']],rankOf=n=>RANKS.find(q=>n>=q[0])[1],SCC=new Map();
 function score(c=cur(),f=carFor(c)){if(!f)return 0;const n=cls(f),q=carOf(f),k=[f,n==1&&q.eq,n==2&&q.eq,Object.values(q.eq).map(p=>q.parts[p]||1),c.id,c.dr,Math.round(c.fresh/10),S.leg.runs,S.leg.r,S.cleared].map(x=>JSON.stringify(x)).join();if(SCC.has(k))return SCC.get(k);
- const l=RACES.filter(t=>(t.t||1)==n),v=clamp(Math.round(100+l.reduce((a,t)=>a+RK*Math.log(27/(crewTime(t,c,f)/getTrack(t).race.laps)),0)/l.length+(n==2?18:0)),1,999);if(SCC.size>300)SCC.clear();SCC.set(k,v);return v}
+ const l=RACES.filter(t=>(t.t||1)==n),v=clamp(Math.round(222+l.reduce((a,t)=>a+RK*Math.log(27/(crewTime(t,c,f)/getTrack(t).race.laps)),0)/l.length+(n==2?3:0)),1,999);if(SCC.size>300)SCC.clear();SCC.set(k,v);return v}
 function gap(m,c=cur()){const tr=getTrack(m),v=rivals(m.idx,7,m.rv),t=crewTime(m,c);return t==Infinity?-999:RK*Math.log(v.reduce((a,q)=>a+estTime(tr,q.car,q.dr),0)/v.length/t)}
 const raceScore=m=>clamp(Math.round(score()-gap(m)),1,999),ODDS=[[50,'Easy win','g'],[25,'Good odds','g'],[0,'Even match',''],[-25,'Tough','a'],[-1e9,'Bad idea','r']],odds=m=>{const g=gap(m);return ODDS.find(q=>g>=q[0])};
 const rk=(n,big)=>`<span class="rk ${big?'big':''}"><b>${rankOf(n)}</b>${n}</span>`,oddsTx=m=>{const o=odds(m);return `<em class="od ${o[2]}">${o[1]}</em>`};
