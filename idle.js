@@ -21,6 +21,17 @@ function afterRace(won,c=cur()){c.r++;if(won)c.w++}
 const carOf=id=>id==S.frame?{parts:S.parts,eq:S.eq}:(S.cars||{})[id]||{parts:stockParts(),eq:stockEq()};
 const crewTime=(m,c,car=carFor(c))=>!car||cls(car)!=(m.t||1)&&car!=S.frame?Infinity:estTime(getTrack(m),carStats(car),c.dr)/pkEst(perk(c,m,car),m);
 function bestCrew(m){let b=S.act,t=1e9;S.crew.forEach((c,i)=>{const q=crewTime(m,c);if(q<t){t=q;b=i}});return b}
+/* one score for everything, from lap times, so it holds from the first street race to the club and past it.
+   score: a driver in their car over every track in its league. gap: how far ahead of the field they are at one event, track and all.
+   The number on a race is the score you'd need there, so yours minus the race is always the real gap */
+const RK=700,RANKS=[[700,'S'],[570,'A'],[450,'B'],[340,'C'],[220,'D'],[0,'E']],rankOf=n=>RANKS.find(q=>n>=q[0])[1],SCC=new Map();
+function score(c=cur(),f=carFor(c)){if(!f)return 0;const n=cls(f),q=carOf(f),k=[f,n==1&&q.eq,n==2&&q.eq,Object.values(q.eq).map(p=>q.parts[p]||1),c.id,c.dr,Math.round(c.fresh/10),S.leg.runs,S.leg.r,S.cleared].map(x=>JSON.stringify(x)).join();if(SCC.has(k))return SCC.get(k);
+ const l=RACES.filter(t=>(t.t||1)==n),v=clamp(Math.round(100+l.reduce((a,t)=>a+RK*Math.log(27/(crewTime(t,c,f)/t.laps)),0)/l.length+(n==2?18:0)),1,999);if(SCC.size>300)SCC.clear();SCC.set(k,v);return v}
+function gap(m,c=cur()){const tr=getTrack(m),v=rivals(m.idx,7,m.rv),t=crewTime(m,c);return t==Infinity?-999:RK*Math.log(v.reduce((a,q)=>a+estTime(tr,q.car,q.dr),0)/v.length/t)}
+const raceScore=m=>clamp(Math.round(score()-gap(m)),1,999),ODDS=[[50,'Easy win','g'],[25,'Good odds','g'],[0,'Even match',''],[-25,'Tough','a'],[-1e9,'Bad idea','r']],odds=m=>{const g=gap(m);return ODDS.find(q=>g>=q[0])};
+const rk=(n,big)=>`<span class="rk ${big?'big':''}"><b>${rankOf(n)}</b>${n}</span>`,oddsTx=m=>{const o=odds(m);return `<em class="od ${o[2]}">${o[1]}</em>`};
+/* what one part would add to the car you're looking at */
+function partGain(p,lv){if(p.nos)return 0;const e=S.eq[p.slot],l=S.parts[p.id],a=score();S.eq[p.slot]=p.id;S.parts[p.id]=lv;const b=score();S.eq[p.slot]=e;if(l===undefined)delete S.parts[p.id];else S.parts[p.id]=l;return b-a}
 function tipped(m,c,car){const tr=getTrack(m),t=crewTime(m,c,car);return rivals(m.idx,7,m.rv).filter(r=>estTime(tr,r.car,r.dr)<t).length}
 function quickRace(m,c,car,od=0){const q=carOf(car),R=newRace(m,{id:'p',isP:true,name:CBY[c.id].n,pk:perk(c,m,car),color:S.paint,frame:car,car:carStats(car),dr:c.dr,look:{}},Math.floor(Math.random()*1e9));R.cars.find(k=>k.isP).ord=od;const o=finishRace(R);return{pos:o.findIndex(k=>k.isP),ms:R.ms||0,o}}
 const prizeOf=(m,pos)=>Math.round(payBase(m.idx)*PRZ[pos]*m.pay*(m.co&&pos?.25:1)*shopK()*legK()/(pos>1?Math.sqrt(vet()):1)/10)*10;
