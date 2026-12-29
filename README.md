@@ -19,9 +19,11 @@ Then go to http://localhost:8000. It needs the internet for three.js and the fon
 | File | What's in it |
 |---|---|
 | `index.html` | Page layout and styles |
-| `core.js` | Cars, parts, rivals, tracks, race simulation |
+| `core.js` | Cars, rivals, tracks, race simulation |
+| `parts.js` | What fits each car, and the rare parts |
 | `idle.js` | Auto, training, time away, events |
 | `act2.js` | The club, starting fresh, who drives which car |
 | `crew.js`, `spon.js`, `lines.js` | Drivers, sponsors, racing lines |
 | `home.js`, `ui.js` | Screens |
+| `cheats.js` | Spoilers |
 | `g3/` | 3D cars, tracks and cameras (three.js) |
