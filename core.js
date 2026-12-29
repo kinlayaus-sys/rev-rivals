@@ -16,13 +16,13 @@ const SLOTS=[['engine','Engine'],['tyres','Tyres'],['susp','Suspension'],['aero'
 const FRAMES={
  hatch:{n:'Kei Hatch',p:0,lv:1,len:8,win:[4,5],bed:0,s:{power:30,grip:34,aero:18,end:30,brk:22},d:'Tiny, cheap and zippy. Everyone starts here.'},
  kei2:{hid:1,n:'Second-hand Kei',p:500,lv:2,len:8,win:[4,5],bed:0,s:{power:30,grip:34,aero:18,end:30,brk:22},d:'Someone else\'s Kei Hatch.'},
- gti:{hm:'city',n:'Hot Hatch GTi',p:2600,lv:3,tag:'HANDLING',tm:1.055,am:1,len:9,win:[4,6],bed:0,s:{power:40,grip:50,aero:26,end:38,brk:44},d:'An 80s pocket rocket. Razor-sharp handling and strong brakes.'},
+ gti:{hm:'city',n:'Hot Hatch GTi',p:2600,lv:3,tag:'HANDLING',tm:1.09,am:1.1,len:9,win:[4,6],bed:0,s:{power:40,grip:50,aero:26,end:38,brk:44},d:'An 80s pocket rocket. Razor-sharp handling and strong brakes.'},
  muscle:{hm:'end',n:'Muscle Coupe',p:2800,lv:3,tag:'TOP SPEED',tm:.991,am:.98,len:11,win:[5,7],bed:0,s:{power:58,grip:43,aero:24,end:36,brk:36},d:'Big engine, long bonnet. The highest top speed around.'},
  ghost:{n:"Ghost's Wedge",p:0,lv:99,slip:1,cl:2,tag:'PINK SLIP',tm:1.16,cg:1.22,am:1.4,len:10,win:[4,6],bed:0,s:{power:46,grip:52,aero:42,end:34,brk:46},d:'Won from Ghost, and legal at the club.'},
  wedge:{hm:'circuit',n:'Wedge Supercar',p:3000,lv:3,tag:'ACCELERATION',tm:.98,am:1.25,len:10,win:[4,6],bed:0,s:{power:48,grip:46,aero:46,end:32,brk:40},d:'Low, wide and wild. Explosive acceleration out of every corner.'},
  /* act 2, the club. cl:2 means faster everywhere: cg is cornering, tm is top speed */
- sedan:{hm:'end',n:'City Sedan',p:7000,lv:7,cl:2,tag:'HANDLING',tm:1.17,cg:1.24,am:1.25,len:11,win:[4,6],bed:0,s:{power:42,grip:52,aero:34,end:48,brk:47},d:'Four doors, wide arches, built to go all day.'},
- rally:{hm:'city',n:'Rally Hatch',p:11500,lv:9,cl:2,tag:'ACCELERATION',tm:1.18,cg:1.27,am:1.7,len:9,win:[4,6],bed:0,s:{power:47,grip:49,aero:36,end:43,brk:46},d:'Drives all four wheels. First out of every corner, first round the block.'},
+ sedan:{hm:'end',n:'City Sedan',p:7000,lv:7,cl:2,tag:'HANDLING',tm:1.2,cg:1.25,am:1.4,len:11,win:[4,6],bed:0,s:{power:42,grip:52,aero:34,end:48,brk:47},d:'Four doors, wide arches, built to go all day.'},
+ rally:{hm:'city',n:'Rally Hatch',p:11500,lv:9,cl:2,tag:'ACCELERATION',tm:1.21,cg:1.27,am:1.7,len:9,win:[4,6],bed:0,s:{power:47,grip:49,aero:36,end:43,brk:46},d:'Drives all four wheels. First out of every corner, first round the block.'},
  gt:{hm:'circuit',n:'Grand Tourer',p:21000,lv:12,cl:2,tag:'TOP SPEED',tm:1.23,cg:1.21,am:1.3,len:11,win:[4,6],bed:0,s:{power:62,grip:47,aero:44,end:46,brk:44},d:'Long bonnet, longer legs, and very hard to pass.'},
  proto:{n:'Track Prototype',p:38000,lv:14,cl:2,tag:'HANDLING',tm:1.19,cg:1.3,am:1.5,len:11,win:[4,6],bed:0,s:{power:58,grip:62,aero:62,end:38,brk:58},d:'Barely legal. All wing and no boot.'},
  velvet:{n:"Velvet's V12",p:0,lv:99,slip:2,cl:2,tag:'PINK SLIP',tm:1.23,cg:1.3,am:1.5,len:11,win:[4,6],bed:0,s:{power:70,grip:64,aero:60,end:44,brk:60},d:'Won from Velvet. The quickest thing in the city, and it knows it.'}
@@ -30,6 +30,9 @@ const FRAMES={
 /* some drivers turn up with a car of their own. Nobody else gets the keys */
 const SIG={maeve:['gt','Straight Shooter','circuit'],lou:['sedan','Long Hauler','end'],ines:['proto','Ice Box','circuit'],sunny:['rally','Pizza Rocket','city'],dex:['gt','Main Event','city'],nan:['sedan','Retirement Plan','end']};
 for(const k in SIG)FRAMES['x_'+k]={...FRAMES[SIG[k][0]],hm:SIG[k][2],n:SIG[k][1],p:0,lv:99,own:k,tm:1.19,cg:1.27,am:1.5,s:{power:52,grip:52,aero:42,end:46,brk:46}};
+/* and the street car they drove before that. Whoever joins you first brings this one */
+const SIG1={maeve:['muscle','Quarter Miler','circuit'],lou:['gti','Milk Run','end'],ines:['wedge','Cold Front','circuit'],sunny:['gti','Extra Cheese','city'],dex:['wedge','Showreel','city'],nan:['muscle','Sunday Best','end']};
+for(const k in SIG1)FRAMES['y_'+k]={...FRAMES[SIG1[k][0]],hm:SIG1[k][2],n:SIG1[k][1],p:0,lv:99,own:k,tm:1.01,am:1.08,s:{power:48,grip:47,aero:32,end:36,brk:40}};
 let _pl=[];
 const P=(slot,id,n,p,u,s,d)=>_pl.push({slot,id,n,p:Math.round(p*(1+p/400)*(1+.15*u)/10)*10,u,s,d});
 P('engine','engine0','Stock Motor',0,0,{},'Whatever came with the car.');
@@ -39,8 +42,8 @@ P('engine','engine3','Torquey V6 Swap',520,3,{power:12,end:6},'Strong and tough.
 P('engine','engine4','Built V8',1000,6,{power:26,end:-8},'Maximum noise. Maximum power.');
 P('tyres','tyres0','Road Tyres',0,0,{},'Budget rubber.');
 P('tyres','tyres1','Sport Tyres',140,0,{grip:8},'Sticky street rubber. A solid first upgrade.');
-P('tyres','tyres2','Touring Tyres',150,1,{grip:4,end:8},'Cheap, tough and long lasting.');
-P('tyres','tyres3','Endurance Compound',280,3,{grip:8,end:10},'Hard-wearing. Great for long races.');
+P('tyres','tyres2','Touring Tyres',150,1,{grip:9,end:6},'Cheap, tough and long lasting.');
+P('tyres','tyres3','Endurance Compound',280,3,{grip:13,end:10},'Hard-wearing. Great for long races.');
 P('tyres','tyres4','Semi-Slicks',380,5,{grip:18,end:-4},'Huge grip. Wears out quick.');
 P('susp','susp0','Stock Springs',0,0,{},'Soft and bouncy.');
 P('susp','susp1','Lowering Springs',120,0,{grip:4},'Firms things up a little.');
@@ -71,7 +74,7 @@ _pl[_pl.length-1].nos={fill:47,boost:.28,dur:6.8};
 /* club parts only fit club cars, and street parts only fit street cars */
 const P2=(slot,n,nm,p,u,s,d,nos)=>{_pl.push({slot,id:slot+'C'+n,n:nm,p,u,s,d,cl:2});if(nos)_pl[_pl.length-1].nos=nos};
 P2('engine',1,'Race ECU',2400,6,{power:9},'Mapped on a proper rolling road.');P2('engine',2,'Sequential Gearbox',5200,9,{power:15,end:4},'Shifts before you finish thinking about it.');P2('engine',3,'Race V6',10500,12,{power:21},'Revs like it is angry with you.');P2('engine',4,'Twin-Turbo V8',20000,14,{power:30,end:-5},'More power than the class strictly allows.');
-P2('tyres',1,'Track Tyres',2200,6,{grip:9},'Warm them up and they stick.');P2('tyres',2,'Slicks',5000,9,{grip:15,end:-3},'No tread, no worries.');P2('tyres',3,'Enduro Slicks',8800,11,{grip:15,end:11},'Fast on lap one and on lap six.');P2('tyres',4,'Qualifying Slicks',17000,13,{grip:25,end:-6},'Glue, basically.');
+P2('tyres',1,'Track Tyres',2200,6,{grip:9},'Warm them up and they stick.');P2('tyres',2,'Slicks',5000,9,{grip:15,end:-3},'No tread, no worries.');P2('tyres',3,'Enduro Slicks',8800,11,{grip:19,end:8},'Fast on lap one and on lap six.');P2('tyres',4,'Qualifying Slicks',17000,13,{grip:25,end:-6},'Glue, basically.');
 P2('susp',1,'Adjustable Dampers',1800,6,{grip:5},'Set it up for tonight\'s track. Today\'s, sorry.');P2('susp',2,'Double Wishbones',4600,10,{grip:9,brk:3},'Keeps the tyres flat on the road.');P2('susp',3,'Pushrod Suspension',9800,13,{grip:11,aero:5},'Looks like a science project. Works like one.');P2('susp',4,'Active Ride',18000,15,{grip:13,aero:7,brk:6},'The car thinks for itself.');
 P2('aero',1,'Front Splitter',1800,6,{aero:8},'Nose down, tail tidy.');P2('aero',2,'Club Wing',4200,8,{aero:15,power:-1},'The biggest one the rules allow.');P2('aero',3,'Flat Floor',9200,11,{aero:21,grip:2},'Sucks the car onto the road.');P2('aero',4,'Full Aero Kit',18000,13,{aero:31},'Splitter, floor, wing, the lot.');
 P2('brakes',1,'Race Pads',1500,6,{brk:9},'Useless cold. Brilliant hot.');P2('brakes',2,'Six-Pot Calipers',4000,9,{brk:16},'Six pistons a corner.');P2('brakes',3,'Carbon Discs',8800,12,{brk:24},'They glow, and that is a good thing.');P2('brakes',4,'Brake-by-Wire',15000,14,{brk:33},'Stops before you ask.');
@@ -248,7 +251,7 @@ function estTime(tr,car,dr){const race=tr.race,red=clamp((car.end*.8+dr.stamina*
 const RTG=[31.2,34,37.5,52,60,64.5,73.5,81,87],rating=i=>{const a=clamp(Math.floor(i),0,7);return RTG[a]+(RTG[a+1]-RTG[a])*(Math.min(i,8)-a)};
 /* club rivals are measured against club cars: C2R at level 8, steeper every level */
 /* WALL: from a couple of levels in, club rivals gain pace that parts alone cannot match. Permanent bonuses can */
-const WALL=[.02,1.25,1.5],wall=i=>WALL[0]*Math.pow(Math.max(0,i-8-WALL[2]),WALL[1]);
+const WALL=[.03,1.25,1.5],wall=i=>WALL[0]*Math.pow(Math.max(0,i-8-WALL[2]),WALL[1]);
 const C2R=[58,4.45,.1],rating2=i=>{const x=i-8;return C2R[0]+C2R[1]*x+C2R[2]*x*x};
 function rivals(idx,seed,ids){const r=rng(seed);return ids.map(id=>{const v=RBY[id],t2=v.t==2,R=(t2?rating2(idx):rating(idx))*v.m*(.95+r()*.1),car={};for(const k of STATS)car[k]=clamp(R*AR[v.a][k]*(.96+r()*.08),8,t2?99:95);if(t2){car.tm=1.17;car.cg=1.25;car.am=1.4}
  const f=()=>clamp(R*.95*(.95+r()*.1),10,t2?160:90);const t=t2?clamp(1+Math.round((idx-8)/3.5),1,4):clamp(Math.round(idx/2),0,4),LK={power:{engine:t,nos:0},grip:{tyres:t,susp:t},brake:{brakes:t,susp:Math.max(0,t-1)},mara:{cooling:t,tyres:Math.max(0,t-1)},aero:{aero:t},all:{engine:Math.max(0,t-1),tyres:Math.max(0,t-1)}}[v.a];const look={engine:0,tyres:0,susp:0,aero:0,brakes:0,cooling:0,nos:0,vinyl:1+(RIV.indexOf(v)%4),...LK};return{id:v.id,name:v.n,color:v.c,frame:v.fr,look,car,dr:{skill:f()+(t2?wall(idx)*770:0),focus:f(),stamina:f(),nerve:f()}}})}
