@@ -10,37 +10,37 @@ const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.sli
 const mix=(a,b,t)=>{const A=hex(a),B=hex(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 
 /* ===== data ===== */
-const STATS=['power','grip','aero','end','brk'];
-const SL={power:'POWER',grip:'GRIP',aero:'AERO',end:'ENDURANCE',brk:'BRAKES'};
+const STATS=['spd','acc','grip','aero','end','brk'];
+const SL={spd:'TOP SPEED',acc:'ACCELERATION',grip:'GRIP',aero:'AERO',end:'ENDURANCE',brk:'BRAKES'};
 const SLOTS=[['engine','Engine'],['tyres','Tyres'],['susp','Suspension'],['aero','Aero'],['brakes','Brakes'],['cooling','Cooling & Fuel'],['nos','NOS Kit']];
 const FRAMES={
- hatch:{n:'Kei Hatch',p:0,lv:1,len:8,win:[4,5],bed:0,s:{power:30,grip:34,aero:18,end:30,brk:22},d:'Tiny, cheap and zippy. Everyone starts here.'},
- kei2:{hid:1,n:'Second-hand Kei',p:500,lv:2,len:8,win:[4,5],bed:0,s:{power:30,grip:34,aero:18,end:30,brk:22},d:'Someone else\'s Kei Hatch.'},
+ hatch:{n:'Kei Hatch',p:0,lv:1,len:8,win:[4,5],bed:0,s:{spd:28,acc:33,grip:34,aero:18,end:30,brk:22},d:'Tiny, cheap and zippy. Everyone starts here.'},
+ kei2:{hid:1,n:'Second-hand Kei',p:500,lv:2,len:8,win:[4,5],bed:0,s:{spd:28,acc:33,grip:34,aero:18,end:30,brk:22},d:'Someone else\'s Kei Hatch.'},
  /* the import. Still called gti inside, so old garages keep theirs */
- gti:{hm:'city',kind:'Import',n:'Import Coupe',p:2400,lv:3,tag:'HANDLING',tm:1.078,am:1.15,len:9,win:[4,6],bed:0,s:{power:40,grip:50,aero:26,end:38,brk:44},d:'Cheap to build and corners early. Big power comes late.'},
- muscle:{hm:'end',kind:'Muscle',n:'Muscle Coupe',p:2800,lv:3,tag:'TOP SPEED',tm:1.02,am:1.1,len:11,win:[5,7],bed:0,s:{power:58,grip:43,aero:24,end:36,brk:36},d:'Big power early. Costs more to make it turn.'},
- ghost:{n:"Ghost's Wedge",p:0,lv:99,slip:1,cl:2,tag:'PINK SLIP',tm:1.16,cg:1.22,am:1.4,len:10,win:[4,6],bed:0,s:{power:46,grip:52,aero:42,end:34,brk:46},d:'Free car, dear parts. Tyres and aero suit it best.'},
- wedge:{hm:'circuit',kind:'Exotic',n:'Exotic Wedge',p:3400,lv:3,tag:'ACCELERATION',tm:.98,am:1.25,len:10,win:[4,6],bed:0,s:{power:49,grip:46,aero:44,end:32,brk:40},d:'Dear to build. The quickest of the three once it is done.'},
+ gti:{hm:'city',kind:'Import',n:'Import Coupe',p:2400,lv:3,tag:'HANDLING',len:9,win:[4,6],bed:0,s:{spd:46,acc:56,grip:50,aero:26,end:38,brk:44},d:'Cheap to build and corners early. Big power comes late.'},
+ muscle:{hm:'end',kind:'Muscle',n:'Muscle Coupe',p:2800,lv:3,tag:'TOP SPEED',len:11,win:[5,7],bed:0,s:{spd:68,acc:60,grip:44,aero:25,end:37,brk:35},d:'Big power early. Costs more to make it turn.'},
+ ghost:{n:"Ghost's Wedge",p:0,lv:99,slip:1,cl:2,tag:'PINK SLIP',tm:1.2,cg:1.25,am:1.4,len:10,win:[4,6],bed:0,s:{spd:44,acc:55,grip:50,aero:44,end:34,brk:46},d:'Free car, dear parts. Tyres and aero suit it best.'},
+ wedge:{hm:'circuit',kind:'Exotic',n:'Exotic Wedge',p:3400,lv:3,tag:'ACCELERATION',len:10,win:[4,6],bed:0,s:{spd:50,acc:60,grip:45,aero:42,end:32,brk:40},d:'Dear to build. The quickest of the three once it is done.'},
  /* act 2, the club. cl:2 means faster everywhere: cg is cornering, tm is top speed */
- sedan:{hm:'end',n:'City Sedan',p:7000,lv:7,cl:2,tag:'HANDLING',tm:1.2,cg:1.25,am:1.4,len:11,win:[4,6],bed:0,s:{power:42,grip:52,aero:34,end:48,brk:47},d:'The cheapest club car to build. Brakes and cooling come early.'},
- rally:{hm:'city',n:'Rally Hatch',p:11500,lv:9,cl:2,tag:'ACCELERATION',tm:1.21,cg:1.27,am:1.7,len:9,win:[4,6],bed:0,s:{power:47,grip:49,aero:36,end:43,brk:46},d:'Suspension and boost come early. Aero is dear.'},
- gt:{hm:'circuit',n:'Grand Tourer',p:21000,lv:12,cl:2,tag:'TOP SPEED',tm:1.23,cg:1.21,am:1.3,len:11,win:[4,6],bed:0,s:{power:62,grip:47,aero:44,end:46,brk:44},d:'Huge engines early. Brakes and suspension cost more.'},
- proto:{n:'Track Prototype',p:38000,lv:14,cl:2,tag:'HANDLING',tm:1.19,cg:1.3,am:1.5,len:11,win:[4,6],bed:0,s:{power:58,grip:62,aero:62,end:38,brk:58},d:'Aero and suspension come cheap. Everything else is dear.'},
- velvet:{n:"Velvet's V12",p:0,lv:99,slip:2,cl:2,tag:'PINK SLIP',tm:1.23,cg:1.3,am:1.5,len:11,win:[4,6],bed:0,s:{power:70,grip:64,aero:60,end:44,brk:60},d:'Won from Velvet. The quickest thing in the city, and it knows it.'}
+ sedan:{hm:'end',n:'City Sedan',p:7000,lv:7,cl:2,tag:'HANDLING',tm:1.2,cg:1.25,am:1.4,len:11,win:[4,6],bed:0,s:{spd:50,acc:46,grip:52,aero:34,end:48,brk:47},d:'The cheapest club car to build. Brakes and cooling come early.'},
+ rally:{hm:'city',n:'Rally Hatch',p:11500,lv:9,cl:2,tag:'ACCELERATION',tm:1.2,cg:1.25,am:1.4,len:9,win:[4,6],bed:0,s:{spd:46,acc:74,grip:52,aero:36,end:43,brk:47},d:'Suspension and boost come early. Aero is dear.'},
+ gt:{hm:'circuit',n:'Grand Tourer',p:21000,lv:12,cl:2,tag:'TOP SPEED',tm:1.2,cg:1.25,am:1.4,len:11,win:[4,6],bed:0,s:{spd:74,acc:54,grip:45,aero:44,end:46,brk:42},d:'Huge engines early. Brakes and suspension cost more.'},
+ proto:{n:'Track Prototype',p:38000,lv:14,cl:2,tag:'HANDLING',tm:1.2,cg:1.25,am:1.4,len:11,win:[4,6],bed:0,s:{spd:56,acc:62,grip:66,aero:62,end:38,brk:58},d:'Aero and suspension come cheap. Everything else is dear.'},
+ velvet:{n:"Velvet's V12",p:0,lv:99,slip:2,cl:2,tag:'PINK SLIP',tm:1.2,cg:1.25,am:1.4,len:11,win:[4,6],bed:0,s:{spd:78,acc:74,grip:68,aero:60,end:44,brk:60},d:'Won from Velvet. The quickest thing in the city, and it knows it.'}
 };
 /* some drivers turn up with a car of their own. Nobody else gets the keys */
 const SIG={maeve:['gt','Straight Shooter','circuit'],lou:['sedan','Long Hauler','end'],ines:['proto','Ice Box','circuit'],sunny:['rally','Pizza Rocket','city'],dex:['gt','Main Event','city'],nan:['sedan','Retirement Plan','end']};
-for(const k in SIG)FRAMES['x_'+k]={...FRAMES[SIG[k][0]],hm:SIG[k][2],n:SIG[k][1],p:0,lv:99,own:k,tm:1.19,cg:1.27,am:1.5,s:{power:52,grip:52,aero:42,end:46,brk:46}};
+for(const k in SIG)FRAMES['x_'+k]={...FRAMES[SIG[k][0]],hm:SIG[k][2],n:SIG[k][1],p:0,lv:99,own:k,tm:1.2,cg:1.25,am:1.4,s:{spd:53,acc:59,grip:53,aero:42,end:46,brk:46}};
 /* and the street car they drove before that. Whoever joins you first brings this one */
 const SIG1={maeve:['muscle','Quarter Miler','circuit'],lou:['gti','Milk Run','end'],ines:['wedge','Cold Front','circuit'],sunny:['gti','Extra Cheese','city'],dex:['wedge','Showreel','city'],nan:['muscle','Sunday Best','end']};
-for(const k in SIG1)FRAMES['y_'+k]={...FRAMES[SIG1[k][0]],hm:SIG1[k][2],n:SIG1[k][1],p:0,lv:99,own:k,tm:1.01,am:1.08,s:{power:48,grip:47,aero:32,end:36,brk:40}};
+for(const k in SIG1)FRAMES['y_'+k]={...FRAMES[SIG1[k][0]],hm:SIG1[k][2],n:SIG1[k][1],p:0,lv:99,own:k,s:{spd:52,acc:56,grip:47,aero:32,end:36,brk:40}};
 let _pl=[];
 const P=(slot,id,n,p,u,s,d)=>_pl.push({slot,id,n,p:Math.round(p*(1+p/400)*(1+.15*u)/10)*10,u,s,d});
 P('engine','engine0','Stock Motor',0,0,{},'Whatever came with the car.');
-P('engine','engine1','Tuned ECU',160,0,{power:8},'A cheeky remap. More power everywhere.');
-P('engine','engine2','Turbo Kit',420,2,{power:16,end:-4},'Big power, a bit hard on the engine.');
-P('engine','engine3','Torquey V6 Swap',520,3,{power:12,end:6},'Strong and tough. Easy on the engine.');
-P('engine','engine4','Built V8',1000,6,{power:26,end:-8},'Maximum noise. Maximum power.');
+P('engine','engine1','Tuned ECU',160,0,{spd:8,acc:8},'A cheeky remap. More power everywhere.');
+P('engine','engine2','Turbo Kit',420,2,{spd:16,acc:16,end:-4},'Big power, a bit hard on the engine.');
+P('engine','engine3','Torquey V6 Swap',520,3,{spd:12,acc:12,end:6},'Strong and tough. Easy on the engine.');
+P('engine','engine4','Built V8',1000,6,{spd:26,acc:26,end:-8},'Maximum noise. Maximum power.');
 P('tyres','tyres0','Road Tyres',0,0,{},'Budget rubber.');
 P('tyres','tyres1','Sport Tyres',140,0,{grip:8},'Sticky street rubber. A solid first upgrade.');
 P('tyres','tyres2','Touring Tyres',150,1,{grip:9,end:6},'Cheap, tough and long lasting.');
@@ -53,7 +53,7 @@ P('susp','susp3','Coilovers',320,4,{grip:10,brk:2},'Stiff and sharp.');
 P('susp','susp4','Active Suspension',700,7,{grip:8,aero:4,brk:4},'Clever and expensive. Good everywhere.');
 P('aero','aero0','Stock Body',0,0,{},'Smooth enough.');
 P('aero','aero1','Lip Spoiler',100,0,{aero:6,grip:1},'A little downforce for a little money.');
-P('aero','aero2','GT Wing',300,2,{aero:14,power:-2},'Big wing. Helps at high speed.');
+P('aero','aero2','GT Wing',300,2,{aero:14,spd:-3},'Big wing. Helps at high speed.');
 P('aero','aero3','Roof Scoop',200,3,{aero:6,end:8},'Feeds the engine and keeps it cool.');
 P('aero','aero4','Underbody Diffuser',600,5,{aero:22},'Glues the car to the road.');
 P('brakes','brakes0','Stock Brakes',0,0,{},'They stop. Eventually.');
@@ -62,8 +62,8 @@ P('brakes','brakes2','Big Brake Kit',320,3,{brk:16,end:2},'Late braking into cor
 P('brakes','brakes3','Carbon Ceramics',500,7,{brk:28},'Race-grade stopping power.');
 P('cooling','cooling0','Stock Cooling',0,0,{},'Fine for a Sunday drive.');
 P('cooling','cooling1','Big Radiator',120,0,{end:10},'Keeps things cool when the race drags on.');
-P('cooling','cooling2','Long-Range Tank',240,3,{end:18,power:-1},'Fewer worries on long runs. A bit heavy.');
-P('cooling','cooling3','Oil Cooler + Intercooler',500,6,{end:22,power:4},'Cooler engine, more power, longer life.');
+P('cooling','cooling2','Long-Range Tank',240,3,{end:18,acc:-1},'Fewer worries on long runs. A bit heavy.');
+P('cooling','cooling3','Oil Cooler + Intercooler',500,6,{end:22,acc:6},'Cooler engine, more power, longer life.');
 P('nos','nos0','Stock Bottle',0,0,{},'A small bottle. Slow to refill.');
 _pl[_pl.length-1].nos={fill:70,boost:.24,dur:6};
 P('nos','nos1','Hot Shot Kit',150,1,{},'Refills faster and hits harder.');
@@ -74,18 +74,18 @@ P('nos','nos3','Pro Purge Rig',800,5,{},'Race-spec nitrous. Refills fast, burns 
 _pl[_pl.length-1].nos={fill:47,boost:.28,dur:6.8};
 /* club parts only fit club cars, and street parts only fit street cars */
 const P2=(slot,n,nm,p,u,s,d,nos)=>{_pl.push({slot,id:slot+'C'+n,n:nm,p,u,s,d,cl:2});if(nos)_pl[_pl.length-1].nos=nos};
-P2('engine',1,'Race ECU',2400,6,{power:9},'Mapped on a proper rolling road.');P2('engine',2,'Sequential Gearbox',5200,9,{power:15,end:4},'Shifts before you finish thinking about it.');P2('engine',3,'Race V6',10500,12,{power:21},'Revs like it is angry with you.');P2('engine',4,'Twin-Turbo V8',20000,14,{power:30,end:-5},'More power than the class strictly allows.');
+P2('engine',1,'Race ECU',2400,6,{spd:9,acc:9},'Mapped on a proper rolling road.');P2('engine',2,'Sequential Gearbox',5200,9,{spd:15,acc:15,end:4},'Shifts before you finish thinking about it.');P2('engine',3,'Race V6',10500,12,{spd:21,acc:21},'Revs like it is angry with you.');P2('engine',4,'Twin-Turbo V8',20000,14,{spd:30,acc:30,end:-5},'More power than the class strictly allows.');
 P2('tyres',1,'Track Tyres',2200,6,{grip:9},'Warm them up and they stick.');P2('tyres',2,'Slicks',5000,9,{grip:15,end:-3},'No tread, no worries.');P2('tyres',3,'Enduro Slicks',8800,11,{grip:19,end:8},'Fast on lap one and on lap six.');P2('tyres',4,'Qualifying Slicks',17000,13,{grip:25,end:-6},'Glue, basically.');
 P2('susp',1,'Adjustable Dampers',1800,6,{grip:5},'Set it up for tonight\'s track. Today\'s, sorry.');P2('susp',2,'Double Wishbones',4600,10,{grip:9,brk:3},'Keeps the tyres flat on the road.');P2('susp',3,'Pushrod Suspension',9800,13,{grip:11,aero:5},'Looks like a science project. Works like one.');P2('susp',4,'Active Ride',18000,15,{grip:13,aero:7,brk:6},'The car thinks for itself.');
-P2('aero',1,'Front Splitter',1800,6,{aero:8},'Nose down, tail tidy.');P2('aero',2,'Club Wing',4200,8,{aero:15,power:-1},'The biggest one the rules allow.');P2('aero',3,'Flat Floor',9200,11,{aero:21,grip:2},'Sucks the car onto the road.');P2('aero',4,'Full Aero Kit',18000,13,{aero:31},'Splitter, floor, wing, the lot.');
+P2('aero',1,'Front Splitter',1800,6,{aero:8},'Nose down, tail tidy.');P2('aero',2,'Club Wing',4200,8,{aero:15,spd:-1},'The biggest one the rules allow.');P2('aero',3,'Flat Floor',9200,11,{aero:21,grip:2},'Sucks the car onto the road.');P2('aero',4,'Full Aero Kit',18000,13,{aero:31},'Splitter, floor, wing, the lot.');
 P2('brakes',1,'Race Pads',1500,6,{brk:9},'Useless cold. Brilliant hot.');P2('brakes',2,'Six-Pot Calipers',4000,9,{brk:16},'Six pistons a corner.');P2('brakes',3,'Carbon Discs',8800,12,{brk:24},'They glow, and that is a good thing.');P2('brakes',4,'Brake-by-Wire',15000,14,{brk:33},'Stops before you ask.');
-P2('cooling',1,'Race Radiator',1500,6,{end:11},'Keeps its head on hot days.');P2('cooling',2,'Endurance Tank',3800,10,{end:18},'Goes long.');P2('cooling',3,'Dry Sump',8200,13,{end:22,power:4},'Oil stays put, engine stays happy.');P2('cooling',4,'Full Cooling Pack',14000,15,{end:31,power:4},'Never gets tired.');
+P2('cooling',1,'Race Radiator',1500,6,{end:11},'Keeps its head on hot days.');P2('cooling',2,'Endurance Tank',3800,10,{end:18},'Goes long.');P2('cooling',3,'Dry Sump',8200,13,{end:22,acc:6},'Oil stays put, engine stays happy.');P2('cooling',4,'Full Cooling Pack',14000,15,{end:30,acc:11},'Never gets tired.');
 P2('nos',1,'Club Kit',2600,8,{},'Refills quicker than the street stuff.',{fill:58,boost:.26,dur:6.2});P2('nos',2,'Direct Port',7200,11,{},'Straight into the engine.',{fill:50,boost:.28,dur:6.6});P2('nos',3,'Works Bottle',14000,12,{},'Big, blue and barely approved.',{fill:42,boost:.3,dur:7});
 const PARTS=_pl,PBY=Object.fromEntries(PARTS.map(p=>[p.id,p]));
 const upCost=(p,lv)=>Math.round(p.p*(lv==1?.6:.9)/10)*10;
 let CAP=70;/* a permanent bonus can lift it */const spp=v=>30+3*v;
 const DR={skill:['Skill','Raw pace. Faster everywhere.'],focus:['Focus','Fewer mistakes and spin-outs.'],stamina:['Stamina','Resists the late-race fade in long races.'],nerve:['Nerve','Cool under pressure in the final laps.']};
-const AR={all:{power:1,grip:1,aero:1,end:1,brk:1},power:{power:1.3,grip:.9,aero:1,end:.9,brk:.95},grip:{power:.9,grip:1.3,aero:1.05,end:1,brk:1.1},brake:{power:.95,grip:1.05,aero:1,end:1,brk:1.45},mara:{power:.9,grip:1,aero:.9,end:1.45,brk:1},aero:{power:1,grip:1.05,aero:1.45,end:.9,brk:1}};
+const AR={all:{spd:1,acc:1,grip:1,aero:1,end:1,brk:1},power:{spd:1.4,acc:1.15,grip:.9,aero:1,end:.9,brk:.95},grip:{spd:.9,acc:.95,grip:1.3,aero:1.05,end:1,brk:1.1},brake:{spd:.9,acc:1.05,grip:1.05,aero:1,end:1,brk:1.45},mara:{spd:.92,acc:.9,grip:1,aero:.9,end:1.45,brk:1},aero:{spd:.95,acc:1.05,grip:1.05,aero:1.45,end:.9,brk:1}};
 const PRZ=[1,.65,.4,.22],REPP=[100,25,10,0],REPL=[0,150,450,1150,2500,4700,7500,12000,17000,24000,34000,47000,64000,86000,114000,149000,192000,244000,306000,379000];
 const lvOf=r=>{let l=0;for(let i=0;i<REPL.length;i++)if(r>=REPL[i])l=i;return l+1};
 const POSN=['1st','2nd','3rd','4th'];
@@ -161,9 +161,9 @@ const LAY={
  E:{m:'s',p:[[.1,.2],[.4,.12],[.62,.28],[.86,.14],[.94,.5],[.76,.62],[.8,.86],[.5,.92],[.36,.72],[.56,.56],[.3,.45],[.1,.7]]}
 };
 const RACES=[
- {id:'t1r1',n:'Ring Road Sprint',ty:'circuit',lay:'O',laps:6,w:17,wear:.05,diff:1,dirt:null,rv:['r2','r5','r1'],b:'A big ring road loop around downtown. Mostly flat out, so power counts.'},
+ {id:'t1r1',n:'Ring Road Sprint',ty:'circuit',lay:'O',laps:6,w:17,wear:.05,diff:1,dirt:null,rv:['r2','r5','r1'],b:'A big ring road loop around downtown. Mostly flat out, so top speed counts.'},
  {id:'t1r2',n:'Harbour Street Run',ty:'city',lay:'B',laps:5,w:16,wear:.07,diff:1.6,dirt:null,fx:1,rv:['r1','r3','r2'],b:'Tight streets and hard braking. Mistakes are costly.'},
- {id:'t1r3',n:'Switchback Street Run',ty:'city',lay:'J',laps:4,w:16,wear:.1,diff:1.4,dirt:null,rv:['r0','r2','r5'],b:'A snake of hairpins through the back streets. Brakes and grip rule.'},
+ {id:'t1r3',n:'Switchback Street Run',ty:'city',lay:'J',laps:3,w:16,wear:.1,diff:1.4,dirt:null,rv:['r0','r2','r5'],b:'A snake of hairpins through the back streets. Brakes and grip rule.'},
  {id:'t1r4',n:'Highway 9 Night Run',ty:'end',lay:'D',laps:6,w:17,wear:.2,diff:.9,dirt:null,rv:['r4','r3','r1'],b:'A long one. Tyres and engine fade if you are not prepared.'},
  {id:'t1r5',n:'Downtown Club Trophy',ty:'circuit',lay:'G',laps:5,w:17,wear:.06,diff:1.1,dirt:null,fx:1,rv:['r5','r3','r4'],b:'Tight downtown corners with big braking zones.'},
  {id:'t1r6',n:'Neon Docks Sprint',ty:'city',lay:'B',laps:5,w:16,wear:.08,diff:1.7,dirt:null,fy:1,rv:['r1','r5','r3'],b:'Back among the warehouses. Do not clip a wall.'},
@@ -171,13 +171,13 @@ const RACES=[
  {id:'t1r8',n:'Coastal 200',ty:'end',lay:'D',laps:6,w:17,wear:.24,diff:.9,dirt:null,fx:1,fy:1,rv:['r4','r0','r3'],b:'The toughest endurance test of the season.'},
  {id:'t1f',n:'Rookie Cup Grand Final',ty:'final',lay:'H',laps:6,w:17,wear:.14,diff:1.2,dirt:null,fy:1,fin:1,rv:['r6','r1','r3'],b:'The big one. Rain, neon and no room for mistakes. Podium to move up a tier.'},
  {id:'t2r1',t:2,n:'Riverside Sprint',ty:'circuit',lay:'A',fx:1,laps:6,w:18,wear:.07,diff:1,b:''},
- {id:'t2r2',t:2,n:'Container Port GP',ty:'city',lay:'F',laps:6,w:18,wear:.1,diff:1.2,b:''},
+ {id:'t2r2',t:2,n:'Container Port GP',ty:'city',lay:'F',laps:4,w:18,wear:.1,diff:1.2,b:''},
  {id:'t2r3',t:2,n:'Beach Road Classic',ty:'end',lay:'D',fx:1,laps:6,w:18,wear:.2,diff:.9,b:''},
  {id:'t2r4',t:2,n:'Market Square Cup',ty:'city',lay:'I',fx:1,laps:6,w:18,wear:.09,diff:1.3,b:''},
  {id:'t2r5',t:2,n:'Golden Mile',ty:'circuit',lay:'L',laps:5,w:18,wear:.08,diff:1,b:''},
  {id:'t2r6',t:2,n:'Stadium Loop',ty:'circuit',lay:'Q',laps:6,w:18,wear:.07,diff:1,b:''},
  {id:'t2r7',t:2,n:'Headland 300',ty:'end',lay:'K',laps:6,w:18,wear:.24,diff:.9,b:''},
- {id:'t2r8',t:2,n:'Old Town Hairpins',ty:'city',lay:'J',fx:1,laps:4,w:18,wear:.12,diff:1.4,b:''},
+ {id:'t2r8',t:2,n:'Old Town Hairpins',ty:'city',lay:'J',fx:1,laps:3,w:18,wear:.12,diff:1.4,b:''},
  {id:'t2r9',t:2,n:'Parliament Street',ty:'circuit',lay:'G',fy:1,laps:6,w:18,wear:.1,diff:1.1,b:''},
  {id:'t2f',t:2,n:'City Cup Final',ty:'final',lay:'H',fx:1,laps:7,w:18,wear:.16,diff:1.1,fin:1,b:''}
 ];
@@ -236,19 +236,22 @@ function getTrack(race){
  TRK[key]=tr;return tr;
 }
 /* ===== performance model ===== */
-const CG=.36;
+/* top speed is what you reach on a straight, acceleration is how fast you get there out of a corner, grip is corner speed, brakes how late you leave it.
+   KK sets how much each track's corners bite, so circuits reward speed and downtown rewards getting going again */
+const KK={t1r1:1.2,t1r2:.85,t1r3:1.2,t1r4:.85,t1r5:1,t1r6:.85,t1r7:.7,t1r8:.85,t1f:.9,t2r1:.7,t2r2:1.5,t2r3:.85,t2r4:1,t2r5:.7,t2r6:.85,t2r7:1.2,t2r8:1.2,t2r9:.85,t2f:.9};
+const vmax=c=>(7+c.spd*.51+c.aero*.03)*(c.tm||1),accel=c=>Math.max(.7,-1.05+c.acc*.098)*(c.am||1);
 function profile(tr,c){
- const N=tr.N,ds=tr.ds,v=new Float32Array(N),vtop=(15.2+c.power*.215+c.aero*.085)*(c.tm||1),a=(4+c.power*.14)*(c.am||1),b=3+c.brk*.12;
- for(let i=0;i<N;i++){const dt=tr.dirt[i];
-  const vt=vtop*(dt?(.78+.22*Math.min(1,(c.off||0)/60)):1),g=dt?((c.off||0)*.8+c.grip*.25):(c.grip+c.aero*.12+c.brk*.2)*(c.cg||1);
-  v[i]=Math.min(vt,Math.sqrt(Math.max(4,g)*CG/Math.max(Math.abs(tr.rk[i]),1e-4)))}
- for(let p=0;p<3;p++)for(let i=N-1;i>=0;i--){const j=(i+1)%N;v[i]=Math.min(v[i],Math.sqrt(v[j]*v[j]+2*b*ds*tr.rr[i]))}
- for(let p=0;p<3;p++)for(let i=0;i<N;i++){const j=(i+1)%N;v[j]=Math.min(v[j],Math.sqrt(v[i]*v[i]+2*a*ds*tr.rr[i]))}
+ const N=tr.N,ds=tr.ds,v=new Float32Array(N),kk=KK[tr.race.tid||tr.race.id]||1,vt=vmax(c),a=accel(c),b=Math.max(1,-1+c.brk*.125),g=39*Math.sqrt((58+c.grip*1.27+c.aero*.65)*(c.cg||1)/153.5);
+ for(let i=0;i<N;i++)v[i]=Math.min(vt,g*Math.pow(.02/Math.max(Math.abs(tr.rk[i])*kk,1e-4),1.1));
+ for(let p=0;p<2;p++)for(let i=N-1;i>=0;i--){const j=(i+1)%N;v[i]=Math.min(v[i],Math.sqrt(v[j]*v[j]+2*b*ds*tr.rr[i]))}
+ for(let p=0;p<2;p++)for(let i=0;i<N;i++){const j=(i+1)%N;v[j]=Math.min(v[j],Math.sqrt(v[i]*v[i]+2*a*Math.max(.15,1-.95*v[i]*v[i]/vt/vt)*ds*tr.rr[i]))}
  return v;
 }
 function lapTime(tr,c){const v=profile(tr,c);let t=0;for(let i=0;i<tr.N;i++)t+=tr.ds*tr.rr[i]/v[i];return t}
 const pace=d=>.93+d.skill*.0013;
-function estTime(tr,car,dr){const race=tr.race,red=clamp((car.end*.8+dr.stamina*.5)/100,0,.85);return race.laps*lapTime(tr,car)/(pace(dr)*(1-race.wear*.5*(1-red)))}
+/* LAUNCH: how hard they leave the grid. What it costs to get going is part of the race */
+const LAUNCH=1.6;
+function estTime(tr,car,dr){const race=tr.race,red=clamp((car.end*.8+dr.stamina*.5)/100,0,.85);return race.laps*lapTime(tr,car)/(pace(dr)*(1-race.wear*.5*(1-red)))+vmax(car)*.32/(accel(car)*LAUNCH)}
 const RTG=[31.2,34,37.5,52,60,64.5,73.5,81,87],rating=i=>{const a=clamp(Math.floor(i),0,7);return RTG[a]+(RTG[a+1]-RTG[a])*(Math.min(i,8)-a)};
 /* club rivals are measured against club cars: C2R at level 8, steeper every level */
 /* WALL: from a couple of levels in, club rivals gain pace that parts alone cannot match. Permanent bonuses can */
@@ -271,7 +274,7 @@ const RN={bait:.7,boost:.145,dur:6,tow:1.02,towT:3};
 function newRace(race,player,seed){
  const tr=getTrack(race),idx=race.idx!=null?race.idx:RACES.indexOf(race),ents=[player,...rivals(idx,seed,race.rv)];
  const est=ents.map(e=>({e,t:estTime(tr,e.car,e.dr)/(e.pk?pkEst(e.pk,race):1)*(1+(Math.random()-.5)*.03)})).sort((a,b)=>a.t-b.t);
- const cars=est.map((o,gp)=>{const e=o.e,s=gp%2?4:-4;const p0=-(gp+1)*9,sl=lineAt(tr,p0);return{e,isP:!!e.isP,off:s-sl,offV:0,bias:(gp%2?.35:-.35)*(1+.3*gp),prof:profile(tr,e.car),p:-(gp+1)*9,v:0,lane:s,form:0,mist:0,spin:0,fin:null,a:(4+e.car.power*.14)*(e.car.am||1),b:9+e.car.brk*.3,x:0,y:0,ang:0,rank:gp+1,nos:e.car.nos||{fill:75,boost:.2,dur:5},nosM:e.isP?1:0,nosQ:0,nosT:0,full:0,lastLead:0,day:1+(Math.random()-.5)*.035}});
+ const cars=est.map((o,gp)=>{const e=o.e,s=gp%2?4:-4;const p0=-(gp+1)*9,sl=lineAt(tr,p0);return{e,isP:!!e.isP,off:s-sl,offV:0,bias:(gp%2?.35:-.35)*(1+.3*gp),prof:profile(tr,e.car),p:-(gp+1)*9,v:0,lane:s,form:0,mist:0,spin:0,fin:null,a:accel(e.car)*LAUNCH/1.3,b:9+e.car.brk*.3,x:0,y:0,ang:0,rank:gp+1,nos:e.car.nos||{fill:75,boost:.2,dur:5},nosM:e.isP?1:0,nosQ:0,nosT:0,full:0,lastLead:0,day:1+(Math.random()-.5)*.035}});
  const pc=cars.find(c=>c.isP),gates=pc?gatesOf(tr,pc.prof):[];
  /* rivals carry a smaller bottle and use it on the launch arrows: one shot early in the career, up to three later */
  if(gates.length)for(const c of cars){if(c.isP)continue;c.nos={fill:1e9,boost:RN.boost,dur:RN.dur};const n=idx<.8?1:idx<4?2:3,a=[];for(let l=0;l<race.laps;l++)for(const g of gates)if(l*tr.L+g>70)a.push(l*tr.L+g);c.gt=a;c.shots=n;c.gi=0}
