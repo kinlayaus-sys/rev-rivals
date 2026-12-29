@@ -31,7 +31,7 @@ function fixCars(o){const me=o.crew[o.act],used=[o.frame];me.car=o.frame;for(con
  for(const c of o.crew)if(!c.car){const f=Object.keys(FRAMES).filter(f=>o.owned[f]&&!used.includes(f)&&fits(f,c.id)).sort((a,b)=>!!FRAMES[b].own-!!FRAMES[a].own||FRAMES[b].lv-FRAMES[a].lv)[0];if(f){c.car=f;used.push(f)}}return o}
 /* the best shop parts for a car at a level, fitted and ready */
 function kitFor(f,l,skip=[],lv=1){const parts=stockParts(),eq=stockEq();for(const[sl]of SLOTS){if(skip.includes(sl))continue;const p=partsFor(f).filter(p=>p.slot==sl&&p.p&&!p.rare&&p.u<l).sort((a,b)=>b.p-a.p)[0];if(p){parts[p.id]=lv;eq[sl]=p.id}}return{parts,eq}}
-const hisKit=f=>isC(f)?kitFor(f,lvl(),[],2):kitFor(f,5,[],2);
+const hisKit=f=>isC(f)?kitFor(f,lvl()-2):kitFor(f,5,[],2);
 const GKIT=()=>kitFor('ghost',8,['aero','brakes','cooling']);
 const FEES=[0,0,20000,35000],feeOf=d=>S.crew.length<2?0:Math.round((FEES[S.crew.length]||35000)*(S.old&&S.old[d.id]&&S.old[d.id].x?.2:1));
 /* the order drivers turn up in, shuffled every run. The first asks to join, then it's a pick of two or three */
