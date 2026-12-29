@@ -3,7 +3,7 @@ const IDLE={sess:30,open:1,hid:.35,shut:.06,cap:57600};
 /* drivers on auto: seconds an event takes. They never tire while the game is open; closed, they go until worn out. RSTS is seconds from empty to fresh */
 const AU={open:{ev:60,k:1,cred:.7},hid:{ev:300,k:1,cred:.7},shut:{ev:2400,k:.3,cred:0}},RSTS=1200;
 /* auto is bought per driver, then upgraded: the share of the prize each level keeps, and what it costs */
-const ASH=[0,.3,.4,.5,.6,.7],ACO=[1,3,6,12,24],aShare=c=>ASH[c.al||0],aCost=c=>(c.al||0)>=5?0:Math.round(Math.max(300,CBY[c.id].fee*.6)*ACO[c.al||0]/10)*10,pct=x=>Math.round(x*100)+'%';
+const ASH=[0,.3,.4,.5,.6,.7],ACO=[1,3,6,12,24],aShare=c=>ASH[c.al||0],aCost=c=>(c.al||0)>=5?0:Math.round(300*ACO[c.al||0]/10)*10,pct=x=>Math.round(x*100)+'%';
 /* training is a run of sessions, each with a chance of a point: easy at first, a real slog near the top */
 const chance=v=>v>=CAP?0:clamp(((CAP+2-v)/(CAP-22))**1.7,.012,.95);
 const lowStat=c=>DK.filter(k=>c.dr[k]<CAP).sort((a,b)=>c.dr[a]-c.dr[b])[0]||null;
@@ -26,7 +26,7 @@ function bestCrew(m){let b=S.act,t=1e9;S.crew.forEach((c,i)=>{const q=crewTime(m
    The number on a race is the score you'd need there, so yours minus the race is always the real gap */
 const RK=700,RANKS=[[700,'S'],[570,'A'],[450,'B'],[340,'C'],[220,'D'],[0,'E']],rankOf=n=>RANKS.find(q=>n>=q[0])[1],SCC=new Map();
 function score(c=cur(),f=carFor(c)){if(!f)return 0;const n=cls(f),q=carOf(f),k=[f,n==1&&q.eq,n==2&&q.eq,Object.values(q.eq).map(p=>q.parts[p]||1),c.id,c.dr,Math.round(c.fresh/10),S.leg.runs,S.leg.r,S.cleared].map(x=>JSON.stringify(x)).join();if(SCC.has(k))return SCC.get(k);
- const l=RACES.filter(t=>(t.t||1)==n),v=clamp(Math.round(100+l.reduce((a,t)=>a+RK*Math.log(27/(crewTime(t,c,f)/t.laps)),0)/l.length+(n==2?18:0)),1,999);if(SCC.size>300)SCC.clear();SCC.set(k,v);return v}
+ const l=RACES.filter(t=>(t.t||1)==n),v=clamp(Math.round(100+l.reduce((a,t)=>a+RK*Math.log(27/(crewTime(t,c,f)/getTrack(t).race.laps)),0)/l.length+(n==2?18:0)),1,999);if(SCC.size>300)SCC.clear();SCC.set(k,v);return v}
 function gap(m,c=cur()){const tr=getTrack(m),v=rivals(m.idx,7,m.rv),t=crewTime(m,c);return t==Infinity?-999:RK*Math.log(v.reduce((a,q)=>a+estTime(tr,q.car,q.dr),0)/v.length/t)}
 const raceScore=m=>clamp(Math.round(score()-gap(m)),1,999),ODDS=[[50,'Easy win','g'],[25,'Good odds','g'],[0,'Even match',''],[-25,'Tough','a'],[-1e9,'Bad idea','r']],odds=m=>{const g=gap(m);return ODDS.find(q=>g>=q[0])};
 const rk=(n,big)=>`<span class="rk ${big?'big':''}"><b>${rankOf(n)}</b>${n}</span>`,oddsTx=m=>{const o=odds(m);return `<em class="od ${o[2]}">${o[1]}</em>`};
@@ -52,7 +52,7 @@ function autoStep(sec,mode,busy){const ev=[],me=cur(),rs=c=>{c.fresh=Math.min(10
  return ev}
 let AW=null;const awNew=()=>({t:0,ev:[],g:{},out:[],shut:false});
 /* one clock for everything. Called every second, and it copes with being asleep for hours */
-function fixIdle(o){fixAct2(o);o.up=o.up||{};o.log=o.log||[];o.hist=o.hist||[];/* levels cost more cred than they used to: keep an old save the same way through its level */if(!o.eco){if(o.races){const O=[0,50,130,240,380,550,760,1000],l=o.lv||1,f=O[l]?Math.max(0,(o.rep-O[l-1])/(O[l]-O[l-1])):0;o.rep=Math.round(REPL[l-1]+Math.min(1,f)*((REPL[l]||REPL[l-1])-REPL[l-1]))}o.eco=1}/* one auto switch for the garage became one per driver */if(!o.av){o.av=1;o.crew.forEach((c,i)=>{c.auto=(i==o.act?o.auto:o.c2)?1:0});for(const k of['auto','c2','so','pick','hq','loc'])delete o[k]}if((o.lv||1)<2)o.diff=o.diff==-1?-1:0;for(const m of o.board||[])if(m)delete m.bet;o.co=o.co||{};o.gs=o.gs||{w:0,l:0};if((o.av||0)<2){o.av=2;/* drivers from before auto had levels keep a fair one */for(const c of o.crew)if(c.al===undefined)c.al=o.races?3:0}for(const c of o.crew)c.al=Math.max(c.al||0,CBY[c.id].al||0);delete o.mine;delete o.mineD;if(o.bay){o.cash+=9000;delete o.bay}fixCars(o);o.tk=o.tk||o.last||Date.now();o.board=(o.board||[]).filter(m=>m&&m.rv&&(m.kd||!o.races));return o}
+function fixIdle(o){fixAct2(o);o.up=o.up||{};o.log=o.log||[];o.hist=o.hist||[];/* levels cost more cred than they used to: keep an old save the same way through its level */if(!o.eco){if(o.races){const O=[0,50,130,240,380,550,760,1000],l=o.lv||1,f=O[l]?Math.max(0,(o.rep-O[l-1])/(O[l]-O[l-1])):0;o.rep=Math.round(REPL[l-1]+Math.min(1,f)*((REPL[l]||REPL[l-1])-REPL[l-1]))}o.eco=1}/* one auto switch for the garage became one per driver */if(!o.av){o.av=1;o.crew.forEach((c,i)=>{c.auto=(i==o.act?o.auto:o.c2)?1:0});for(const k of['auto','c2','so','pick','hq','loc'])delete o[k]}if((o.lv||1)<2)o.diff=o.diff==-1?-1:0;for(const m of o.board||[])if(m)delete m.bet;o.co=o.co||{};o.gs=o.gs||{w:0,l:0};if((o.av||0)<2){o.av=2;/* drivers from before auto had levels keep a fair one */for(const c of o.crew)if(c.al===undefined)c.al=o.races?3:0}for(const c of o.crew)c.al=Math.max(c.al||0,CBY[c.id].al||0);delete o.mine;delete o.mineD;if(o.bay){o.cash+=9000;delete o.bay}/* Ghost's car became a club car */if(!o.gc){o.gc=1;if(o.owned.ghost){const k=GKIT();if(o.frame=='ghost'){o.parts=k.parts;o.eq=k.eq}else{const q=(o.cars=o.cars||{}).ghost;o.cars.ghost={...k,paint:q?q.paint:RBY.r6.c,cos:q?q.cos||{}:{}}}}}o.ord=o.ord||shuf();fixCars(o);{const n=FRAMES[o.frame].cl||1;if(n!=(o.league||1)){o.league=n;o.board=[];o.gs={w:0,l:0}}}o.tk=o.tk||o.last||Date.now();o.board=(o.board||[]).filter(m=>m&&m.rv&&(m.kd||!o.races));return o}
 let WOKE=0;/* set once the page has settled its first clock: a long gap after that is a sleeping tab, not a closed game */
 let AEV=[];/* auto results waiting to be shown */
 function tick(){if(!S)return[];const now=Date.now(),el=clamp((now-(S.tk||now))/1000,0,1e7),fresh=!WOKE;WOKE=1;S.tk=now;if(el<=0)return[];
@@ -82,12 +82,13 @@ function boardDone(m){const i=(S.board||[]).findIndex(q=>q.id==m.id);if(i<0)retu
 const rollCost=()=>(S.bf||0)>=3||S.races<4?0:Math.max(10,Math.round(payBase(baseIdx())*.25/10)*10);
 /* what a night is worth if it goes about as tipped */
 function worth(m,p){const n=m.rv.length,at=f=>.5*f(p)+.25*f(Math.max(0,p-1))+.25*f(Math.min(n,p+1));return[at(k=>prizeOf(m,k))/payBase(baseIdx()),at(k=>REPP[k])*m.repm/100]}
-const gTx=g=>g<.1?'a touch faster':g.toFixed(1)+' s a lap faster',bbN=b=>(S.parts[b.p.id]?'Tune ':'Buy ')+b.p.n,gSh=g=>g<.1?'a touch faster':g.toFixed(1)+' s faster';
+const gTx=g=>g<.1?'a touch faster':g.toFixed(1)+' s a lap faster',bbN=b=>b.full?b.p.n+', fully tuned':(S.parts[b.p.id]?'Tune ':'Buy ')+b.p.n,gSh=g=>g<.1?'a touch faster':g.toFixed(1)+' s faster';
 /* ---- what needs the manager ---- */
 function needs(){const o=[];if(!S)return o;const l=lvl();
  if(canUndo())o.push(['Changed your mind? Go back to your old garage','Undo','undo','',0]);
  if(S.leg.pts&&BON.some(b=>b.c[lg(b.id)]<=S.leg.pts)&&S.races<4)o.push([S.leg.pts+' bonus points to spend','Spend','bonuses','',1]);
  if(S.races<1)return o;
+ if(joiner())o.push([fn(joiner())+' wants to join you','Meet them','join','',1]);
  if(canUp())o.push(['Street cred is full','Rep up to '+(l+1),'repup','',1]);
  {const i=S.crew.findIndex(c=>c.al&&carFor(c));if(!S.seenAuto&&i>=0&&!S.crew.some(c=>c.auto&&c.al))o.push([`${fn(S.crew[i].id)} can race alone`,'Turn on','auto',`data-i="${i}"`,1])}
  {const i=S.crew.findIndex(c=>!c.al&&carFor(c));if(i>=0&&S.races>2&&S.cash>=aCost(S.crew[i])&&Object.values(carOf(carFor(S.crew[i])).eq).some(p=>PBY[p].p))o.push([`Teach ${fn(S.crew[i].id)} to race alone`,money(aCost(S.crew[i])),'autoup',`data-i="${i}"`,1])}
@@ -98,11 +99,12 @@ function needs(){const o=[];if(!S)return o;const l=lvl();
  {const m=callout();if(m)o.push([`${RBY[m.rv[0]].n.split(' ').pop()} is calling you out for ${money(prizeOf(m,0))}`,'Take it','callout','',1])}
  const of=S.sp.off.find(k=>!(S.sp.later||[]).includes(k));if(of)o.push([SPB[of].n+' wants to sponsor you','See offer','offer',`data-i="${of}"`,1]);
  {const i=S.crew.findIndex(c=>!carFor(c));if(i>=0)o.push([fn(S.crew[i].id)+' needs a car','Get one','carfor',`data-i="${i}"`,1])}
- const cc=club(),nc=cc||S.cleared&&S.licSeen&&!CLUBC.some(k=>S.owned[k])?!CLUBC.some(k=>S.owned[k]):l>=3&&!STREETC.some(k=>S.owned[k])&&!S.cleared,cn=S.cleared?FRAMES.sedan.p:2600-tradeIn(),bb=nc&&!S.cleared?null:bestBuy(),sv=bb||nc?null:saveFor();
+ const nc=S.cleared?S.licSeen&&!hasC():l>=3&&!STREETC.some(k=>S.owned[k]),cn=S.cleared?FRAMES.sedan.p:2600-tradeIn(),bb=nc&&!S.cleared?null:bestBuy(),sv=bb||nc?null:saveFor();
  /* a real car beats any Kei part, so stop suggesting parts until it is sorted */
  if(nc)o.push([S.cash>=cn?'You can afford a new car':`Saving for a ${S.cleared?'club':'new'} car: ${money(Math.max(0,S.cash))} of ${money(cn)}`,'See cars','seecars','',S.cash>=cn?1:0]);
- if(bb)o.push([bbN(bb)+', '+gSh(bb.g),money(bb.c),'qbuy',`data-p="${bb.p.id}"`,1]);
- if(S.crew.length<SEATS(l)&&CREW.some(d=>d.lv<=l&&d.fee<=S.cash&&!S.crew.some(c=>c.id==d.id)))o.push([S.crew.length<2?'You can hire a second driver':'Room for another driver','Hire','tohire','',1]);
+ if(bb&&S.cash>=bb.c*5&&S.races>8)o.push([money(S.cash)+' to spend on parts','Upgrade cars','sheet','data-k="upall"',1]);
+ else if(bb)o.push([bbN(bb)+(b2=>b2?'':', '+gSh(bb.g))(bb.full),money(bb.c),'qbuy',`data-p="${bb.p.id}"`,1]);
+ if(S.crew.length>1&&S.crew.length<SEATS(l)&&cands().length&&S.cash>=feeOf(CBY[cands()[0]]))o.push(['A driver wants to sign with you','Meet them','tohire','',1]);
  const u=UPG.filter(u=>upC(u)<=S.cash).sort((a,b)=>upC(a)-upC(b))[0];if(!bb&&u&&l>=2)o.push([u.n+', '+u.d.toLowerCase(),money(upC(u)),'upg',`data-i="${u.id}"`,0]);
  {const i=S.crew.findIndex(c=>c.al&&c.al<5&&S.cash>=aCost(c)*1.3);if(!bb&&!nc&&i>=0)o.push([fn(S.crew[i].id)+' could earn more on auto',money(aCost(S.crew[i])),'autoup',`data-i="${i}"`,0])}
  if(sv)o.push(['Saving for '+sv.p.n,money(sv.c),'tip',`data-s="${sv.p.slot}"`,0]);
