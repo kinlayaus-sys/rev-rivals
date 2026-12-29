@@ -1,5 +1,5 @@
 /* ===== act 2: the club, and starting fresh ===== */
-const club=()=>S.league==2,isC=f=>FRAMES[f].cl==2,cls=(f=S.frame)=>FRAMES[f].cl||1,partsFor=(f=S.frame)=>PARTS.filter(p=>(!p.p||(p.cl||1)==cls(f))&&(!p.rare||rareOn(p))).map(p=>pv(p.id,f)),shopL=()=>partsFor().filter(p=>p.p&&!p.rare);
+const club=()=>S.league==2,isC=f=>FRAMES[f].cl==2,cls=(f=S.frame)=>FRAMES[f].cl||1,partsFor=(f=S.frame)=>PARTS.filter(p=>(!p.p||(p.cl||1)==cls(f))&&(!p.rare||rareOn(p))&&(!p.only||p.only==baseOf(f))).map(p=>pv(p.id,f)),shopL=()=>partsFor().filter(p=>p.p&&!p.rare);
 const STREETC=['gti','muscle','wedge'],CLUBC=['sedan','rally','gt','proto'];
 /* what survives a fresh start lives in S.leg and nowhere else */
 const newLeg=()=>({kit:{},pts:0,earned:0,r:{},runs:0,best:0,times:[],paint:[]});
