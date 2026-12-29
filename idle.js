@@ -1,0 +1,101 @@
+/* ===== the garage runs itself. On screen is best, a hidden tab is next, closed is a bonus ===== */
+const IDLE={sess:30,open:1,hid:.35,shut:.06,cap:57600};
+/* drivers on auto: seconds an event takes. They never tire while the game is open; closed, they go until worn out. RSTS is seconds from empty to fresh */
+const AU={open:{ev:60,k:1,cred:.7},hid:{ev:300,k:1,cred:.7},shut:{ev:2400,k:.3,cred:0}},RSTS=1200;
+/* auto is bought per driver, then upgraded: the share of the prize each level keeps, and what it costs */
+const ASH=[0,.3,.4,.5,.6,.7],ACO=[1,3,6,12,24],aShare=c=>ASH[c.al||0],aCost=c=>(c.al||0)>=5?0:Math.round(Math.max(300,CBY[c.id].fee*.6)*ACO[c.al||0]/10)*10,pct=x=>Math.round(x*100)+'%';
+/* training is a run of sessions, each with a chance of a point: easy at first, a real slog near the top */
+const chance=v=>v>=CAP?0:clamp(((CAP+2-v)/(CAP-22))**1.7,.012,.95);
+const lowStat=c=>DK.filter(k=>c.dr[k]<CAP).sort((a,b)=>c.dr[a]-c.dr[b])[0]||null;
+const trStat=c=>c.tr.stat!='auto'&&c.dr[c.tr.stat]<CAP?c.tr.stat:lowStat(c);
+const trRate=c=>(CBY[c.id].learn||1)*(1+.1*upN('gym'))*legT();
+const coachCost=v=>Math.min(1500,Math.round(160/chance(v)/10)*10);
+function trainOne(c,sec,got){c.tr.acc=(c.tr.acc||0)+sec*trRate(c);let g=0;while(c.tr.acc>=IDLE.sess){c.tr.acc-=IDLE.sess;const k=trStat(c);if(!k){c.tr.acc=0;break}if(Math.random()<chance(c.dr[k])){c.dr[k]++;g++;if(got)got[k]=(got[k]||0)+1}}return g}
+function trainAll(sec,mul=1){const o=[];for(const c of S.crew){const got={};trainOne(c,sec*mul,got);for(const k in got)o.push([c.id,got[k],k])}return o}
+/* garage upgrades: no top level, each one dearer than the last */
+const UPG=[{id:'shop',n:'Workshop',d:'6% more prize money',b:600},{id:'gym',n:'Training room',d:'Training runs 10% faster',b:500},{id:'lounge',n:'Lounge',d:'Drivers last 15% longer while you\'re away',b:400},{id:'night',n:'Night crew',d:'10% more from events run while you\'re away',b:500}];
+const upN=id=>(S&&S.up&&S.up[id])||0,upC=u=>Math.round(u.b*1.6**upN(u.id)/10)*10,shopK=()=>1+.06*upN('shop'),restK=()=>1+.15*upN('lounge');
+/* races you send someone to never tire them. Only auto does */
+function afterRace(won,c=cur()){c.r++;if(won)c.w++}
+/* any car the garage owns, not just the one out front */
+const carOf=id=>id==S.frame?{parts:S.parts,eq:S.eq}:(S.cars||{})[id]||{parts:stockParts(),eq:stockEq()};
+const crewTime=(m,c,car=carFor(c))=>!car||cls(car)!=(m.t||1)&&car!=S.frame?Infinity:estTime(getTrack(m),carStats(car),c.dr)/pkEst(perk(c,m,car),m);
+function bestCrew(m){let b=S.act,t=1e9;S.crew.forEach((c,i)=>{const q=crewTime(m,c);if(q<t){t=q;b=i}});return b}
+function tipped(m,c,car){const tr=getTrack(m),t=crewTime(m,c,car);return rivals(m.idx,7,m.rv).filter(r=>estTime(tr,r.car,r.dr)<t).length}
+function quickRace(m,c,car,od=0){const q=carOf(car),R=newRace(m,{id:'p',isP:true,name:CBY[c.id].n,pk:perk(c,m,car),color:S.paint,frame:car,car:carStats(car),dr:c.dr,look:{}},Math.floor(Math.random()*1e9));R.cars.find(k=>k.isP).ord=od;const o=finishRace(R);return{pos:o.findIndex(k=>k.isP),ms:R.ms||0,o}}
+const prizeOf=(m,pos)=>Math.round(payBase(m.idx)*PRZ[pos]*m.pay*(m.co&&pos?.25:1)*shopK()*legK()/(pos>1?Math.sqrt(vet()):1)/10)*10;
+const logIt=e=>{S.log=[{t:Date.now(),...e},...(S.log||[])].slice(0,60)};
+/* ---- drivers on auto: they race their own car until they are worn out ---- */
+const tank=c=>Math.round((6+c.dr.stamina*.2)*restK()),left=c=>Math.max(1,Math.ceil(c.fresh*tank(c)/100-1e-6)),owns=()=>Object.keys(FRAMES).filter(k=>S.owned[k]);
+/* a local meet they can do well at, on the street or at the club depending on the car */
+function autoMeet(c,f){const n=cls(f),M=makeMatch(null,null,n),lo=n==2?7:0,st=n==2?.8:.6;let x=n==2?Math.max(8,baseIdx()):Math.min(baseIdx(),7.5),m;for(;;x-=st){m={...M,kd:'',tw:null,dl:0,idx:Math.max(lo,x),pay:1,repm:(n==2?CK:1)*legK()};if(x<=lo||tipped(m,c,f)<2)return m}}
+function autoRun(c,f,mode){const A=AU[mode],m=autoMeet(c,f),r=quickRace(m,c,f),g=prizeOf(m,r.pos)*A.k*aShare(c)*(mode=='open'?1:halfK(legK()/vet())/legK()*(1+.1*upN('night'))),cash=Math.round(g*(1-(CBY[c.id].cut||0))/10)*10,cred=Math.round(REPP[r.pos]*A.cred*aShare(c)*m.repm);
+ S.cash+=cash;S.rep+=cred;c.r++;if(r.pos==0)c.w++;trainOne(c,IDLE.sess);const e={d:c.id,pos:r.pos,n:m.n,cash,cred,ms:r.ms,f,src:mode};logIt(e);return e}
+/* busy: you have the front driver out in a race, so their auto waits */
+function autoStep(sec,mode,busy){const ev=[],me=cur(),rs=c=>{c.fresh=Math.min(100,c.fresh+sec/RSTS*100*restK())};
+ for(const c of S.crew){const f=carFor(c);if(mode!='shut')c.rest=0;if(!c.auto||!c.al){delete c.job;c.rest=0;if(!(busy&&c===me))rs(c);continue}
+  if(c.rest){rs(c);continue}
+  if(mode!='shut')rs(c);if(!f){delete c.job;continue}if(busy&&c===me||S.races<1)continue;
+  c.job={f,p:((c.job||{}).p||0)+sec/AU[mode].ev};
+  if(c.job.p>=1-1e-9){c.job.p=Math.min(.99,Math.max(0,c.job.p-1));ev.push(autoRun(c,f,mode));if(mode=='shut')c.fresh-=100/tank(c);if(c.fresh<.5){c.fresh=0;c.rest=1;delete c.job}}}
+ return ev}
+let AW=null;const awNew=()=>({t:0,ev:[],g:{},out:[],shut:false});
+/* one clock for everything. Called every second, and it copes with being asleep for hours */
+function fixIdle(o){fixAct2(o);o.up=o.up||{};o.log=o.log||[];o.hist=o.hist||[];/* levels cost more cred than they used to: keep an old save the same way through its level */if(!o.eco){if(o.races){const O=[0,50,130,240,380,550,760,1000],l=o.lv||1,f=O[l]?Math.max(0,(o.rep-O[l-1])/(O[l]-O[l-1])):0;o.rep=Math.round(REPL[l-1]+Math.min(1,f)*((REPL[l]||REPL[l-1])-REPL[l-1]))}o.eco=1}/* one auto switch for the garage became one per driver */if(!o.av){o.av=1;o.crew.forEach((c,i)=>{c.auto=(i==o.act?o.auto:o.c2)?1:0});for(const k of['auto','c2','so','pick','hq','loc'])delete o[k]}if((o.lv||1)<2)o.diff=o.diff==-1?-1:0;for(const m of o.board||[])if(m)delete m.bet;o.co=o.co||{};o.gs=o.gs||{w:0,l:0};if((o.av||0)<2){o.av=2;/* drivers from before auto had levels keep a fair one */for(const c of o.crew)if(c.al===undefined)c.al=o.races?3:0}for(const c of o.crew)c.al=Math.max(c.al||0,CBY[c.id].al||0);delete o.mine;delete o.mineD;if(o.bay){o.cash+=9000;delete o.bay}fixCars(o);o.tk=o.tk||o.last||Date.now();o.board=(o.board||[]).filter(m=>m&&m.rv&&(m.kd||!o.races));return o}
+let WOKE=0;/* set once the page has settled its first clock: a long gap after that is a sleeping tab, not a closed game */
+let AEV=[];/* auto results waiting to be shown */
+function tick(){if(!S)return[];const now=Date.now(),el=clamp((now-(S.tk||now))/1000,0,1e7),fresh=!WOKE;WOKE=1;S.tk=now;if(el<=0)return[];
+ const long=el>300,shut=long&&fresh;if(!(document.hidden||tick.back||long)){S.on=(S.on||0)+el;AEV.push(...autoStep(el,'open',!!RUN));return trainAll(el,IDLE.open)}
+ AW=AW||awNew();AW.t+=el;AW.shut=AW.shut||shut;const sec=Math.min(el,IDLE.cap),h=shut?0:Math.min(sec,7200);if(h)offRun(h,0);if(sec-h>0)offRun(sec-h,1);save();return[]}
+function offRun(sec,shut){const add=l=>{for(const[id,n,k]of l){const q=AW.g[id]=AW.g[id]||{};q[k]=(q[k]||0)+n}},mul=(shut?IDLE.shut:IDLE.hid)*(shut?halfK(legT()/vet())/legT():1);
+ const md=shut?'shut':'hid',st=shut?600:60;while(sec>0){const d=Math.min(sec,st);sec-=d;add(trainAll(d,mul));const was=S.crew.filter(c=>c.rest);AW.ev.push(...autoStep(d,md,!shut&&!!RUN));for(const c of S.crew)if(c.rest&&!was.includes(c)&&!AW.out.includes(c.id))AW.out.push(c.id)}}
+const LOGT={0:['won it','took the win'],1:['came 2nd','just missed out'],2:['came 3rd','scraped 3rd'],3:['came last','was nowhere']};
+const logLine=e=>{const f=fn(e.d);return `<div class="lg1"><span class="lp p${e.pos}">${POSN[e.pos]}</span><span><b>${f}</b> ${e.ms>=6&&e.pos==3?'binned it at':e.pos==0&&e.ms<=1?'was flawless at':LOGT[e.pos][((e.cash||0)/10+e.ms)%2]+(e.pos==3?' at':' at')} ${esc(e.n)}${e.f?' in the '+(FRAMES[e.f]||FRAMES.hatch).n:''}</span><b>${e.cash?'+'+money(e.cash):''}</b></div>`};
+/* back at the desk */
+function awayShow(force){if(!AW||RUN)return;const a=AW,g=Object.entries(a.g),n=a.ev.length;if(!force&&a.t<180&&!n){AW=null;return}AW=null;NM=null;S.mine=S.mineD=0;render();
+ const w=a.ev.filter(e=>e.pos==0).length,sum=a.ev.reduce((x,e)=>x+e.cash,0),rp=a.ev.reduce((x,e)=>x+(e.cred||0),0);
+ modal(`<h2>While you were ${a.shut?'away':'on another tab'}</h2><p class="dim" style="margin:4px 0 12px">${fmtT(a.t)}${a.t>IDLE.cap?', and the garage worked the first 16 hours':''}. ${n?`${n} event${n>1?'s':''}, ${w} win${w==1?'':'s'}.`:S.crew.some(c=>c.auto&&c.al)||a.t<600?'No events run.':'Nobody was on auto, so nobody raced. Put a driver on auto and they earn while you\'re gone.'}</p>${a.out.length?`<p class="dim" style="margin:-6px 0 12px">${a.out.map(fn).join(', ').replace(/, ([^,]*)$/,' and $1')} drove until they were worn out. More stamina means more events.</p>`:''}
+ ${n?`<div class="win" style="padding-top:0"><div class="row"><span>Earned</span><span class="big">+${money(sum)}</span></div>${rp?`<div class="row"><span>Street cred</span><b>+${rp}</b></div>`:''}${a.shut?'<p class="dim sm" style="margin:4px 0 0">Street cred only comes while the game is open.</p>':''}</div>`:''}
+ ${g.map(([id,q])=>`<div class="row awr"><span class="row">${helm(id,34)}${fn(id)}</span><b class="am">${Object.entries(q).map(([k,v])=>'+'+v+' '+DR[k][0].toLowerCase()).join(', ')}</b></div>`).join('')}
+ ${(q=>q.length?`<div class="awn"><h3>Needs you</h3>${q.map(needRow).join('')}</div>`:'')(needs().slice(0,2))}
+ ${n?`<div class="lgb">${a.ev.slice(-4).reverse().map(logLine).join('')}</div>${n>4?'<button class="lk" data-a="log">See all in the log</button>':''}`:''}
+ <div style="height:14px"></div>${goBtn("Back to work",'close')}`)}
+/* ---- tonight's board ---- */
+/* one safe, one rich, one odd. i: tougher or softer rivals, p: prize, r: cred */
+const KD={safe:{t:'Quiet night',i:-.35,p:.7,r:.65,d:'Softer rivals, smaller prize.'},rich:{t:'Big money',i:.3,p:1.45,r:1.15,d:'Tougher rivals, bigger prize.'},odd:{i:0,p:1,r:1}};
+const TW={cred:{t:'Double cred',d:'Twice the street cred.'},long:{t:'Long night',d:'Half as many laps again, for 60% more money.'},paint:{t:'Paint on the line',d:'Win and it counts double towards their paint.'}};
+const conFit=m=>{const c=S.sp.con;if(!c)return false;return c.id=='gruntle'?m.ty=='circuit':c.id=='zapkoi'?m.ty=='city':c.id=='skyplank'?m.rv.includes('r5'):c.id=='womblok'?m.dl==1:true};
+function board(){if(S.races==0){if(!S.board||S.board.length!=1)S.board=[makeMatch(null)];S.bi=0}else{S.board=(S.board||[]).filter(m=>m&&RACES.some(r=>r.id==m.tid&&(r.t||1)==(S.league||1))&&m.life>0);for(const k of['safe','rich','odd'])if(!S.board.some(m=>m.kd==k))S.board.push(makeMatch(S.board,k));S.board.length=3;S.bi=clamp(S.bi||0,0,2)}
+ for(const m of S.board)applyDiff(m,S.races?S.diff||0:0);NM=S.board[S.bi];return S.board}
+function boardDone(m){const i=(S.board||[]).findIndex(q=>q.id==m.id);if(i<0)return;S.board.splice(i,1);for(const q of S.board)q.life--;S.bf=(S.bf||0)+1;S.bi=0;NM=null}
+const rollCost=()=>(S.bf||0)>=3||S.races<4?0:Math.max(10,Math.round(payBase(baseIdx())*.25/10)*10);
+/* what a night is worth if it goes about as tipped */
+function worth(m,p){const n=m.rv.length,at=f=>.5*f(p)+.25*f(Math.max(0,p-1))+.25*f(Math.min(n,p+1));return[at(k=>prizeOf(m,k))/payBase(baseIdx()),at(k=>REPP[k])*m.repm/100]}
+const gTx=g=>g<.1?'a touch faster':g.toFixed(1)+' s a lap faster',bbN=b=>(S.parts[b.p.id]?'Tune ':'Buy ')+b.p.n,gSh=g=>g<.1?'a touch faster':g.toFixed(1)+' s faster';
+/* ---- what needs the manager ---- */
+function needs(){const o=[];if(!S)return o;const l=lvl();
+ if(canUndo())o.push(['Changed your mind? Go back to your old garage','Undo','undo','',0]);
+ if(S.leg.pts&&BON.some(b=>b.c[lg(b.id)]<=S.leg.pts)&&S.races<4)o.push([S.leg.pts+' bonus points to spend','Spend','bonuses','',1]);
+ if(S.races<1)return o;
+ if(canUp())o.push(['Street cred is full','Rep up to '+(l+1),'repup','',1]);
+ {const i=S.crew.findIndex(c=>c.al&&carFor(c));if(!S.seenAuto&&i>=0&&!S.crew.some(c=>c.auto&&c.al))o.push([`${fn(S.crew[i].id)} can race alone`,'Turn on','auto',`data-i="${i}"`,1])}
+ {const i=S.crew.findIndex(c=>!c.al&&carFor(c));if(i>=0&&S.races>2&&S.cash>=aCost(S.crew[i])&&Object.values(carOf(carFor(S.crew[i])).eq).some(p=>PBY[p].p))o.push([`Teach ${fn(S.crew[i].id)} to race alone`,money(aCost(S.crew[i])),'autoup',`data-i="${i}"`,1])}
+ if(S.cleared&&!S.licSeen)o.push(['You have a club licence','Open it','licence','',1]);
+ if(club()&&l>=15&&!S.cup2)o.push([S.gs.w+S.gs.l?`Velvet, ${S.gs.w}–${S.gs.l}. Race ${S.gs.w+S.gs.l+1} of 3 is on`:'Velvet will race you, best of three','Race her','showdown','',1]);
+ if(club()&&((S.cl||0)>=6&&S.cw/S.cl<.25||(S.on||0)-(S.lvOn||S.on||0)>2100)&&S.nudge!=l)o.push([`Start fresh for ${ptsNow()} points?`,'Have a look','fresh','',0]);
+ if(l>=7&&!S.cleared)o.push([S.gs.w+S.gs.l?`Ghost, ${S.gs.w}–${S.gs.l}. Race ${S.gs.w+S.gs.l+1} of 3 is on`:S.leg.runs?'Ghost will race you':'Ghost will race you, best of three','Race him','showdown','',1]);
+ {const m=callout();if(m)o.push([`${RBY[m.rv[0]].n.split(' ').pop()} is calling you out for ${money(prizeOf(m,0))}`,'Take it','callout','',1])}
+ const of=S.sp.off.find(k=>!(S.sp.later||[]).includes(k));if(of)o.push([SPB[of].n+' wants to sponsor you','See offer','offer',`data-i="${of}"`,1]);
+ {const i=S.crew.findIndex(c=>!carFor(c));if(i>=0)o.push([fn(S.crew[i].id)+' needs a car','Get one','carfor',`data-i="${i}"`,1])}
+ const cc=club(),nc=cc||S.cleared&&S.licSeen&&!CLUBC.some(k=>S.owned[k])?!CLUBC.some(k=>S.owned[k]):l>=3&&!STREETC.some(k=>S.owned[k])&&!S.cleared,cn=S.cleared?FRAMES.sedan.p:2600-tradeIn(),bb=nc&&!S.cleared?null:bestBuy(),sv=bb||nc?null:saveFor();
+ /* a real car beats any Kei part, so stop suggesting parts until it is sorted */
+ if(nc)o.push([S.cash>=cn?'You can afford a new car':`Saving for a ${S.cleared?'club':'new'} car: ${money(Math.max(0,S.cash))} of ${money(cn)}`,'See cars','seecars','',S.cash>=cn?1:0]);
+ if(bb)o.push([bbN(bb)+', '+gSh(bb.g),money(bb.c),'qbuy',`data-p="${bb.p.id}"`,1]);
+ if(S.crew.length<SEATS(l)&&CREW.some(d=>d.lv<=l&&d.fee<=S.cash&&!S.crew.some(c=>c.id==d.id)))o.push([S.crew.length<2?'You can hire a second driver':'Room for another driver','Hire','tohire','',1]);
+ const u=UPG.filter(u=>upC(u)<=S.cash).sort((a,b)=>upC(a)-upC(b))[0];if(!bb&&u&&l>=2)o.push([u.n+', '+u.d.toLowerCase(),money(upC(u)),'upg',`data-i="${u.id}"`,0]);
+ {const i=S.crew.findIndex(c=>c.al&&c.al<5&&S.cash>=aCost(c)*1.3);if(!bb&&!nc&&i>=0)o.push([fn(S.crew[i].id)+' could earn more on auto',money(aCost(S.crew[i])),'autoup',`data-i="${i}"`,0])}
+ if(sv)o.push(['Saving for '+sv.p.n,money(sv.c),'tip',`data-s="${sv.p.slot}"`,0]);
+ return o}
+/* once a level at 5 and 6, whoever has your number wants you one on one */
+function callout(){const l=lvl(),cc=club(),k=l==6&&S.co[6]?'6b':l;if(S.leg.runs&&!cc||!(cc?[10,12,14,16,18]:[5,6]).includes(l)||S.co[k]||lvlF()<(k=='6b'?.7:.3))return null;const v=RIV.filter(v=>(v.t||1)==S.league&&v.lv<=l).sort((a,b)=>{const q=z=>{const r=S.rec[z.id]||{w:0,l:0};return r.l-r.w};return q(b)-q(a)}).find((v,n)=>S.co['v'+k]?v.id==S.co['v'+k]:n==(k=='6b'?1:0)),T=RACES[(cc?[9,12,17]:[0,2,6])[(RIV.indexOf(v)+l)%3]];S.co['v'+k]=v.id;return{...T,tid:T.id,id:'co'+k,n:v.n.split(' ').pop()+'’s call-out',rv:[v.id],co:k,idx:baseIdx()+(cc?0:.75),dl:0,pay:3,repm:2*(cc?CK:1)*legK()}}
+function titleSet(){const n=S?needs().filter(q=>q[4]).length:0,t=(n?'('+n+') ':'')+'Rev Rivals';if(document.title!=t)document.title=t}
