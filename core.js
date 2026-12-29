@@ -86,7 +86,7 @@ const upCost=(p,lv)=>Math.round(p.p*(lv==1?.6:.9)/10)*10;
 let CAP=70;/* a permanent bonus can lift it */const spp=v=>30+3*v;
 const DR={skill:['Skill','Raw pace. Faster everywhere.'],focus:['Focus','Fewer mistakes and spin-outs.'],stamina:['Stamina','Resists the late-race fade in long races.'],nerve:['Nerve','Cool under pressure in the final laps.']};
 const AR={all:{spd:1,acc:1,grip:1,aero:1,end:1,brk:1},power:{spd:1.4,acc:1.15,grip:.9,aero:1,end:.9,brk:.95},grip:{spd:.9,acc:.95,grip:1.3,aero:1.05,end:1,brk:1.1},brake:{spd:.9,acc:1.05,grip:1.05,aero:1,end:1,brk:1.45},mara:{spd:.92,acc:.9,grip:1,aero:.9,end:1.45,brk:1},aero:{spd:.95,acc:1.05,grip:1.05,aero:1.45,end:.9,brk:1}};
-const PRZ=[1,.65,.4,.22],REPP=[100,25,10,0],REPL=[0,150,450,1150,2500,4700,7500,12000,17000,24000,34000,47000,64000,86000,114000,149000,192000,244000,306000,379000];
+const PRZ=[1,.65,.4,.22],REPP=[100,25,10,0],REPL=[0,150,450,1150,2500,4700,7500,12000,17000,24000,34000,47000,64000,86000,114000,149000,192000,244000,306000,379000,470000,585000,725000,900000,1110000,1360000,1660000,2010000,2420000,2900000];
 const lvOf=r=>{let l=0;for(let i=0;i<REPL.length;i++)if(r>=REPL[i])l=i;return l+1};
 const POSN=['1st','2nd','3rd','4th'];
 /* persistent street rivals: reused across races so they become rivals */
@@ -158,6 +158,13 @@ const LAY={
  K:{m:'s',p:[[.08,.55],[.14,.25],[.34,.12],[.56,.2],[.76,.1],[.93,.28],[.88,.55],[.93,.8],[.7,.9],[.5,.72],[.3,.88],[.12,.8]]},
  L:{m:'r',r:14,p:[[.08,.12],[.92,.12],[.92,.42],[.56,.42],[.56,.66],[.92,.66],[.92,.9],[.08,.9]]},
  Q:{m:'r',r:16,p:[[.08,.1],[.6,.1],[.6,.34],[.92,.34],[.92,.9],[.46,.9],[.46,.64],[.08,.64]]},
+ /* the pro circuits: built for racing, so nothing but curves */
+ M:{m:'s',p:[[.5,.1],[.78,.08],[.94,.26],[.9,.52],[.7,.5],[.5,.36],[.33,.5],[.52,.68],[.84,.74],[.8,.95],[.4,.93],[.14,.88],[.06,.6],[.08,.3],[.2,.08]]},
+ N:{m:'s',p:[[.4,.08],[.7,.16],[.93,.1],[.95,.45],[.84,.88],[.56,.92],[.42,.64],[.26,.9],[.1,.84],[.06,.5],[.14,.14]]},
+ P:{m:'s',p:[[.55,.92],[.3,.76],[.1,.92],[.06,.55],[.07,.2],[.3,.08],[.5,.22],[.68,.07],[.92,.14],[.92,.4],[.68,.4],[.46,.48],[.66,.66],[.93,.7],[.86,.94]]},
+ R:{m:'s',p:[[.5,.86],[.32,.93],[.24,.64],[.08,.66],[.06,.35],[.1,.1],[.34,.07],[.46,.32],[.6,.1],[.88,.08],[.95,.35],[.76,.5],[.93,.72],[.82,.94]]},
+ S:{m:'s',p:[[.4,.93],[.14,.92],[.17,.62],[.05,.4],[.07,.12],[.3,.07],[.36,.34],[.54,.42],[.6,.13],[.82,.07],[.95,.28],[.8,.5],[.94,.74],[.78,.94],[.58,.74]]},
+ T:{m:'s',p:[[.5,.05],[.76,.07],[.9,.2],[.94,.5],[.9,.8],[.76,.93],[.5,.84],[.24,.93],[.1,.8],[.06,.5],[.1,.2],[.24,.07]]},
  E:{m:'s',p:[[.1,.2],[.4,.12],[.62,.28],[.86,.14],[.94,.5],[.76,.62],[.8,.86],[.5,.92],[.36,.72],[.56,.56],[.3,.45],[.1,.7]]}
 };
 const RACES=[
@@ -179,11 +186,23 @@ const RACES=[
  {id:'t2r7',t:2,n:'Headland 300',ty:'end',lay:'K',laps:6,w:18,wear:.4,diff:.9,b:''},
  {id:'t2r8',t:2,n:'Old Town Hairpins',ty:'city',lay:'J',fx:1,laps:3,w:18,wear:.12,diff:1.4,b:''},
  {id:'t2r9',t:2,n:'Parliament Street',ty:'circuit',lay:'G',fy:1,laps:6,w:18,wear:.1,diff:1.1,b:''},
- {id:'t2f',t:2,n:'City Cup Final',ty:'final',lay:'H',fx:1,laps:7,w:18,wear:.16,diff:1.1,fin:1,b:''}
+ {id:'t2f',t:2,n:'City Cup Final',ty:'final',lay:'H',fx:1,laps:7,w:18,wear:.16,diff:1.1,fin:1,b:''},
+ {id:'t3r1',t:3,n:'Greenbank Park',ty:'circuit',lay:'M',laps:5,w:20,wear:.08,diff:1,b:''},
+ {id:'t3r2',t:3,n:'Harbour Lights GP',ty:'city',lay:'S',laps:6,w:19,wear:.1,diff:1.3,b:''},
+ {id:'t3r3',t:3,n:'Saltpan 500',ty:'end',lay:'N',laps:7,w:20,wear:.36,diff:.9,b:''},
+ {id:'t3r4',t:3,n:'Quarry Hairpins',ty:'city',lay:'P',laps:4,w:19,wear:.11,diff:1.3,b:''},
+ {id:'t3r5',t:3,n:'Eastern Speedbowl',ty:'circuit',lay:'T',laps:11,w:21,wear:.08,diff:1,b:''},
+ {id:'t3r6',t:3,n:'Pinewood Six Hour',ty:'end',lay:'R',laps:6,w:20,wear:.4,diff:.9,b:''},
+ {id:'t3r7',t:3,n:'Snowgum Ridge',ty:'city',lay:'P',fx:1,laps:4,w:19,wear:.1,diff:1.3,b:''},
+ {id:'t3r8',t:3,n:'Festival Loop',ty:'circuit',lay:'R',fx:1,laps:5,w:20,wear:.09,diff:1,b:''},
+ {id:'t3r9',t:3,n:'Twilight Twelve',ty:'end',lay:'M',fx:1,laps:6,w:20,wear:.38,diff:.9,b:''},
+ {id:'t3f',t:3,n:'Grand Final',ty:'final',lay:'N',fx:1,laps:8,w:20,wear:.16,diff:1.1,fin:1,b:''}
 ];
 const NEED_STARS=10;
 const payBase=i=>Math.round((i<8?450*Math.pow(1.13,i):2300*Math.pow(1.11,i-8))/10)*10;
 
+/* pro races pay in a different league */
+const PK=2.6,payOf=m=>payBase(m.idx)*(m.t==3?PK:1);
 const TYN={circuit:'STREET',city:'DOWNTOWN',end:'ENDURANCE',final:'FINAL'};
 const PAINTS=['#16171c','#2ee6ff','#ffe45e','#9b5cff','#4dff9a','#ff7a3d','#4a7bff','#f4f1ff','#e8453c','#ff2e93','#6b7080'];
 
@@ -250,16 +269,18 @@ function profile(tr,c){
 function lapTime(tr,c){const v=profile(tr,c);let t=0;for(let i=0;i<tr.N;i++)t+=tr.ds*tr.rr[i]/v[i];return t}
 const pace=d=>.93+d.skill*.0013;
 /* LAUNCH: how hard they leave the grid. What it costs to get going is part of the race */
-const wearRed=(m,car,dr)=>m.t==2?clamp((car.end*.65+dr.stamina*.4)/100,0,.95):clamp((car.end*.8+dr.stamina*.5)/100,0,.85);
+const wearRed=(m,car,dr)=>m.t>=2?clamp((car.end*.65+dr.stamina*.4)/100,0,.95):clamp((car.end*.8+dr.stamina*.5)/100,0,.85);
 const LAUNCH=1.6;
 function estTime(tr,car,dr){const race=tr.race,red=wearRed(race,car,dr);return race.laps*lapTime(tr,car)/(pace(dr)*(1-race.wear*.5*(1-red)))+vmax(car)*.32/(accel(car)*LAUNCH)}
-const RTG=[31.2,34,39.5,54,64.5,72,80.5,89,95],rating=i=>{const a=clamp(Math.floor(i),0,7);return RTG[a]+(RTG[a+1]-RTG[a])*(Math.min(i,8)-a)};
+const RTG=[31.2,34,40.5,57,67.5,74.5,84,92,98],rating=i=>{const a=clamp(Math.floor(i),0,7);return RTG[a]+(RTG[a+1]-RTG[a])*(Math.min(i,8)-a)};
 /* club rivals are measured against club cars: C2R at level 8, steeper every level */
 /* WALL: from a couple of levels in, club rivals gain pace that parts alone cannot match. Permanent bonuses can */
 const WALL=[.03,1.25,1.5],wall=i=>WALL[0]*Math.pow(Math.max(0,i-8-WALL[2]),WALL[1]);
+/* pros are measured against pro cars, from level 15 */
+const C3R=[63,4.6,.05],rating3=i=>{const x=i-15;return C3R[0]+C3R[1]*x+C3R[2]*x*x},wall3=i=>.032*Math.pow(Math.max(0,i-16.5),1.1);
 const C2R=[58,4.45,.1],rating2=i=>{const x=i-8;return C2R[0]+C2R[1]*x+C2R[2]*x*x};
-function rivals(idx,seed,ids){const r=rng(seed);return ids.map(id=>{const v=RBY[id],t2=v.t==2,R=(t2?rating2(idx):rating(idx))*v.m*(.95+r()*.1),car={};for(const k of STATS)car[k]=clamp(R*AR[v.a][k]*(.96+r()*.08),8,t2?99:95);if(t2){car.tm=1.17;car.cg=1.25;car.am=1.4}
- const f=()=>clamp(R*.95*(.95+r()*.1),10,t2?160:90);const t=t2?clamp(1+Math.round((idx-8)/3.5),1,4):clamp(Math.round(idx/2),0,4),LK={power:{engine:t,nos:0},grip:{tyres:t,susp:t},brake:{brakes:t,susp:Math.max(0,t-1)},mara:{cooling:t,tyres:Math.max(0,t-1)},aero:{aero:t},all:{engine:Math.max(0,t-1),tyres:Math.max(0,t-1)}}[v.a];const look={engine:0,tyres:0,susp:0,aero:0,brakes:0,cooling:0,nos:0,vinyl:1+(RIV.indexOf(v)%4),...LK};return{id:v.id,name:v.n,color:v.c,frame:v.fr,look,car,dr:{skill:f()+(t2?wall(idx)*770:0),focus:f(),stamina:f(),nerve:f()}}})}
+function rivals(idx,seed,ids){const r=rng(seed);return ids.map(id=>{const v=RBY[id],t2=v.t>=2,t3=v.t==3,R=(t3?rating3(idx):t2?rating2(idx):rating(idx))*v.m*(.95+r()*.1),car={};for(const k of STATS)car[k]=clamp(R*AR[v.a][k]*(.96+r()*.08),8,t3?130:t2?99:125);if(t3){car.tm=1.33;car.cg=1.62;car.am=1.75}else if(t2){car.tm=1.17;car.cg=1.25;car.am=1.4}
+ const f=()=>clamp(R*.95*(.95+r()*.1),10,t2?160:90);const t=t3?clamp(1+Math.round((idx-15)/3.5),1,4):t2?clamp(1+Math.round((idx-8)/3.5),1,4):clamp(Math.round(idx/2),0,4),LK={power:{engine:t,nos:0},grip:{tyres:t,susp:t},brake:{brakes:t,susp:Math.max(0,t-1)},mara:{cooling:t,tyres:Math.max(0,t-1)},aero:{aero:t},all:{engine:Math.max(0,t-1),tyres:Math.max(0,t-1)}}[v.a];const look={engine:0,tyres:0,susp:0,aero:0,brakes:0,cooling:0,nos:0,vinyl:1+(RIV.indexOf(v)%4),...LK};return{id:v.id,name:v.n,color:v.c,frame:v.fr,look,car,dr:{skill:f()+(t3?wall3(idx)*770:t2?wall(idx)*770:0),focus:f(),stamina:f(),nerve:f()}}})}
 /* ===== race sim ===== */
 const lineAt=(tr,p)=>{const s=(((p%tr.L)+tr.L)%tr.L)/tr.ds,i=Math.floor(s)%tr.N,f=s-Math.floor(s);return tr.ln[i]*(1-f)+tr.ln[(i+1)%tr.N]*f};
 /* launch gates: where a boost is worth most, just as the car gets back on the power. Up to three a lap */
@@ -281,8 +302,10 @@ function newRace(race,player,seed){
  if(gates.length)for(const c of cars){if(c.isP)continue;c.nos={fill:1e9,boost:RN.boost,dur:RN.dur};const n=idx<.8?1:idx<4?2:3,a=[];for(let l=0;l<race.laps;l++)for(const g of gates)if(l*tr.L+g>70)a.push(l*tr.L+g);c.gt=a;c.shots=n;c.gi=0}
  return{race,tr,cars,gates,spF:1,t:0,go:false,cd:3.4,feed:[],lead:null,order:cars.slice(),sparks:[]};
 }
-const nick=e=>e.id=='r6'?'Ghost':e.id=='r15'?'Velvet':e.isP?e.name.split(' ')[0]:e.name.split(' ').pop();
-function rivalSay(R,c,key){const b=BAN[c.e.id];if(!b||R.t-(c.say||-99)<6||R.t-(R.lastSay||-99)<2.5)return;c.say=R.t;R.lastSay=R.t;const l=b[key];note(R,nick(c.e)+': "'+l[Math.floor(Math.random()*l.length)]+'"',c.e.color)}
+/* a rival's own colour, even on the days they bring the spare car */
+const tagC=e=>e.tag||e.color;
+const BNK={r6:'Ghost',r15:'Velvet',r23:'Zero'},nick=e=>BNK[e.id]?BNK[e.id]:e.isP?e.name.split(' ')[0]:e.name.split(' ').pop();
+function rivalSay(R,c,key){const b=BAN[c.e.id];if(!b||R.t-(c.say||-99)<6||R.t-(R.lastSay||-99)<2.5)return;c.say=R.t;R.lastSay=R.t;const l=b[key];note(R,nick(c.e)+': "'+l[Math.floor(Math.random()*l.length)]+'"',tagC(c.e))}
 function note(R,txt,col){R.feed.unshift({t:R.t,txt,col:col||'#3be8ff'});if(R.feed.length>6)R.feed.pop()}
 /* [boost, burn time] for off the mark, good, perfect, automatic */
 const NQ=[[1,1],[1.1,1.04],[1.2,1.1],[1,1]];
@@ -306,7 +329,7 @@ function stepRace(R,dt,morale,spF){
   if(c.shots>0&&c.gi<c.gt.length&&!c.fin){const g=c.gt[c.gi],d=g-c.p,q=R.cars.find(k=>k.isP),gap=q?c.p-q.p:999;
    /* they decide as an arrow comes up, and like doing it with you on their tail */
    if(c.go===undefined&&d<c.v*1.5*(R.spF||1))c.go=Math.random()<(gap>-2&&gap<42&&q.nosM>.9?RN.bait:c.shots/(c.gt.length-c.gi));
-   c.fl=!!c.go;if(d<=0){const go=c.go;c.gi++;c.go=undefined;c.fl=false;if(go&&!(c.mist>0)){c.shots--;c.nosT=c.nosD=c.nos.dur/2;c.nosQ=1;if(q&&!q.fin&&Math.abs(q.p-c.p)<60)note(R,nick(c.e)+' hits the NOS!',c.e.color)}}}else c.fl=false;
+   c.fl=!!c.go;if(d<=0){const go=c.go;c.gi++;c.go=undefined;c.fl=false;if(go&&!(c.mist>0)){c.shots--;c.nosT=c.nosD=c.nos.dur/2;c.nosQ=1;if(q&&!q.fin&&Math.abs(q.p-c.p)<60)note(R,nick(c.e)+' hits the NOS!',tagC(c.e))}}}else c.fl=false;
   if(c.tow>0)c.tow-=dt;
   if(c.nosT>0)c.nosT-=dt;if(c.isP&&c.nosM<2)c.nosM=Math.min(2,c.nosM+dt/(c.nos.fill/2)*(c.isP?ORD[(c.ord||0)+1].n:1));
   /* idle first: the driver uses NOS at the gates unaided. You get first go; if you leave it, he fires as the window closes */
@@ -342,7 +365,7 @@ function stepRace(R,dt,morale,spF){
  }
 }
 function banter(R){const pl=R.cars.find(c=>c.isP);if(!pl||pl.fin||pl.p<12)return;R.rel=R.rel||{};
- if(R.t>12&&R.t-(R.lastSay||0)>13){const o=R.cars.filter(x=>!x.isP&&!x.fin),x=o[Math.floor(Math.random()*o.length)];if(x){const q=x.p>pl.p?SHADE[x.e.id].a:SHADE[x.e.id].b;R.lastSay=R.t;note(R,nick(x.e)+': "'+q[Math.floor(Math.random()*q.length)]+'"',x.e.color)}}
+ if(R.t>12&&R.t-(R.lastSay||0)>13){const o=R.cars.filter(x=>!x.isP&&!x.fin),x=o[Math.floor(Math.random()*o.length)];if(x){const q=x.p>pl.p?SHADE[x.e.id].a:SHADE[x.e.id].b;R.lastSay=R.t;note(R,nick(x.e)+': "'+q[Math.floor(Math.random()*q.length)]+'"',tagC(x.e))}}
  for(const c of R.cars){if(c.isP||c.fin||c.p<12)continue;const now=c.p>pl.p,pv=R.rel[c.e.id];R.rel[c.e.id]=now;
   if(pv!==undefined&&pv!==now&&R.t>5)rivalSay(R,c,now?'bp':'bl')}}
 function placeCars(R){const tr=R.tr,N=tr.N;
