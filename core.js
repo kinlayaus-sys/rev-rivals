@@ -16,15 +16,16 @@ const SLOTS=[['engine','Engine'],['tyres','Tyres'],['susp','Suspension'],['aero'
 const FRAMES={
  hatch:{n:'Kei Hatch',p:0,lv:1,len:8,win:[4,5],bed:0,s:{power:30,grip:34,aero:18,end:30,brk:22},d:'Tiny, cheap and zippy. Everyone starts here.'},
  kei2:{hid:1,n:'Second-hand Kei',p:500,lv:2,len:8,win:[4,5],bed:0,s:{power:30,grip:34,aero:18,end:30,brk:22},d:'Someone else\'s Kei Hatch.'},
- gti:{hm:'city',n:'Hot Hatch GTi',p:2600,lv:3,tag:'HANDLING',tm:1.09,am:1.1,len:9,win:[4,6],bed:0,s:{power:40,grip:50,aero:26,end:38,brk:44},d:'An 80s pocket rocket. Razor-sharp handling and strong brakes.'},
- muscle:{hm:'end',n:'Muscle Coupe',p:2800,lv:3,tag:'TOP SPEED',tm:.991,am:.98,len:11,win:[5,7],bed:0,s:{power:58,grip:43,aero:24,end:36,brk:36},d:'Big engine, long bonnet. The highest top speed around.'},
- ghost:{n:"Ghost's Wedge",p:0,lv:99,slip:1,cl:2,tag:'PINK SLIP',tm:1.16,cg:1.22,am:1.4,len:10,win:[4,6],bed:0,s:{power:46,grip:52,aero:42,end:34,brk:46},d:'Won from Ghost, and legal at the club.'},
- wedge:{hm:'circuit',n:'Wedge Supercar',p:3000,lv:3,tag:'ACCELERATION',tm:.98,am:1.25,len:10,win:[4,6],bed:0,s:{power:48,grip:46,aero:46,end:32,brk:40},d:'Low, wide and wild. Explosive acceleration out of every corner.'},
+ /* the import. Still called gti inside, so old garages keep theirs */
+ gti:{hm:'city',kind:'Import',n:'Import Coupe',p:2400,lv:3,tag:'HANDLING',tm:1.078,am:1.15,len:9,win:[4,6],bed:0,s:{power:40,grip:50,aero:26,end:38,brk:44},d:'Cheap to build and corners early. Big power comes late.'},
+ muscle:{hm:'end',kind:'Muscle',n:'Muscle Coupe',p:2800,lv:3,tag:'TOP SPEED',tm:1.02,am:1.1,len:11,win:[5,7],bed:0,s:{power:58,grip:43,aero:24,end:36,brk:36},d:'Big power early. Costs more to make it turn.'},
+ ghost:{n:"Ghost's Wedge",p:0,lv:99,slip:1,cl:2,tag:'PINK SLIP',tm:1.16,cg:1.22,am:1.4,len:10,win:[4,6],bed:0,s:{power:46,grip:52,aero:42,end:34,brk:46},d:'Free car, dear parts. Tyres and aero suit it best.'},
+ wedge:{hm:'circuit',kind:'Exotic',n:'Exotic Wedge',p:3400,lv:3,tag:'ACCELERATION',tm:.98,am:1.25,len:10,win:[4,6],bed:0,s:{power:49,grip:46,aero:44,end:32,brk:40},d:'Dear to build. The quickest of the three once it is done.'},
  /* act 2, the club. cl:2 means faster everywhere: cg is cornering, tm is top speed */
- sedan:{hm:'end',n:'City Sedan',p:7000,lv:7,cl:2,tag:'HANDLING',tm:1.2,cg:1.25,am:1.4,len:11,win:[4,6],bed:0,s:{power:42,grip:52,aero:34,end:48,brk:47},d:'Four doors, wide arches, built to go all day.'},
- rally:{hm:'city',n:'Rally Hatch',p:11500,lv:9,cl:2,tag:'ACCELERATION',tm:1.21,cg:1.27,am:1.7,len:9,win:[4,6],bed:0,s:{power:47,grip:49,aero:36,end:43,brk:46},d:'Drives all four wheels. First out of every corner, first round the block.'},
- gt:{hm:'circuit',n:'Grand Tourer',p:21000,lv:12,cl:2,tag:'TOP SPEED',tm:1.23,cg:1.21,am:1.3,len:11,win:[4,6],bed:0,s:{power:62,grip:47,aero:44,end:46,brk:44},d:'Long bonnet, longer legs, and very hard to pass.'},
- proto:{n:'Track Prototype',p:38000,lv:14,cl:2,tag:'HANDLING',tm:1.19,cg:1.3,am:1.5,len:11,win:[4,6],bed:0,s:{power:58,grip:62,aero:62,end:38,brk:58},d:'Barely legal. All wing and no boot.'},
+ sedan:{hm:'end',n:'City Sedan',p:7000,lv:7,cl:2,tag:'HANDLING',tm:1.2,cg:1.25,am:1.4,len:11,win:[4,6],bed:0,s:{power:42,grip:52,aero:34,end:48,brk:47},d:'The cheapest club car to build. Brakes and cooling come early.'},
+ rally:{hm:'city',n:'Rally Hatch',p:11500,lv:9,cl:2,tag:'ACCELERATION',tm:1.21,cg:1.27,am:1.7,len:9,win:[4,6],bed:0,s:{power:47,grip:49,aero:36,end:43,brk:46},d:'Suspension and boost come early. Aero is dear.'},
+ gt:{hm:'circuit',n:'Grand Tourer',p:21000,lv:12,cl:2,tag:'TOP SPEED',tm:1.23,cg:1.21,am:1.3,len:11,win:[4,6],bed:0,s:{power:62,grip:47,aero:44,end:46,brk:44},d:'Huge engines early. Brakes and suspension cost more.'},
+ proto:{n:'Track Prototype',p:38000,lv:14,cl:2,tag:'HANDLING',tm:1.19,cg:1.3,am:1.5,len:11,win:[4,6],bed:0,s:{power:58,grip:62,aero:62,end:38,brk:58},d:'Aero and suspension come cheap. Everything else is dear.'},
  velvet:{n:"Velvet's V12",p:0,lv:99,slip:2,cl:2,tag:'PINK SLIP',tm:1.23,cg:1.3,am:1.5,len:11,win:[4,6],bed:0,s:{power:70,grip:64,aero:60,end:44,brk:60},d:'Won from Velvet. The quickest thing in the city, and it knows it.'}
 };
 /* some drivers turn up with a car of their own. Nobody else gets the keys */

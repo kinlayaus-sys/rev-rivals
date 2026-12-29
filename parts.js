@@ -7,20 +7,20 @@ const VSET={
   susp:['Cut Springs|grip 4|Free lowering. Well, nearly.','Kei Cup Dampers|grip 8|From a race series for shoeboxes.','Coilovers|grip 10 brk 2|Stiff and sharp.','Wide-Track Kit|grip 11 brk 3|A wheel at each corner, only more so.'],
   aero:['Lip Spoiler|aero 6 grip 1|A little downforce for a little money.','Oversized Wing|aero 14 power -2|Borrowed off something much larger.','Roof Scoop|aero 6 end 8|Feeds the engine and keeps it cool.','Flat Floor|aero 21|Smooth underneath, like a tea tray.'],
   cooling:['Bigger Radiator|end 10|It has to cool a turbo now.','Second Fuel Tank|end 18 power -1|Doubles the range. Halves the boot.','Front-Mount Intercooler|end 20 power 5|Wider than the grille. Worth it.']},
- /* a revvy four and a light nose: heads, cams, a blower, and the V6 that spoils the handling */
- gti:{engine:['Fast-Road Cam|power 7 end 1|Lumpy at the lights, lovely above 4,000.','16-Valve Head|power 14|Breathes twice as well as the old one.','Supercharger|power 18 end -3|Whines like a kettle. Pulls from nothing.','V6 Swap|power 25 grip -3|Just fits. The nose knows about it.'],
-  susp:['Polybushes|grip 5|No more squish in the corners.','Rear Anti-Roll Bar|grip 9|Cocks a back wheel, corners like a cat.','Coilovers|grip 12 brk 3|Stiff and sharp.','Group A Suspension|grip 14 brk 5|Straight off the touring cars.'],
-  aero:['Cup Lip|aero 6 grip 1|A strip of rubber that thinks it is a race car.','Hatch Wing|aero 13 power -1|Tall, proud and bolted through the glass.','Roof Scoop|aero 6 end 8|Feeds the engine and keeps it cool.','Touring Car Kit|aero 20 grip 1|Box arches, deep chin, big attitude.'],
-  cooling:['Big Radiator|end 10|Keeps things cool when the race drags on.','Baffled Sump|end 17|Keeps the oil where the corners do not want it.','Oil Cooler and Bonnet Vents|end 21 power 3|Lets the heat out and the noise too.']},
+ /* the import: a small turbo, a lot of clever suspension, and one very big turbo at the end of the list */
+ gti:{engine:['Boost Controller|power 7 end 1|Turns a small number into a slightly bigger one.','Front-Mount Turbo Kit|power 14 end -2|Whistles going up, sneezes coming down.','Forged Straight-Six|power 19 end 4|Takes any boost you care to feed it.','Big Single Turbo|power 32 end -6|Wait for it. Wait for it. There.'],
+  susp:['Strut Braces|grip 5|Two bars, twenty minutes, much better.','Adjustable Arms|grip 9 brk 1|Every angle you never knew you had.','Coilovers|grip 13 brk 3|Low, stiff and slightly too bouncy.','Time Attack Suspension|grip 16 brk 5|Set up by a man with a clipboard.'],
+  aero:['Chin Lip|aero 6 grip 1|First thing to meet every driveway.','Aluminium Wing|aero 14 power -1|Does something at speed. Looks good parked.','Vented Bonnet|aero 7 end 8|Carbon, or carbon enough.','Time Attack Aero|aero 21 grip 1|Plywood, rivets and ambition.'],
+  cooling:['Alloy Radiator|end 10|Shiny, thick and always cold.','Baffled Sump|end 17|Keeps the oil where the corners do not want it.','Oil Cooler and Ducting|end 21 power 4|Tidy pipework. Very important.']},
  /* cubic inches: air in, air out, then a blower through the bonnet. The chassis needs all the help it can get */
  muscle:{engine:['Four-Barrel Carb|power 10 end -1|Drinks like it means it.','Headers and Big Cam|power 17 end -3|Shakes the whole street at idle.','Stroker V8|power 21 end 2|More inches. There is no substitute.','Roots Blower|power 32 end -10|Sticks out of the bonnet. So it should.'],
   susp:['Stiffer Leaf Springs|grip 3|Cart technology, but firmer.','Subframe Connectors|grip 8|Stops the body twisting off the line.','Four-Link Rear End|grip 10 brk 2|Finally, both back tyres pull together.','Tubular Front End|grip 12 brk 5|Drops 60 kg off the nose.'],
   aero:['Chin Spoiler|aero 6 grip 1|Keeps the nose down past 160.','Boot Wing|aero 18 power -1|Trophy shelf by day.','Ram-Air Scoop|aero 4 power 5 end 5|The faster it goes, the faster it goes.','Stock-Car Wing|aero 20 power 2|You could hang washing off it.'],
   cooling:['Four-Core Radiator|end 11|Big engine, big bucket of water.','Fuel Cell|end 19 power -1|Goes a long way, at four to the mile.','Oil Cooler and Twin Fans|end 23 power 3|Holds its temper in traffic.']},
  /* low, wide, engine behind you: throats, twin turbos and serious ground effect */
- wedge:{engine:['Straight-Through Exhaust|power 8|Louder than the paint.','Six Throttle Bodies|power 15 end 1|One gulp of air each.','Flat-12 Swap|power 19 end 1|Sounds like a very expensive argument.','Twin-Turbo Kit|power 30 end -10|Built in Munich by people who should know better.'],
-  susp:['Lowering Springs|grip 4|Speed bumps are now a lifestyle.','Sports Dampers|grip 8|Keeps the tyres planted over bumps.','Rose-Jointed Arms|grip 11 brk 2|No rubber left anywhere.','Active Suspension|grip 9 aero 6 brk 4|Clever, expensive and always thinking.'],
-  aero:['Front Air Dam|aero 8 grip 1|Shovels the air out of the way.','V-Wing|aero 17 power -2|Slows it down a touch. Looks unbelievable.','Side Intakes|aero 7 end 8 power 1|Big enough to lose a cat in.','Ground-Effect Kit|aero 26|Sticks itself to the road.'],
+ wedge:{engine:['Straight-Through Exhaust|power 8|Louder than the paint.','Six Throttle Bodies|power 15 end 1|One gulp of air each.','Flat-12 Swap|power 19 end 1|Sounds like a very expensive argument.','Twin-Turbo Kit|power 33 end -8|Built in Munich by people who should know better.'],
+  susp:['Lowering Springs|grip 4|Speed bumps are now a lifestyle.','Sports Dampers|grip 8|Keeps the tyres planted over bumps.','Rose-Jointed Arms|grip 11 brk 2|No rubber left anywhere.','Active Suspension|grip 14 aero 7 brk 5|Clever, expensive and always thinking.'],
+  aero:['Front Air Dam|aero 11 grip 1|Shovels the air out of the way.','V-Wing|aero 21 power -2|Slows it down a touch. Looks unbelievable.','Side Intakes|aero 14 end 8 power 3|Big enough to lose a cat in.','Ground-Effect Kit|aero 34 grip 2|Sticks itself to the road.'],
   cooling:['Side Radiators|end 10|One either side, both busy.','Long-Range Tanks|end 17|Milan to Monaco without stopping.','Twin Intercoolers|end 20 power 5|Cold air, hot car.']},
  /* ---- the club ---- */
  sedan:{engine:['Race ECU|power 9 end 1|Mapped on a proper rolling road.','Slide Throttles|power 15 end 4|Nothing in the way at full noise.','2.5 Evolution Motor|power 21 end 3|A big four that lives at 8,000.','Turbo Evolution Motor|power 29 end -3|The one they had to ban.'],
@@ -48,11 +48,32 @@ const RPART={engine:['Tiger Prawn Motor','Built in a van at 3 am. Do not ask abo
  engineC:['Gruntle Works Motor','You feel this one before you hear it.'],tyresC:['Mossback Forever Tyres','One set. The whole career, nearly.'],suspC:['Springaroo Bounders','Up, down, and never out of line.'],aeroC:['Kitefin Mk II','Flies the car, only downwards.'],brakesC:['Halt Family Reserve','Four generations of stopping.'],coolingC:['Frozen Burrito Pack','Still solid in the middle after six laps.'],nosC:['Moojet Double Cream','Whipped to order.']};
 {const F=(sl,c,u,cl)=>{const top=PARTS.filter(p=>p.slot==sl&&p.p&&(p.cl||1)==cl).sort((a,b)=>b.p-a.p)[0],[n,d]=RPART[sl+c],p={slot:sl,id:sl+c+'R',n,p:Math.round(top.p*(cl==2?.55:1.1)/50)*50,u,s:{},d,rare:1};if(cl==2)p.cl=2;if(sl=='nos')p.nos=cl==2?{fill:37,boost:.32,dur:7.4}:{fill:43,boost:.295,dur:7.1};PARTS.push(p);PBY[p.id]=p};
  for(const[sl]of SLOTS){F(sl,'',2,1);F(sl,'C',7,2)}}
+/* what makes each car its own project. [price, levels earlier or later] for each slot; anything not listed is standard */
+const PLAN={
+ gti:{susp:[.6,-2],brakes:[.6,-2],tyres:[.8,0],engine:[1.3,0],aero:[.9,0]},
+ muscle:{engine:[.5,-2],nos:[.75,-1],cooling:[.8,-1],tyres:[1.15,0],susp:[1.45,0],brakes:[1.4,0]},
+ wedge:{aero:[.55,-2],tyres:[1.15,0],engine:[1.3,0],susp:[1.2,0],brakes:[1.2,0],cooling:[1.2,0],nos:[1.2,0]},
+ ghost:{tyres:[.8,-1],aero:[.8,-1],engine:[1.35,0],susp:[1.2,0],brakes:[1.2,0],cooling:[1.2,0],nos:[1.2,0]},
+ sedan:{brakes:[.55,-2],cooling:[.55,-2],tyres:[.85,0],susp:[.8,-1],engine:[.95,0],aero:[.9,0]},
+ rally:{susp:[.6,-2],engine:[.85,-2],aero:[1.35,0],brakes:[.9,0]},
+ gt:{engine:[.6,-2],nos:[.75,-1],susp:[1.35,0],brakes:[1.35,0]},
+ proto:{aero:[.6,-2],susp:[.7,-2],engine:[1.3,0],tyres:[1.15,0],cooling:[1.2,0],nos:[1.2,0]}};
+/* one part each that fits nothing else. fx changes how the car drives: am off the line, cg in corners, tm flat out */
+{const O=(only,slot,n,p,u,s,fx,d)=>{const q={slot,id:slot+'X_'+only,n,p,u,s,d,only,fx};if(FRAMES[only].cl==2)q.cl=2;PARTS.push(q);PBY[q.id]=q};
+ O('gti','susp','Drift Angle Kit',2200,5,{grip:17,brk:4},{cg:.055},'More steering lock than sense.');
+ O('muscle','tyres','Drag Radials',2100,5,{grip:19},{am:.45},'Leaves. Then you hear it.');
+ O('wedge','aero','Active Aero',2200,5,{aero:36,grip:2},{cg:.022,tm:.006},'Flaps that move by themselves. Mostly when asked.');
+ O('ghost','engine','Kenji\'s Notebook',18000,11,{power:29},{tm:.012,cg:.012},'Every shift point, every corner, in very small writing.');
+ O('sedan','brakes','Works Brake Bias',7600,10,{brk:24},{cg:.02},'A little knob on the dash. Do not lend it out.');
+ O('rally','susp','Hydraulic Handbrake',9400,11,{grip:15,brk:4},{am:.5,cg:.012},'Pull for corners.');
+ O('gt','engine','Long-Leg Gearset',11000,12,{power:28,end:2},{tm:.012},'Still has a gear left. Always has a gear left.');
+ O('proto','aero','Fan Car Kit',11500,14,{aero:32},{cg:.02},'Hoovers itself to the road. Banned almost everywhere.')}
 const baseOf=f=>f=='kei2'?'hatch':f[1]=='_'?(f[0]=='x'?SIG:SIG1)[f.slice(2)][0]:f,VC=new Map();
 /* a part as it is on one car. Rare parts beat that car's best by a third, with none of the drawbacks */
 function pv(id,f=S.frame){const b=baseOf(f),k=b+id;if(VC.has(k))return VC.get(k);const p=PBY[id];if(!p)return p;let o=p;const n=+(/(\d+)$/.exec(id)||[0,0])[1],q=((VSET[b]||{})[p.slot]||[])[n-1];
- if(p.rare){if(!p.nos){const s={};for(const t of PARTS.filter(t=>t.slot==p.slot&&t.p&&!t.rare&&(t.cl||1)==(p.cl||1))){const v=pv(t.id,f).s,g=Object.values(v).reduce((a,x)=>a+Math.max(0,x),0);if(g>=(s.g||0)){for(const z in s)delete s[z];Object.assign(s,v,{g})}}delete s.g;if(p.slot=='tyres'){for(const z in s)delete s[z];Object.assign(s,p.cl?{grip:30,end:5}:{grip:22,end:4})}for(const z in s)s[z]>0?s[z]=Math.ceil(s[z]*1.32):delete s[z];const x={brakes:'grip',cooling:'power',susp:'aero'}[p.slot];if(x)s[x]=(s[x]||0)+(p.slot=='brakes'?8:5);o={...p,s}}}
+ if(p.rare){if(!p.nos){const s={};for(const t of PARTS.filter(t=>t.slot==p.slot&&t.p&&!t.rare&&!t.only&&(t.cl||1)==(p.cl||1))){const v=pv(t.id,f).s,g=Object.values(v).reduce((a,x)=>a+Math.max(0,x),0);if(g>=(s.g||0)){for(const z in s)delete s[z];Object.assign(s,v,{g})}}delete s.g;if(p.slot=='tyres'){for(const z in s)delete s[z];Object.assign(s,p.cl?{grip:30,end:5}:{grip:22,end:4})}for(const z in s)s[z]>0?s[z]=Math.ceil(s[z]*1.32):delete s[z];const x={brakes:'grip',cooling:'power',susp:'aero'}[p.slot];if(x)s[x]=(s[x]||0)+(p.slot=='brakes'?8:5);o={...p,s}}}
  else if(q&&(p.cl||1)==(FRAMES[b].cl||1)){const[nm,st,d]=q.split('|'),w=st.split(' '),s={};for(let i=0;i<w.length;i+=2)s[w[i]]=+w[i+1];o={...p,n:nm,s,d}}
+ {const m=(PLAN[b]||{})[p.slot];if(m&&p.p&&!p.only)o={...o,p:Math.round(o.p*m[0]/10)*10,u:p.rare?p.u:Math.max(p.cl?6:0,o.u+m[1]),m:m[0]}}
  VC.set(k,o);return o}
 /* what a part looks like on the car. Only a V8 gets the blower through the bonnet */
-const lookN=(id,f)=>{const p=PBY[id];if(!p||!p.p)return 0;const n=p.rare?({brakes:3,cooling:3,nos:3}[p.slot]||4):+(/(\d+)$/.exec(id)||[0,0])[1];return p.slot=='engine'&&baseOf(f)!='muscle'?[0,1,2,2,3][n]:n};
+const lookN=(id,f)=>{const p=PBY[id];if(!p||!p.p)return 0;const n=p.only?3:p.rare?({brakes:3,cooling:3,nos:3}[p.slot]||4):+(/(\d+)$/.exec(id)||[0,0])[1];return p.slot=='engine'&&baseOf(f)!='muscle'?[0,1,2,2,3][n]:n};
