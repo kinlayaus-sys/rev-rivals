@@ -4,12 +4,12 @@ const club=()=>S.league>1,isC=f=>FRAMES[f].cl>1,cls=(f=S.frame)=>FRAMES[f].cl||1
 const STREETC=['gti','muscle','wedge'],CLUBC=['sedan','rally','gt','proto'];
 /* what survives a fresh start lives in S.leg and nowhere else */
 const newLeg=()=>({v2:1,kit:{},pts:0,earned:0,r:{},runs:0,best:0,times:[],paint:[]});
-const PTS=[0,0,0,0,0,0,0,1,2,6,9,12,14,17,19,21,23,26,34,42,52,64,78,94,112,132,154,178,204,232,262],/* space keeps paying: 31 is worth a little more than 30, and 60 a bit under three times that */ptsAt=l=>l>30?262+Math.round(8*(l-30)+.22*(l-30)**2):PTS[l]||0,ptsOf=l=>ptsAt(lvT(l)),ptsNow=()=>ptsOf(lvl())+(S.leg.runs?0:3),canFresh=()=>!!S&&!!(S.ng||S.cleared);
+const PTS=[0,0,0,0,0,0,0,1,2,6,9,12,14,17,19,21,23,26,34,42,52,64,78,94,112,132,154,178,204,232,262],/* space keeps paying: 31 is worth a little more than 30, and 60 a bit under three times that */ptsAt=l=>l>30?262+Math.round(8*(l-30)+.22*(l-30)**2):PTS[l]||0,ptsOf=l=>ptsAt(lvT(l)),ptsNow=()=>Math.max(0,ptsOf(lvl())-(S.s0?ptsAt(S.s0):0))+(S.leg.runs?0:3),/* a run that started further up only counts once it has earned something */canFresh=()=>!!S&&!!(S.ng||S.cleared)&&(!S.s0||ptsNow()>0);
 /* everything here means you earn more as you go. Nothing hands you a head start. Small steps, plenty of them.
    at: how many resets before it's on offer */
 const T10=[1,1,2,2,3,3,4,4,5,5],BON=[
- {id:'cash',n:'Big Money',end:1,d:r=>(r<10?10:3)+'% more prize money'},
- {id:'name',n:'Big Name',end:1,d:r=>r<10?'10% more street cred, and 3% more money':'3% more street cred, and 1% more money'},
+ {id:'cash',n:'Big Money',end:1,d:r=>(r<10?15:5)+'% more prize money'},
+ {id:'name',n:'Big Name',end:1,d:r=>r<10?'15% more street cred, and 5% more money':'5% more street cred, and 2% more money'},
  {id:'works',n:'Works Tuning',end:1,d:r=>'Every stat on every car up '+(r<5?2:1)+'%'},
  {id:'hands',n:'Old Hands',c:T10,d:'Drivers train 10% faster'},
  {id:'ceil',n:'Higher Ceiling',c:[3,4,5,6,7,8],d:'Drivers can train 3 points further'},
@@ -25,9 +25,9 @@ const bossLv=(o=S)=>!o.cleared?7:!o.cup2?15:!o.cup3?26:0,gateLv=(o=S)=>bossLv(o)
 const BX={hands:[6,7,8,9,10,12,14,16,18,20],ceil:[9,11,13,15]};
 /* Big Money, Big Name and Works Tuning never run out: 1 to 5 points for the first ten, then one point dearer every five. The rest stop. undefined = full */
 const bcost=(b,r=lg(b.id))=>b.end?r<10?T10[r]:6+Math.floor((r-10)/5):(S&&S.leg&&S.leg.ng&&BX[b.id]?b.c.concat(BX[b.id]):b.c)[r],bmax=b=>b.end?0:(S&&S.leg&&S.leg.ng&&BX[b.id]?BX[b.id].length:0)+b.c.length;
-/* what a level is worth in all: 10% a level for ten, then 3%. Cars: 2% on every stat for five, then 1% */
+/* what a level is worth in all: 15% a level for ten, then 5%. Cars: 2% on every stat for five, then 1% */
 /* PTK: what every point ever earned adds. BGK: a level of Big Money or Big Name, for the first ten and after */
-const PTK=.005,BGK=[.10,.03],big=id=>BGK[0]*Math.min(10,lg(id))+BGK[1]*Math.max(0,lg(id)-10),worksK=()=>1+.02*Math.min(5,lg('works'))+.01*Math.max(0,lg('works')-5);
+const PTK=.015,BGK=[.15,.05],big=id=>BGK[0]*Math.min(10,lg(id))+BGK[1]*Math.max(0,lg(id)-10),worksK=()=>1+.02*Math.min(5,lg('works'))+.01*Math.max(0,lg('works')-5);
 const lg=id=>(S&&S.leg&&S.leg.r[id])||0,allK=()=>!S||!S.leg?1:1+PTK*S.leg.earned;
 const perkOn=id=>!!lg(id),overOn=()=>perkOn('over')&&!S.odOff;
 const cashK=()=>allK()*(1+big('cash')+big('name')/3),repK=()=>allK()*(1+big('name')),legT=()=>allK()*(1+.1*lg('hands')),halfK=k=>1+(k-1)*.5;
@@ -38,7 +38,7 @@ const kit=k=>!!(S&&S.leg.kit[k]);
 /* Skip: free after two resets, on any road you've already won. Not for bosses. Space keeps its own list */
 const wonL=()=>S.leg[S.ng?'wonN':'won']=S.leg[S.ng?'wonN':'won']||{},skipOn=()=>!!S&&S.leg.runs>=2,canSkip=m=>skipOn()&&!m.boss&&!!wonL()[m.tid||m.id];
 function fixAct2(o){/* New Game+ became space, the second half of the same climb. A run that was in it carries on up there, at space prices */if(o.ng&&!o.sx){o.sx=1;o.cash=Math.round(o.cash/3*NGT.c);o.rep=Math.round((o.rep||0)/2.5);o.gs={w:0,l:0};o.board=[]}if(o.leg)delete o.leg.e0;
- if(o.pc&&!o.pcs)o.pcs={t:o.pc};delete o.pc;delete o.tm3;o.sl=o.sl||[];if(o.ssn&&o.ssn.v==3&&!o.sl.length)o.sl=[ssV3(o.ssn)];delete o.ssn;o.sl=o.sl.filter(q=>q&&q.v==4&&(o.crew||[]).some(c=>c.id==q.id));/* Race Radio is free now: its points come back */if(o.leg&&o.leg.r&&o.leg.r.radio){o.leg.pts+=6;delete o.leg.r.radio;o.leg.rf=1}if(o.leg&&o.leg.kit)delete o.leg.kit.skip;/* skip and 4x used to come free */if(o.leg&&!o.leg.kit)o.leg.kit=o.races||o.leg.runs?{ff:1}:{};const v1=o.leg&&!o.leg.v2;o.leg=Object.assign(newLeg(),o.leg||{});/* the rewards were reworked: every point you ever earned is back in your hand */if(v1){if(o.leg.runs){o.leg.pts=o.leg.earned;o.leg.r={};o.leg.rf=1}}o.league=o.cleared?(o.league||1):1;o.on=o.on||0;delete o.sea;/* nobody is away without a season or a trip to be on */for(const c of o.crew||[]){if(c.ssn==1&&!o.sl.some(q=>q.id==c.id)||c.ssn==2&&!c.trip)delete c.ssn}return o}
+ if(o.pc&&!o.pcs)o.pcs={t:o.pc};delete o.pc;delete o.tm3;o.sl=o.sl||[];if(o.ssn&&o.ssn.v==3&&!o.sl.length)o.sl=[ssV3(o.ssn)];delete o.ssn;o.sl=o.sl.filter(q=>q&&q.v==4&&(o.crew||[]).some(c=>c.id==q.id));/* Race Radio is free now: its points come back */if(o.leg&&o.leg.r&&o.leg.r.radio){o.leg.pts+=6;delete o.leg.r.radio;o.leg.rf=1}if(o.leg&&o.leg.kit)delete o.leg.kit.skip;/* skip and 4x used to come free */if(o.leg&&!o.leg.kit)o.leg.kit=o.races||o.leg.runs?{ff:1}:{};const v1=o.leg&&!o.leg.v2;o.leg=Object.assign(newLeg(),o.leg||{});/* the rewards were reworked: every point you ever earned is back in your hand */if(v1){if(o.leg.runs){o.leg.pts=o.leg.earned;o.leg.r={};o.leg.rf=1}}o.league=o.cleared?(o.league||1):1;o.on=o.on||0;delete o.sea;/* nobody is away without a season or a trip to be on */for(const c of o.crew||[]){if(c.ssn==1&&!o.sl.some(q=>q.id==c.id)||c.ssn==2&&!c.trip)delete c.ssn}fixKills(o);return o}
 /* moving between the street and the club keeps the right car in the bay */
 const hasC=()=>[...CLUBC,'ghost'].some(f=>S.owned[f]),hasP=()=>[...PROC,'velvet','zero'].some(f=>S.owned[f]&&!awayCar(f));
 /* every driver has a car of their own. Pick a driver and you get their car, and whichever league it races in */
@@ -105,13 +105,34 @@ function firsts(){if(!S||!S.leg)return[];const M=S.leg.ms=S.leg.ms||{},o=[];for(
 const firstList=()=>{const M=S.leg.ms||{},L=FIRST().filter(q=>(q[0]==q[0].toLowerCase()||S.leg.ng)&&!M[q[0]]);return `<h3 style="margin:16px 0 4px">First time only</h3>${L.slice(0,3).map(q=>`<div class="row sm" style="padding:6px 0;border-top:1px solid var(--ln)"><span>${q[1]}</span><b>+${q[2]}</b></div>`).join('')}<div class="row sm" style="padding:6px 0;border-top:1px solid var(--ln)"><span>Each new level past ${Math.max(15,S.leg.top||0)}</span><b>+2</b></div>`};
 /* autos bank a little spare cred, never more than two levels at a time. Four overnight with Night Shift */
 const autoRoom=m=>Math.max(0,Math.min(repRoom(),(REPL[lvl()-1+(m=='shut'&&perkOn('nite')?4:2)]||1/0)-S.rep));
+/* ---- starting further up. Beat a boss in five different runs and a new run can begin where they left off, in their car, with a sensible garage and no more.
+   Levels you skip pay no points. o: whose wins open it, lv: level on the dial, d: what drivers can do, as a share of the cap, n: how many, $: cash */
+const KN=5,STARTS=[{n:'Street',d:'Kei Hatch, no money'},
+ {k:'g',b:'Ghost',n:'Club',lv:8,dr:.72,c:2,$:5000,d:'Level 8, in Ghost\'s Wedge'},
+ {k:'v',b:'Velvet',n:'Pro',lv:15,dr:.84,c:3,$:120000,d:'Level 15, in Velvet\'s V12'},
+ {k:'z',b:'Zero',n:'Space',lv:31,dr:.92,c:4,$:3e7,d:'Level 31, in a Scrap Pod'},
+ {k:'G',b:'Ghost in space',n:'Orbital',lv:38,dr:.92,c:4,sx:['vega','juno'],$:2e7,d:'Level 38, in Ghost\'s Phantom'},
+ {k:'V',b:'Velvet in space',n:'Galactic',lv:45,dr:.94,c:4,sx:['juno','kip','tansy'],$:4e8,d:'Level 45, in Velvet\'s Nightjar'}];
+const stW=q=>({Club:'the club',Pro:'the pro scene',Space:'space'})[q.n]||q.n+' in space',kills=()=>S.leg.kl=S.leg.kl||{},startOpen=i=>!i||(kills()[STARTS[i].k]||0)>=KN,bossK=()=>{const k=pro()?'z':club()?'v':'g';return S.ng?k.toUpperCase():k};
+/* saves from before this was counted: every past run that got past a boss for certain is a win */
+function fixKills(o){const L=o.leg;if(L.kl)return;const T=L.times||[],n=(f,c)=>Math.min(KN,T.filter(f).length+(c?1:0));L.kl=o.ng?{g:n(t=>t.club,1),v:n(t=>t.lv>20,1),z:n(t=>t.lv>30,1),G:o.cleared?1:0,V:o.cup2?1:0}:{g:n(t=>t.club,o.cleared),v:n(t=>t.lv>20,o.cup2),z:n(t=>t.lv>30,o.cup3)}}
+function startAt(i){const T=STARTS[i];if(!T||!T.lv||!startOpen(i))return;const sp=T.lv>30,l=sp?T.lv-30:T.lv,car=(f,k,p)=>{S.owned[f]=1;S.cars[f]={...k,paint:p,cos:{}}};S.cars=S.cars||{};S.races=S.r0=12;S.lv=sp?15:l;S.seenAuto=S.seenCars=1;
+ S.cash=1e9;while(S.crew.length<T.c&&around().length){hireGuy(around()[0])}
+ S.cleared=1;if(sp||l>=15)S.cup2=1;if(sp){S.cup3=1;launch();S.lv=l;if(l>=8)S.cleared=1;if(l>=15)S.cup2=1;for(const id of T.sx||[])hireGuy(id)}
+ for(const c of S.crew){for(const k of DK)c.dr[k]=Math.max(c.dr[k],Math.round(capOf(c)*T.dr));c.al=Math.max(3,c.al||0);c.auto=1}
+ S.licSeen=S.cleared?1:0;S.proSeen=S.cup2?1:0;S.rep=REPL[l-1];
+ if(l>=15)car('velvet',kitFor('velvet',15,['aero','cooling']),RBY.r15.c);else if(l>=8)car('ghost',GKIT(),RBY.r6.c);
+ if(l>=8){const f=l>=15?'velvet':'ghost';assign(cur(),f);flip(cls(f))}
+ S.cash=T.$;S.s0=T.lv;S.board=[];NM=null;BBK='';SCC.clear();fixCars(S);seat(S.act)}
+/* the list in front of a new run */
+const startList=()=>{const n=STARTS.findIndex((_,i)=>!startOpen(i)),q=STARTS[n],m=q?kills()[q.k]||0:0;return `${startOpen(1)?`<h3 style="margin:0 0 6px">Where from?</h3>${STARTS.map((s,i)=>startOpen(i)?`<button class="ngc" data-a="freshgo" data-st="${i}"><b>${s.n}</b><span>${s.d}</span></button>`:'').join('')}<p class="dim sm" style="margin:8px 0 0">You earn points for the levels past where you start.</p>`:''}${q?`<p class="dim sm" style="margin:8px 0 12px">Beat ${q.b} ${KN-m} more time${KN-m==1?'':'s'}, once a run, and you can start at ${stW(q)}.</p>`:''}`};
 /* a clean new career that remembers your name, your looks and your points */
 const UNDO='revrivals_undo';
-function startFresh(){const o=S,g=canFresh()?ptsNow():0,leg=JSON.parse(JSON.stringify(o.leg));/* twice in a row: undo still goes back to the garage that mattered */if(!canUndo())try{localStorage.setItem(UNDO,JSON.stringify(o))}catch(e){}
+function startFresh(st=0){const o=S,g=canFresh()?ptsNow():0,leg=JSON.parse(JSON.stringify(o.leg));/* twice in a row: undo still goes back to the garage that mattered */if(!canUndo())try{localStorage.setItem(UNDO,JSON.stringify(o))}catch(e){}
  leg.redo=1;leg.pts+=g;leg.earned+=g;/* starting over before a reset is on offer is just starting over */if(canFresh()){leg.runs++;leg.best=Math.max(leg.best,lvT());leg.times.push({lv:lvT(),on:Math.round(o.on||0),club:Math.round(o.clubAt||0),w:o.wins||0,g})}leg.paint=RIV.filter(v=>hasPaint(v.id)).map(v=>v.id);
  /* Loyalty */const loy=perkOn('loyal')?S.crew.find(c=>c.id==loyId()):null;if(loy)leg.loyD={id:loy.id,dr:{...loy.dr}};else delete leg.loyD;
  AW=null;S=null;const n=newSave(o.name,'hatch');n.leg=leg;n.eco=1;n.pcs={};n.paint=PAINTS.includes(o.paint)||leg.paint.some(i=>RBY[i].c==o.paint)?o.paint:PAINTS[0];n.sp.own=o.sp.own.slice();n.tg=n.seenAuto=1;n.tk=Date.now();n.ar=o.ar;n.odOff=o.odOff;S=n;setCap();
- S.crew[0].auto=1;S.av=2;S.crew[0].al=S.crew[0].al||0;if(leg.loyD){const d=leg.loyD;if(d.id==S.crew[0].id){for(const k of DK)S.crew[0].dr[k]=Math.min(CAP,Math.max(S.crew[0].dr[k],d.dr[k]))}else if(!CBY[d.id].sx)S.ord=[d.id,...(S.ord||shuf()).filter(x=>x!=d.id)]}fixCars(S);NM=LASTM=null;BBK='';skin();return g}
+ S.crew[0].auto=1;S.av=2;S.crew[0].al=S.crew[0].al||0;if(leg.loyD){const d=leg.loyD;if(d.id==S.crew[0].id){for(const k of DK)S.crew[0].dr[k]=Math.min(CAP,Math.max(S.crew[0].dr[k],d.dr[k]))}else if(!CBY[d.id].sx)S.ord=[d.id,...(S.ord||shuf()).filter(x=>x!=d.id)]}fixCars(S);NM=LASTM=null;BBK='';skin();if(st)startAt(st);return g}
 const canUndo=()=>{try{return!!(S.leg.runs||S.leg.redo)&&S.races==(S.r0||0)&&!!localStorage.getItem(UNDO)}catch(e){return false}};
 function undoFresh(){try{const j=localStorage.getItem(UNDO);if(!j)return;localStorage.setItem(KEY,j);localStorage.removeItem(UNDO);AW=null;S=load();S.tk=Date.now();setCap();skin();NM=LASTM=null;BBK=''}catch(e){}}
 const hrs=s=>{s=Math.round(s/60);return s>=60?Math.floor(s/60)+' h '+s%60+' min':s+' min'};
@@ -124,10 +145,10 @@ const loyL=()=>(L=>L.length?L:S.crew)(S.crew.filter(c=>!CBY[c.id].sx)),loyId=()=
 const bonRow=b=>{const r=lg(b.id),c=bcost(b);return `<div class="upg"><div><h3>${b.n}${r?` <span class="am">${b.pk?'':b.end?r:r+' of '+bmax(b)}</span>`:''}</h3><p>${b.end?b.d(r):b.d}${r&&!b.pk?'. Now '+bonNow(b):''}${b.id=='loyal'&&r?loyRow():''}</p></div>${b.id=='over'&&r?`<button class="btn" data-a="odsw">${S.odOff?'Off':'On'}</button>`:c===undefined?`<span class="${b.pk?'gr':'dim sm'}">${b.pk?'Yours':'Full'}</span>`:b.at>S.leg.runs?`<span class="dim sm">After ${b.at} resets</span>`:`<button class="btn am" data-a="bonus" data-i="${b.id}" ${S.leg.pts<c?'disabled':''}>${c} pt${c>1?'s':''}</button>`}</div>`}
 const awayTx=()=>SLS().length?'The season you\'re in is lost, prize money and all. ':S.crew.some(c=>c.ssn)?'Whoever is away loses what they earned. ':'';
 function freshModal(sure){const l=lvl(),g=ptsNow(),nx=ptsOf(Math.min(30,l+1))+(S.leg.runs?0:3);
- modal(sure?`<h2>Start fresh now?</h2><p class="dim" style="margin:6px 0 14px">You get ${g} points and go back to a Kei Hatch and an empty till. ${awayTx()}You can undo it until your first race.</p><div class="row" style="gap:8px"><button class="btn big" data-a="close">Not yet</button>${goBtn('Start fresh','freshgo','pk')}</div>`
+ modal(sure?`<h2>Start fresh now?</h2><p class="dim" style="margin:6px 0 14px">You get ${g} points and leave this garage behind. ${awayTx()}You can undo it until your first race.</p>${startList()}<div class="row" style="gap:8px"><button class="btn big ${startOpen(1)?'w':''}" data-a="close">Not yet</button>${startOpen(1)?'':goBtn('Start fresh','freshgo','pk')}</div>`
  :`<h2>Start fresh</h2><p class="dim" style="margin:4px 0 14px">Back to day one, with permanent bonuses.</p>
  <div class="kl"><div><h3>You keep</h3><p>Your points and bonuses</p><p>Paints you've won${titles()?', and your cups':''}</p><p>Sponsor looks and fast forward</p></div><div><h3>You start again</h3><p>Cars, parts, rare parts and cash</p><p>Drivers and level</p><p>Garage upgrades</p></div></div>
- <div class="win"><div class="row"><span>Points right now${S.leg.runs?'':', with 3 extra the first time'}</span><span class="big">${g}</span></div>${l<30?`<div class="row dim sm"><span>At level ${lvT(l+1)}</span><span>${nx}</span></div>`:''}<div class="row dim sm"><span>Every point also adds 0.5% to prizes, cred and training for good. On the street your cars are also 5% quicker</span></div></div>
+ <div class="win"><div class="row"><span>Points right now${S.leg.runs?'':', with 3 extra the first time'}</span><span class="big">${g}</span></div>${l<30?`<div class="row dim sm"><span>At level ${lvT(l+1)}</span><span>${nx}</span></div>`:''}<div class="row dim sm"><span>Every point also adds 1.5% to prizes, cred and training for good. On the street your cars are also 5% quicker</span></div></div>
  ${S.leg.pts?bonusList():''}<div style="height:12px"></div><div class="row" style="gap:8px"><button class="btn big" data-a="close">Not yet</button>${goBtn('Start fresh for '+g,'freshask','pk')}</div>`)}
 let GOT=0;
 function bonusModal(got){if(got===undefined)got=GOT;GOT=got||0;const t=S.leg.times,a=t[t.length-1],b=t[t.length-2];
