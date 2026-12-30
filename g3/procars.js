@@ -1,7 +1,7 @@
 /* ===== the pro cars. Three closed cars share the club builder and get their faces here. The single seater is built from scratch ===== */
 import {THREE,clamp,lerp,merge,xf,box,cyl,rbox,geo,LOD} from './util.js';
 import {SP} from './spons.js';
-import {M,paintMat,tyreGeo,rimGeo,plate} from './cars.js';
+import {M,paintMat,tyreGeo,rimGeo,numTex,numOf} from './cars.js';
 const PI=Math.PI,V=(x,y,z)=>new THREE.Vector3(x,y,z),S2=[1,-1];
 export const PDEF={
  /* silhouette racer: an import coupe shape stretched over a race car. Boxed arches, chimney wing */
@@ -75,7 +75,7 @@ export function buildFormula(color,look={},plateTxt='',hero=0){const d=PDEF.form
  B.carbon.push(rbox(6.6,.1,3.7,.03,X(4.6),.34,0),rbox(1.7,.08,2.5,.03,X(8.6),.36,0),rbox(1.3,.08,2.4,.03,X(1.0),.5,0,0,0,-.3));for(let i=-2;i<=2;i++)B.carbon.push(box(1.1,.42,.05,X(.9),.5,i*.5));
  for(const s of S2)B.carbon.push(rbox(1.7,.5,.05,.02,X(7.9),.62,s*1.2),rbox(3.2,.16,.05,.02,X(4.4),.46,s*1.86));
  /* front wing: more elements as aero goes up */
- for(let i=0;i<2+Math.min(ae,3);i++)(i%2?B.accent:B.carbon).push(rbox(.62-i*.05,.06,W*.94-i*.22,.02,X(12.35)-i*.36,.4+i*.1,0,0,0,.1+i*.09));for(const s of S2){B.paint.push(rbox(1.7,.52,.07,.03,X(11.95),.56,s*W*.47));B.carbon.push(rbox(.3,.34,.07,.02,X(12.0),.66,s*.22))}
+ for(let i=0;i<2+Math.min(ae,3);i++)(i%2?B.accent:B.carbon).push(rbox(.62-i*.05,.06,W*.94-i*.22,.02,X(12.35)-i*.36,.4+i*.1,0,0,0,.1+i*.09));for(const s of S2){B.paint.push(rbox(1.5,.36,.07,.03,X(11.95),.47,s*W*.47),rbox(.5,.2,.07,.03,X(11.5),.66,s*W*.47));B.carbon.push(rbox(.3,.34,.07,.02,X(12.0),.66,s*.22))}
  /* rear wing */
  if(cs.rear!='none'){const y=2.55+(ae>=4?.16:0),sp=W*.72;for(let i=0;i<2+(ae>=2)+(ae>=4);i++)(i==0?B.paint:i%2?B.accent:B.carbon).push(rbox(.9-i*.18,.08,sp,.03,X(.35)-i*.36,y+i*.17,0,0,0,.14+i*.2));for(const s of S2)B.paint.push(rbox(1.7,1.25,.07,.03,X(.05),y-.28,s*sp/2));for(const s of[.16,-.16])B.carbon.push(rbox(.3,1.2,.07,.02,X(.7),y-.65,s,0,0,-.12));B.carbon.push(rbox(.5,.07,sp*.9,.02,X(.3),1.16,0,0,0,.2))}
  /* halo, driver, mirrors */
@@ -91,12 +91,12 @@ export function buildFormula(color,look={},plateTxt='',hero=0){const d=PDEF.form
  const lum=pm.color.getHSL({}).l,acc=cs.liv?SP[cs.liv].c[0]:color=='#e8453c'||color=='#ff2e93'?'#f4f1ff':lum>.6?'#e8453c':'#f4f1ff',tailM=new THREE.MeshStandardMaterial({color:0x5a0508,emissive:0xff1020,emissiveIntensity:1.6,roughness:.3});
  const mt={paint:pm,carbon:M.carbon,accent:paintMat(acc),trim:M.trim,chrome:M.chrome,glass:M.glass,head:M.head,tail:tailM};for(const k in mt){if(!B[k].length)continue;const m=new THREE.Mesh(merge(B[k]),mt[k]);m.castShadow=k!='tail';m.receiveShadow=k=='paint';body.add(m)}
  if(B.nos.length)body.add(new THREE.Mesh(merge(B.nos),new THREE.MeshStandardMaterial({color:ns>=3?0xd9a520:0x1766ff,metalness:.6,roughness:.25,emissive:ns>=3?0x5a3a00:0x0a3aa0,emissiveIntensity:.9})));
- if(plateTxt)for(const s of S2){const p=new THREE.Mesh(new THREE.PlaneGeometry(1.05,.38),new THREE.MeshStandardMaterial({map:plate(plateTxt),roughness:.5}));p.position.set(X(.15),2.36,s*(W*.36+.05));p.rotation.y=s>0?0:PI;body.add(p)}
+ if(plateTxt){/* number on the fin and the nose */const g=S2.map(s=>{const q=new THREE.PlaneGeometry(.78,.78);if(s<0)q.rotateY(PI);q.translate(X(2.35),2.0,s*.36);return q}),q=new THREE.PlaneGeometry(.72,.86);q.rotateX(-PI/2);q.rotateY(PI/2);q.rotateZ(-.2);q.translate(X(9.5),1.615,0);g.push(q);const m=new THREE.Mesh(merge(g),new THREE.MeshStandardMaterial({map:numTex(look.num||numOf(plateTxt),1),transparent:true,depthWrite:false,roughness:.5,polygonOffset:true,polygonOffsetFactor:-3}));m.renderOrder=2;body.add(m)}
  /* wheels stand out in the air, fat at the back */
  const tw=[1.14,1.18,1.22,1.26,1.32][ty],st=[1,1,2,3,4][ty],band=[0x8d8f99,0xf4f1ea,0xffd23f,0xff5a3a,0x46e08a][ty],tg=new THREE.InstancedMesh(tyreGeo(d.R,tw),M.tyre,4),rg=new THREE.InstancedMesh(rimGeo(st,d.R,tw),new THREE.MeshStandardMaterial({color:cs.wheel?SP[cs.wheel].c[cs.wheel=='mossback'?3:0]:0x2a2a33,metalness:.7,roughness:.42}),4),bg=new THREE.InstancedMesh(new THREE.TorusGeometry(d.R*.84,.035,6,LOD.low?14:40).translate(0,0,tw*.49),new THREE.MeshStandardMaterial({color:band,roughness:.6}),4),cg=new THREE.InstancedMesh(rbox(d.R*.3,d.R*.6,.2,.05,d.R*.38,0,-tw*.1),new THREE.MeshStandardMaterial({color:[0x55565e,0xe01a2c,0xffc21a,0x18d0ff][Math.min(br,3)],roughness:.4}),4);
  for(const m of[tg,rg,bg,cg]){m.frustumCulled=false;m.castShadow=m==tg;G.add(m)}
  const wp=[[d.wr,1],[d.wr,-1],[d.wf,1],[d.wf,-1]].map(([u,s])=>({x:X(u),z:s*track,s,f:u==d.wf}));
- const car={group:G,body,d,frame:'formula',drop:0,spin:0,steer:0,tailM,tips:[[X(.3),1.34,0]],wheels(){const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),p=new THREE.Vector3(),one=new THREE.Vector3(1,1,1),sp=new THREE.Quaternion(),ax=new THREE.Vector3(0,0,1);
-   wp.forEach((w,i)=>{e.set(0,(w.f?-this.steer:0)+(w.s<0?PI:0),0);q.setFromEuler(e);p.set(w.x,d.R,w.z);m.compose(p,q,one);cg.setMatrixAt(i,m);sp.setFromAxisAngle(ax,w.s<0?this.spin:-this.spin);q.multiply(sp);m.compose(p,q,one);for(const k of[tg,rg,bg])k.setMatrixAt(i,m)});for(const k of[tg,rg,bg,cg])k.instanceMatrix.needsUpdate=true},
+ const car={group:G,body,d,frame:'formula',drop:0,spin:0,steer:0,tailM,tips:[[X(.3),1.34,0]],wheels(){const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),p=new THREE.Vector3(),one=new THREE.Vector3(1,1,1),fr=new THREE.Vector3(1,1,.76),sp=new THREE.Quaternion(),ax=new THREE.Vector3(0,0,1);
+   wp.forEach((w,i)=>{e.set(0,(w.f?-this.steer:0)+(w.s<0?PI:0),0);q.setFromEuler(e);p.set(w.x,d.R,w.z);m.compose(p,q,w.f?fr:one);cg.setMatrixAt(i,m);sp.setFromAxisAngle(ax,w.s<0?this.spin:-this.spin);q.multiply(sp);m.compose(p,q,w.f?fr:one);for(const k of[tg,rg,bg])k.setMatrixAt(i,m)});for(const k of[tg,rg,bg,cg])k.instanceMatrix.needsUpdate=true},
   dispose(){G.traverse(o=>{if(o.isMesh){o.geometry.dispose();if(!o.material.userData.shared)o.material.dispose()}})}};
  car.wheels();return car}
