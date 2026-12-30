@@ -40,7 +40,7 @@ function doTrade(){S.traded=1;if(S.frame=='hatch'){S.parts=stockParts();S.eq=sto
 let NM=null,LASTT=null;
 const DIFFN=['Easy','Normal','Hard'],DPAY=[.7,1,1.4],DREP=[.4,1,1.5];
 function baseIdx(){const l=lvl(),nx=REPL[l];const f=nx?clamp((S.rep-REPL[l-1])/(nx-REPL[l-1]),0,1):1;const x=l-1+f;return pro()?clamp(x,15,30):club()?clamp(x,8,20):clamp(x,0,7)}
-function applyDiff(m,d){const k=KD[m.kd]||{i:0,p:1,r:1};m.dl=d;const c=m.t>=2,dn=S.races?lvl()-raceLv():0,b=baseIdx()-dn;m.idx=m.t==3?Math.max(14.5,b+d*PCD+k.i*2):c?Math.max(7,b-.45+d*CD+k.i*2):clamp(b+d*(d>0?.8:.35)+k.i,dn?0:-9,7.99);/* racing below your level is for drivers who need it: no Hard bonus down there, and it pays less a level */const e=dn&&d>0?1:d+1;m.pay=DPAY[e]*k.p*(m.tw=='long'?1.6:1);if(dn)m.pay*=Math.pow(.8,dn);m.dn=dn;m.repm=(c?[.65,1,1.5][e]*(m.t==3?CK3:CK):DREP[e])*k.r*(m.tw=='cred'?2:1)*repK()*Math.pow(.55,dn);return m}
+function applyDiff(m,d){const k=KD[m.kd]||{i:0,p:1,r:1};if(S.ng)d=0;m.dl=d;const c=m.t>=2,dn=S.races?lvl()-raceLv():0,b=baseIdx()-dn;m.idx=m.t==3?Math.max(14.5,b+d*PCD+k.i*2):c?Math.max(7,b-.45+d*CD+k.i*2):clamp(b+d*(d>0?.8:.35)+k.i,dn?0:-9,7.99);/* racing below your level is for drivers who need it: no Hard bonus down there, and it pays less a level */const e=dn&&d>0?1:d+1;m.pay=DPAY[e]*k.p*(m.tw=='long'?1.6:1);if(dn)m.pay*=Math.pow(.8,dn);m.dn=dn;m.repm=(c?[.65,1,1.5][e]*(m.t==3?CK3:CK):DREP[e])*k.r*(m.tw=='cred'?2:1)*repK()*Math.pow(.55,dn);return m}
 /* club: CD is how far apart Easy, Normal and Hard sit in levels, CK how much more cred it pays */
 const CD=1.35,CK=20,CK3=19;
 /* ex: the other events on the board, so tonight never shows the same place twice */
@@ -89,7 +89,7 @@ function hero(t,p,r=''){$('#hero').innerHTML=`<div><h1>${t}</h1>${p?`<p>${p}</p>
 function render(){
  const c=S?S.cash:0,ce=$('#cash');ce.textContent=money(c);ce.hidden=!S;if(lastCash!==null&&c>lastCash){ce.classList.remove('up');void ce.offsetWidth;ce.classList.add('up')}lastCash=c;
  document.body.dataset.t=S?tab:'start';document.body.classList.toggle('day',!!S&&club());
- if(!S){renderStart();return}
+ if(MENU||!S){renderMenu();return}
  $('#tabs').hidden=false;$('#tab-s').hidden=!S.cup2;if(tab=='season'&&!S.cup2)tab='career';$('#tab-s').classList.toggle('dt',ssOver());
  document.querySelectorAll('#tabs button').forEach(b=>{const on=b.dataset.t==tab;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});
  $('#view').innerHTML=tab=='career'?vCareer():tab=='garage'?vGarage():tab=='rivals'?vRivals():tab=='season'?vSeason():vDriver();
@@ -124,7 +124,7 @@ const bestBuy=()=>buys()[0],saveFor=()=>buys()[1];
 function levelCard(){const l=lvl()+1,o=[],ps=shopL().filter(p=>p.u+1==l&&!EARLY.includes(p.id)),cs=Object.values(FRAMES).filter(f=>f.lv==l&&!f.slip&&!f.hid&&!f.own&&((f.cl||1)==1||(f.cl==2?S.cleared:S.cup2)));
  if(cs.length)o.push([IC.tyres,cs.length>1?cs.length+' new cars':'A new car',cs.map(f=>f.n).join(', ')]);
  if(l==5&&S.crew.length<2)o.push([IC.drv,'Someone\'s asking about you','A driver wants to join, with their own car']);if((l==9||l==12)&&S.crew.length<SEATS(l))o.push([IC.drv,'A new driver','Take your pick. They bring their own car, ready to race']);if(ps.length)o.push([IC[ps[0].slot],ps.length+' new part'+(ps.length>1?'s':''),ps.map(p=>p.n).join(', ')]);
- if(l==2)o.push([IC.engine,'Difficulty','Easy pays less, Hard pays more'],[IC.cooling,'Garage upgrades','In the garage, under Upgrades']);if(l==7&&!S.cleared)o.push([IC.nos,'Ghost','He\'ll race you now'+(S.leg.runs?'':', best of three')]);if(l==15&&!S.cup2)o.push([IC.nos,'Velvet','The club boss will race you now'+(S.leg.vel?'':', best of three')]);if(S.cup2){const s=SER.findIndex((q,i)=>q.lv==l&&i==titles());if(s>=0)o.push([IC.nos,SER[s].n,'A new cup opens on the Season tab'])}if(l==26&&titles()>=SER.length)o.push([IC.nos,'Zero','The champion will race you now, best of three']);if(S.cleared&&l>=8)o.push([IC.cooling,'Worth more fresh','Starting fresh gives more points']);
+ if(l==2&&!S.ng)o.push([IC.engine,'Difficulty','Easy pays less, Hard pays more']);if(l==3&&S.ng)o.push([IC.cooling,'Start fresh','Open from now on. In New Game+ you will need it']);if(l==2)o.push([IC.cooling,'Garage upgrades','In the garage, under Upgrades']);if(l==7&&!S.cleared)o.push([IC.nos,'Ghost','He\'ll race you now'+(S.leg.runs?'':', best of three')]);if(l==15&&!S.cup2)o.push([IC.nos,'Velvet','The club boss will race you now'+(S.leg.vel?'':', best of three')]);if(S.cup2){const s=SER.findIndex((q,i)=>q.lv==l&&i==titles());if(s>=0)o.push([IC.nos,SER[s].n,'A new cup opens on the Season tab'])}if(l==26&&titles()>=SER.length)o.push([IC.nos,'Zero','The champion will race you now, best of three']);if(S.cleared&&l>=8)o.push([IC.cooling,'Worth more fresh','Starting fresh gives more points']);
  modal(`<div class="lvc"><p>Street cred</p><div>Level ${l}</div></div><ul class="how lvl">${o.map(([i,t,d])=>`<li><i>${i}</i><span><b>${t}</b>${esc(d)}</span></li>`).join('')}</ul><p class="dim" style="margin:0 0 14px">Rivals step up too.</p><div class="end2"><button class="btn big" data-a="close">Not yet</button>${goBtn('Rep up','repok')}</div>`)}
 const note2=(t,d)=>{toast(3,`<b>${t}</b><span>${d}</span>`);$('#toast').firstChild.hidden=true};
 /* the second driver just turns up, car and all. No fee, no menu */
@@ -151,9 +151,9 @@ document.addEventListener('click',e=>{
  else if(a=='licence'){closeM();S.licSeen=1;save();licenceCard()}
  else if(a=='fresh'){S.nudge=lvl();freshModal()}
  else if(a=='freshask')freshModal(1);
- else if(a=='freshgo'){const g=startFresh();save();closeM();goHome();bonusModal(g);swing(1)}
+ else if(a=='freshgo'){const g=startFresh(t.dataset.n===undefined?S.ng:+t.dataset.n);MENU=false;save();closeM();goHome();bonusModal(g);swing(1)}
  else if(a=='bonuses')bonusModal(0);
- else if(a=='bonus'){const b=BON.find(q=>q.id==t.dataset.i),c=b.c[lg(b.id)];S.leg.rf=0;if(c&&S.leg.pts>=c&&!(b.at>S.leg.runs)){S.leg.pts-=c;S.leg.r[b.id]=lg(b.id)+1;setCap();BBK='';save();const w=$('#modal').innerText.includes('You keep');render();w?freshModal():bonusModal();SND.stamp()}}
+ else if(a=='bonus'){const b=BON.find(q=>q.id==t.dataset.i),c=bc(b)[lg(b.id)];S.leg.rf=0;if(c&&S.leg.pts>=c&&!(b.at>S.leg.runs)){S.leg.pts-=c;S.leg.r[b.id]=lg(b.id)+1;setCap();BBK='';save();const T=$('#modal').innerText,w=T.includes('You keep'),u=T.includes('Yours for good, whatever');render();u?unlocksModal():w?freshModal():bonusModal();SND.stamp()}}
  else if(a=='undo'){undoFresh();save();goHome()}
  else if(a=='callout'){const m=callout();if(m&&!RUN)startRace(m)}
  else if(a=='log')logModal();
@@ -163,7 +163,7 @@ document.addEventListener('click',e=>{
  else if(a=='upg'){const u=UPG.find(q=>q.id==t.dataset.i),c=upC(u);if(S.cash>=c){S.cash-=c;S.up[u.id]=upN(u.id)+1;save();render();SND.buy()}}
  else if(a=='qbuy'){const b=bestBuy();if(b&&b.p.id==t.dataset.p){const op=!$('#modal').hidden&&$('#modal').className=='slot';S.cash-=b.c;S.parts[b.p.id]=b.to;S.eq[b.p.slot]=b.p.id;save();render();if(op)slotModal(b.p.slot);fitCam(b.p.slot);SND.buy()}}
  else if(a=='togar'){closeM();tab='garage';gtab='parts';render();window.scrollTo(0,0);swing()}
- else if(a=='begin'){const nm=($('#nm').value||'Rookie').trim().slice(0,14)||'Rookie';S=newSave(nm,'hatch');const cm=cheat(nm);save();tab='career';render();cm?note2('Code accepted',cm+'.'):howModal();swing()}
+ else if(a=='begin'){const nm=($('#nm').value||'Rookie').trim().slice(0,14)||'Rookie';S=newSave(nm,'hatch');const cm=cheat(nm);save();MENU=false;tab='career';render();cm?note2('Code accepted',cm+'.'):howModal();swing()}
  else if(a=='close'){GOT=0;closeM();render();awayShow()}
  else if(a=='go'){if(RUN)return;board();startRace(NM)}
  else if(a=='again'){closeM();NM=applyDiff({...LASTM,tw:null,kd:''},LASTM.dl||0);startRace(NM)}
@@ -204,6 +204,12 @@ document.addEventListener('click',e=>{
  else if(a=='sbuild'){const f=entry().car,c=f&&S.crew.find(c=>carFor(c)==f);closeM();if(c)pick(S.crew.indexOf(c));tab='garage';gtab=f?'parts':'cars';if(f&&!c&&fits(f,cur().id))assign(cur(),f);if(!f)S.seenCars=1;save();render();window.scrollTo(0,0);swing()}
  else if(a=='sres'){const q=S.ssn,z=ssCollect();if(z){save();tab='season';render();ssResult({...z,q});SND.stamp()}}
  else if(a=='kg'){S.kg=S.kg>0?0:KGN;S.kgd=0;save();t.outerHTML=kgRow();kgArm()}
+ else if(a=='mcont')openGame();
+ else if(a=='mnew')newModal(t.dataset.n===undefined?undefined:+t.dataset.n);
+ else if(a=='munl')unlocksModal();
+ else if(a=='mmenu'){save();closeM();MENU=true;tab='career';render();window.scrollTo(0,0);swing()}
+ else if(a=='mexit'){save();try{window.close()}catch(x){}setTimeout(()=>note2('Saved','You can close this tab now.'),200)}
+ else if(a=='ngcard')ngCard();
  else if(a=='procard'){S.proSeen=1;save();proCard()}
  else if(a=='coachf'){const c=S.crew.find(c=>c.id==S.mk),v=c?c.dr.focus:0,o=c?coachUp(c,Math.max(coachCost(c.dr.focus),S.cash*.25),'focus',5):{n:0};S.mk=0;if(o.n){save();if(SH=='needs')openSheet('needs');render();note2(fn(c.id)+'’s focus '+v+' to '+(v+o.n),money(o.p)+' of coaching.');SND.buy()}}
  else if(a=='buyall'){const o=buyAll();if(o.n||o.tr){closeM();save();goHome();note2((o.n?o.n+' upgrade'+(o.n>1?'s':'')+' fitted':'Drivers coached')+', '+money(o.cost),(o.b>o.a?'Score '+o.a+' to '+o.b+'. ':o.n?'NOS refills faster. ':'')+(o.tr&&o.n?'Drivers coached '+o.tr+' point'+(o.tr>1?'s':'')+'. ':'')+(o.t?'Kept '+money(o.t)+' for a new driver.':''));SND.buy()}}
@@ -211,7 +217,7 @@ document.addEventListener('click',e=>{
  else if(a=='letgo'){if(t.dataset.ok){const c=S.crew[DV];S.old=S.old||{};S.old[c.id]=c;const A=cur();A.car=S.frame;S.crew.splice(DV,1);const i=S.crew.indexOf(A);seat(i<0?Math.max(0,S.crew.findIndex(q=>q.car)):i);if(cur().car)switchCar(cur().car);else if(S.frame.slice(2)==c.id)switchCar('hatch');for(const k of['x_','y_'])delete S.owned[k+c.id];fixCars(S);flip(cls());delete c.car;delete c.job;DV=S.act;closeM();save();render()}else{t.dataset.ok=1;t.textContent='Sure? You can rehire'}}
  else if(a=='train'){S.crew[DV].tr.stat=t.dataset.k;save();render()}
  else if(a=='coach'){const c=S.crew[DV],k=trStat(c),p=k?coachCost(c.dr[k]):1e9;if(S.cash>=p){S.cash-=p;c.dr[k]++;save();render();SND.buy()}}
- else if(a=='reset'){e.preventDefault();if(t.dataset.ok){try{localStorage.removeItem(KEY);localStorage.removeItem(UNDO)}catch(x){}closeM();S=NM=LASTT=LASTM=AW=null;gtab='parts';window.__nm='';lastCash=null;tab='career';render();window.scrollTo(0,0);swing()}else{t.dataset.ok=1;t.textContent='Tap again to confirm reset'}}
+ else if(a=='reset'){e.preventDefault();if(t.dataset.ok){try{localStorage.removeItem(KEY);localStorage.removeItem(UNDO)}catch(x){}closeM();S=NM=LASTT=LASTM=AW=null;skin();gtab='parts';window.__nm='';lastCash=null;tab='career';render();window.scrollTo(0,0);swing()}else{t.dataset.ok=1;t.textContent='Tap again to confirm reset'}}
 });
 $('#enc').addEventListener('pointerdown',e=>{e.preventDefault();tap()});$('#enc').addEventListener('click',e=>{if(!e.detail)tap()});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!RUN){const b=$('#modal:not([hidden]) [data-a=close]');if(b)b.click()}});
@@ -234,16 +240,16 @@ $('#skip').addEventListener('click',()=>{if(RUN&&kit('skip'))endRace()});
 $('#quit').addEventListener('click',()=>{if(!RUN)return;if(RUN.qc){quitRace()}else{RUN.qc=1;$('#quit').textContent='Sure?';setTimeout(()=>{if(RUN){RUN.qc=0;$('#quit').textContent='Quit'}},2500)}});
 
 /* ===== boot ===== */
-S=load();if(S)setCap();
+S=load();if(S)setCap();skin();
 
-setInterval(()=>{if(!S)return;seasonTick();const g=tick(),ev=AEV;AEV=[];for(const e of ev)LE[e.d]={e,t:Date.now()};if(RUN)RUN.ae.push(...ev);if(!RUN){if(ev.length&&$('#modal').hidden&&!GD){render()}else if(g.length&&$('#modal').hidden&&(tab=='driver'||tab=='career')){tab=='driver'?render():deskDraw();for(const[id]of g)document.querySelectorAll(`[data-tb="${id}"]`).forEach(e=>e.parentNode.classList.add('pop'))}else live();if(tab=='career'){const n=needs().length;if(n!=live.n){live.n=n;deskDraw();titleSet()}}}save()},1000);
+setInterval(()=>{if(!S||MENU){if(S){tick();save()}return}seasonTick();const g=tick(),ev=AEV;AEV=[];for(const e of ev)LE[e.d]={e,t:Date.now()};if(RUN)RUN.ae.push(...ev);if(!RUN){if(ev.length&&$('#modal').hidden&&!GD){render()}else if(g.length&&$('#modal').hidden&&(tab=='driver'||tab=='career')){tab=='driver'?render():deskDraw();for(const[id]of g)document.querySelectorAll(`[data-tb="${id}"]`).forEach(e=>e.parentNode.classList.add('pop'))}else live();if(tab=='career'){const n=needs().length;if(n!=live.n){live.n=n;deskDraw();titleSet()}}}save()},1000);
 let HT=0;document.addEventListener('visibilitychange',()=>{if(!S)return;if(document.hidden){tick();HT=Date.now();return}/* back: settle the clock as if still hidden, then finish whatever was on track */tick.back=1;tick();tick.back=0;/* the race carried on without you, no faster than it would have on screen */if(RUN&&HT){let k=clamp((Date.now()-HT)/1000,0,900);if(k>3){meetEnd();if(!RUN.R.go){k-=RUN.R.cd;RUN.R.cd=0}for(k*=SPD;k>0&&!RUN.pl.fin;k-=.05)stepRace(RUN.R,.05,0,SPD);RUN.last=performance.now();if(RUN.pl.fin&&k>8)endRace()}}awayShow()});
 window.__rr={get S(){return S},predict,makeMatch,showdownMatch,applyDiff,baseIdx,payBase,carStats,me,rivals,getTrack,lapTime,estTime,newRace,finishRace,stepRace,RACES,FRAMES,PARTS,setS(x){S=x},newSave};
 try{MAPV=localStorage.getItem('rrview2')==='2';CAMI=(+localStorage.getItem('rrcam')||0)%CAMS.length}catch(e){}
 /* the stage: one canvas behind every menu. It only draws while something is moving, so a parked menu costs nothing */
 const REST={start:1.0,career:Math.PI+.64,garage:Math.PI+.64,driver:1.0,rivals:Math.PI+.64};
 let ZM=0,GA=REST.start,GT=null,GD=null,GL=0,GI=0;const CALM=matchMedia('(prefers-reduced-motion:reduce)').matches,THB={},TQ=[];
-const restA=()=>REST[S?tab:'start'];
+const restA=()=>REST[S?tab:'start']||REST.career;
 function size(){const c=$('#gcar'),r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1,Math.sqrt(1.3e6/(r.width*r.height||1))),w=Math.max(64,Math.round(r.width*d)),h=Math.max(64,Math.round(r.height*d));if(c.width!=w||c.height!=h){c.width=w;c.height=h}}
 function turn(){if(!window.G3||RUN)return;const q=SHOW();try{size();G3.preview($('#gcar'),q.f,q.p,q.l,GA,{day:!!S&&club(),plate:q.n,shift:innerWidth>=900?230/innerWidth:0,zoom:ZM,view:(S?tab:'start')=='driver'||!S?'plate':'hero'})}catch(e){console.error(e)}}
 const look=()=>turn();
@@ -260,6 +266,6 @@ addEventListener('scroll',()=>{$('#top').classList.toggle('sol',scrollY>120)},{p
 {let w=WIDE();addEventListener('resize',()=>{if(RUN)return;if(w!=WIDE()){w=WIDE();render()}else turn()})}
 {let h=0;document.addEventListener('input',e=>{if(e.target.id=='nm'){window.__nm=e.target.value;clearTimeout(h);h=setTimeout(turn,260)}})}
 render();
-if(S){tick();awayShow()}
+if(S)tick();
 GA=restA()+.9;swing();
 document.fonts&&Promise.all(['italic 900 40px Saira','italic 700 40px Saira'].map(f=>document.fonts.load(f))).then(()=>{if(window.G3&&G3.refresh){G3.refresh();drawLogos();turn()}}).catch(()=>{});
