@@ -15,7 +15,7 @@ export const xf=(g,x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>{const m=new THRE
 export const box=(w,h,d,x,y,z,rx,ry,rz)=>xf(new THREE.BoxGeometry(w,h,d),x,y,z,rx,ry,rz);
 export const cyl=(r1,r2,h,seg,x,y,z,rx,ry,rz)=>xf(new THREE.CylinderGeometry(r1,r2,h,seg),x,y,z,rx,ry,rz);
 /* bevelled box */
-export const LOD={low:0};
+export const LOD={low:0,ng:0};
 export function rbox(w,h,d,r,x=0,y=0,z=0,rx=0,ry=0,rz=0,seg=2){if(LOD.low)return box(w,h,d,x,y,z,rx,ry,rz);r=Math.min(r,w*.45,h*.45,d*.45);const s=new THREE.Shape(),a=w/2-r,b=h/2-r;s.moveTo(-a,-b);s.lineTo(a,-b);s.lineTo(a,b);s.lineTo(-a,b);s.closePath();
  const g=new THREE.ExtrudeGeometry(s,{depth:d-2*r,bevelEnabled:true,bevelThickness:r,bevelSize:r,bevelSegments:seg,curveSegments:2});g.translate(0,0,-(d-2*r)/2);return xf(g,x,y,z,rx,ry,rz)}
 export function canvasTex(w,h,draw,opt={}){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=opt.data?THREE.NoColorSpace:THREE.SRGBColorSpace;if(opt.repeat)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.generateMipmaps=opt.mip!==false;if(opt.mip===false)t.minFilter=THREE.LinearFilter;return t}
