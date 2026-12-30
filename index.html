@@ -6,18 +6,18 @@
 <title>Rev Rivals</title>
 <meta name="description" content="A mostly idle 3D street racing game where you run the garage.">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js","three/":"https://cdn.jsdelivr.net/npm/three@0.188.0/"}}</script>
-<link rel="stylesheet" href="style.css?v=25"><link rel="stylesheet" href="space.css?v=25">
+<link rel="stylesheet" href="style.css?v=26"><link rel="stylesheet" href="room.css?v=26"><link rel="stylesheet" href="space.css?v=26">
 
 </head>
 <body>
 
-<div id="stage"><canvas id="gcar" width="780" height="760"></canvas></div>
+<div id="stage"><canvas id="gcar" width="780" height="760"></canvas><div id="rlab" hidden></div><button id="rlist" data-a="room" data-k="list" aria-label="All upgrades" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button><button id="rback" data-a="home" hidden>‹ Garage</button></div>
 <header id="top"><div class="logo"><b>Rev</b> Rivals</div><button id="snd" hidden></button><div id="cash">$0</div><button id="gear" data-a="sheet" data-k="settings" aria-label="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg></button></header>
 <div id="app"><div id="hero"></div><main id="view"></main></div>
 <div id="desk" hidden><section id="needs"></section><section id="team" aria-label="Your drivers"></section></div>
 <div id="toast" role="status" hidden></div>
 <div id="dock" hidden></div>
-<nav id="tabs" hidden><button data-a="tab" data-t="career" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</button><button data-a="tab" data-t="garage"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M14.500 6.500a4.500 4.500 0 0 1 5.500-1l-3 3 .5 2.500 2.500.5 0 0a4.500 4.500 0 0 1-6 3.500L8 21l-4-4 6-6a4.500 4.500 0 0 1 4.500-4.500z"/></svg>Garage</button><button data-a="tab" data-t="driver"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 14a8 8 0 0 1 16-1v5H8l-4-2z"/><path d="M20 12h-8v3h8"/></svg>Drivers</button><button data-a="tab" data-t="season" id="tab-s" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5H4c0 3 1 5 3.500 5M17 5h3c0 3-1 5-3.500 5M12 14v4M8 20h8"/></svg>Season</button><button data-a="tab" data-t="rivals"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 21V4M5 4h14l-3 4.500 3 4.500H5"/></svg>Rivals</button></nav>
+<nav id="tabs" hidden><button data-a="tab" data-t="career" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Garage</button><button data-a="tab" data-t="garage"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M14.500 6.500a4.500 4.500 0 0 1 5.500-1l-3 3 .5 2.500 2.500.5 0 0a4.500 4.500 0 0 1-6 3.500L8 21l-4-4 6-6a4.500 4.500 0 0 1 4.500-4.500z"/></svg>Car</button><button data-a="tab" data-t="driver"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 14a8 8 0 0 1 16-1v5H8l-4-2z"/><path d="M20 12h-8v3h8"/></svg>Team</button><button data-a="tab" data-t="season" id="tab-s" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5H4c0 3 1 5 3.500 5M17 5h3c0 3-1 5-3.500 5M12 14v4M8 20h8"/></svg>Season</button><button data-a="tab" data-t="rivals"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 21V4M5 4h14l-3 4.500 3 4.500H5"/></svg>Rivals</button></nav>
 
 
 <section id="race" hidden>
@@ -32,22 +32,23 @@
 <div id="wipe" hidden></div>
 
 <script type="module" src="g3/index.js"></script>
-<script defer src="lines.js?v=25"></script>
-<script defer src="core.js?v=25"></script>
-<script defer src="prodata.js?v=25"></script>
-<script defer src="parts.js?v=25"></script>
-<script defer src="audio.js?v=25"></script>
-<script defer src="spon.js?v=25"></script>
-<script defer src="crew.js?v=25"></script>
-<script defer src="act2.js?v=25"></script>
-<script defer src="pro.js?v=25"></script>
-<script defer src="idle.js?v=25"></script>
-<script defer src="ng.js?v=25"></script>
-<script defer src="home.js?v=25"></script>
-<script defer src="trips.js?v=25"></script>
-<script defer src="render.js?v=25"></script>
-<script defer src="cheats.js?v=25"></script>
-<script defer src="garage.js?v=25"></script>
-<script defer src="race.js?v=25"></script>
-<script defer src="ui.js?v=25"></script>
+<script defer src="lines.js?v=26"></script>
+<script defer src="core.js?v=26"></script>
+<script defer src="prodata.js?v=26"></script>
+<script defer src="parts.js?v=26"></script>
+<script defer src="audio.js?v=26"></script>
+<script defer src="spon.js?v=26"></script>
+<script defer src="crew.js?v=26"></script>
+<script defer src="act2.js?v=26"></script>
+<script defer src="pro.js?v=26"></script>
+<script defer src="idle.js?v=26"></script>
+<script defer src="ng.js?v=26"></script>
+<script defer src="home.js?v=26"></script>
+<script defer src="trips.js?v=26"></script>
+<script defer src="render.js?v=26"></script>
+<script defer src="cheats.js?v=26"></script>
+<script defer src="garage.js?v=26"></script>
+<script defer src="living.js?v=26"></script>
+<script defer src="race.js?v=26"></script>
+<script defer src="ui.js?v=26"></script>
 </body></html>

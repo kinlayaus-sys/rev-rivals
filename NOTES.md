@@ -114,3 +114,15 @@ He went through street and club in about 20 minutes with Skip: "too much cash an
 - The Space League opens in tier 4 with one team, "so they don't lose a feature". Tier 5 adds the second (slotN), which carries through tier 6. SERE and SERS are the two lists, skin() swaps them into SER. Each space cup has a class (cl): scrap, orbital, then three galactic. sw, need from /tmp/b8/cal8.js.
 - Deep Space is a fifth cup: ten races, 12 hours. Zero in space wants all five.
 - Short Season (quick): 5% off the clock a level, ten levels, 50% at most, 335 points in all. "It's gotta cost a bit, so at that reset you really have to make a call." Shown once Velvet has been beaten. q.f is fixed when a season starts.
+
+## v26: the living garage
+- Home is now a room (`g3/room.js`, `living.js`). `roomState()` reads the save and `G3.roomSet()` shows it, so the room can only show what is true. `roomFocus()` decides where the camera is from the tab and open panel: room, station, car, driver or trophy room. All tabs share it. The start screen still uses `preview()`.
+- Tabs: Garage (`career`), Car (`garage`), Team (`driver`), Season, Rivals. Code ids didn't change. Upgrades left the Car tab: tap the station, or the List button. Pit crew lives in Team and the pit wall.
+- Workshop and Training have five looks (levels 1, 3, 6, 10, 15), one small extra per level between, and brass tiles past 15. Lounge and Night crew change every level.
+- Trev (tyres), Jules (recharge) and Mei (engineer) are the pit crew.
+- Cars on auto are out for the second half of each event and return with the money.
+- Trophy room: cups, boss plates, paints, fresh starts, last team (`leg.photo`). Never reset. Also behind the Rivals tab.
+- `moveOut()` empties the room before a fresh start. Tap skips it. Reduced motion skips it.
+- If 3D fails, `ROK` goes false and `turn()` falls back to the old turntable, with everything still in List.
+- Velvet: `velI()` is 14.1 plus .3 for each earlier run she was beaten in, up to 15.0. Kyle wanted the club smoothed "medium". Cups being easy after the first and middle resets blurring together are intended: you're meant to move on.
+- Fixed: Home only offers a cup with a podium in it, the first race after a reset shows real odds, trips say when cred was full, two-car camera shots keep both cars in on a phone.
