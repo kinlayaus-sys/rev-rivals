@@ -86,7 +86,7 @@ const upCost=(p,lv)=>Math.round(p.p*(lv==1?.6:.9)/10)*10;
 let CAP=70;/* a permanent bonus can lift it */const spp=v=>30+3*v;
 const DR={skill:['Skill','Raw pace. Faster everywhere.'],focus:['Focus','Fewer mistakes and spin-outs.'],stamina:['Stamina','Resists the late-race fade in long races.'],nerve:['Nerve','Cool under pressure in the final laps.']};
 const AR={all:{spd:1,acc:1,grip:1,aero:1,end:1,brk:1},power:{spd:1.4,acc:1.15,grip:.9,aero:1,end:.9,brk:.95},grip:{spd:.9,acc:.95,grip:1.3,aero:1.05,end:1,brk:1.1},brake:{spd:.9,acc:1.05,grip:1.05,aero:1,end:1,brk:1.45},mara:{spd:.92,acc:.9,grip:1,aero:.9,end:1.45,brk:1},aero:{spd:.95,acc:1.05,grip:1.05,aero:1.45,end:.9,brk:1}};
-const PRZ=[1,.68,.46,.31,.2,.12],REPP=[100,40,18,8,3,0],/* last place never earns cred */repP=(pos,n=6)=>pos>=n-1&&n>1?0:REPP[pos],REPL=[0,150,450,1150,2500,4700,7500,12000,17000,24000,34000,47000,64000,86000,114000,149000,192000,244000,306000,379000,470000,585000,725000,900000,1110000,1360000,1660000,2010000,2420000,2900000];
+const PRZ=[1,.68,.45,.27,.15,.07],REPP=[100,40,18,8,3,0],/* last place never earns cred */repP=(pos,n=6)=>pos>=n-1&&n>1?0:REPP[pos],REPL=[0,150,450,1150,2500,4700,7500,12000,17000,24000,34000,47000,64000,86000,114000,149000,192000,244000,306000,379000,470000,585000,725000,900000,1110000,1360000,1660000,2010000,2420000,2900000];
 const lvOf=r=>{let l=0;for(let i=0;i<REPL.length;i++)if(r>=REPL[i])l=i;return l+1};
 const POSN=['1st','2nd','3rd','4th','5th','6th'];
 /* persistent street rivals: reused across races so they become rivals */
@@ -103,9 +103,9 @@ const RIV=[
  {id:'r9',t:2,lv:8,n:'Pip Okafor',tag:'Runs on spreadsheets',a:'all',c:'#f2b705',c2:'#1d3557',fr:'rally',m:.99,q:['My model gives you eleven per cent.','Your data is embarrassing.','I have a chart about you.']},
  {id:'r10',t:2,lv:8,n:'Big Vern Halloran',tag:'Owns the car yard',a:'power',c:'#1f4fa8',c2:'#e8d8b0',fr:'gt',m:1.01,q:['I will give you two grand for it.','Money cannot buy speed. I checked. It can.','Nice car. Is it a rental?']},
  {id:'r11',t:2,lv:8,n:'Saskia Bright',tag:'Never misses an apex',a:'mara',c:'#dfe4ea',c2:'#e4572e',fr:'sedan',m:1.0,q:['Breathe. You are holding the wheel wrong.','I do this for a living. You can tell.','Consistency is not boring. You are.']},
- {id:'r12',t:2,lv:13,n:'Dice Delgado',tag:'Gambles on everything',a:'power',c:'#6d28d9',c2:'#ffb703',fr:'gt',m:1.02,q:['I bet the house on this. Not my house.','Double or nothing?','Lucky socks on. Sorry in advance.']},
- {id:'r13',t:2,lv:14,n:'Hugo Pemberton',tag:'Daddy bought the team',a:'aero',c:'#14532d',c2:'#d4af37',fr:'proto',m:1.02,q:['Do you know who my father is?','I had it flown in.','One simply does not get overtaken.']},
- {id:'r14',t:2,lv:15,n:'Ada Lindqvist',tag:'Ex-factory driver',a:'brake',c:'#38bdf8',c2:'#0f172a',fr:'proto',m:1.03,q:['I am told you are promising.','You brake where I accelerate.','Good. Someone to lap.']},
+ {id:'r12',t:2,lv:10,n:'Dice Delgado',tag:'Gambles on everything',a:'power',c:'#6d28d9',c2:'#ffb703',fr:'gt',m:1.02,q:['I bet the house on this. Not my house.','Double or nothing?','Lucky socks on. Sorry in advance.']},
+ {id:'r13',t:2,lv:11,n:'Hugo Pemberton',tag:'Daddy bought the team',a:'aero',c:'#14532d',c2:'#d4af37',fr:'proto',m:1.02,q:['Do you know who my father is?','I had it flown in.','One simply does not get overtaken.']},
+ {id:'r14',t:2,lv:13,n:'Ada Lindqvist',tag:'Ex-factory driver',a:'brake',c:'#38bdf8',c2:'#0f172a',fr:'proto',m:1.03,q:['I am told you are promising.','You brake where I accelerate.','Good. Someone to lap.']},
  {id:'r15',t:2,lv:99,nk:'Velvet',n:'Vesna “Velvet” Kral',tag:'Runs the club',a:'grip',c:'#7a1030',c2:'#f4f1ea',fr:'velvet',m:1.0,q:['Darling, you are in my parking spot.','I built this club. I can close it.','Do try to make it interesting.']}];
 const BAN={
  r0:{bp:['Bye. Send my regards to fourth.','You brake like a learner.','Watch the master slide past!','Smoke and mirrors, mate.','Too tidy. You need more angle.'],bl:['Hah, lucky. I was cooking the tyres.','You will not keep that up.','Save it, I will go past sideways later.']},
