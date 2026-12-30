@@ -293,6 +293,7 @@ function gatesOf(tr,v){const N=tr.N,c=[],w=Math.round(6/tr.ds);for(let i=0;i<N;i
 const GW=[.22,.65];/* perfect and good, in seconds of real time either side */
 /* nearest gate and how far off it is, in the player's own seconds: + still to come, - gone by */
 function nextGate(R,c){if(!R.gates.length)return null;const L=R.tr.L,s=((c.p%L)+L)%L;let b=null;for(const g of R.gates){let d=g-s;if(d>L/2)d-=L;if(d<-L/2)d+=L;const t=d/Math.max(8,c.v)/(R.spF||1);if(t>-GW[1]&&(!b||t<b.t))b={p:g,t}}return b}
+const SOLO=.68,RUB=[0,31,17,13];
 const RN={bait:.7,boost:.145,dur:6,tow:1.02,towT:3};
 function newRace(race,player,seed){
  const tr=getTrack(race),idx=race.idx!=null?race.idx:RACES.indexOf(race),ents=[player,...(race.mt?[race.mt]:[]),...rivals(idx,seed,race.rv)];
@@ -330,6 +331,8 @@ function steer(R,c,dt,idx){const CL=R.cl||(R.cl=[0,6,6.5,6.9][+String(R.race.tid
   if(w>.02)N_.push([q,g,w]);
   /* being squeezed to the wall by a car that is ahead: give up the corner and tuck in behind */
   if(g>.3&&g<CL){const sd=c.off>q.off?1:-1,rm=Math.min(...[here,near[0],near[1]].map(l=>sd>0?lim-l-q.off:q.off+lim+l));if(rm<CW*.86)c.cap=Math.min(c.cap,q.v*(.84+.12*g/CL))}
+  /* close enough to swap paint */
+  if(Math.abs(g)<CL-.2&&Math.abs(c.off-q.off)<2.75&&!(q.mist>0))c.rub={q,t:R.t};
   /* door to door: hold your own strip */
   if(Math.abs(g)<CL+.4){const d=c.off-q.off,o=3.25-Math.abs(d);if(o>0){const e=Math.abs(d)>.3?Math.sign(d):(c.tg-(q.tg||0)||c.e.id>q.e.id?1:-1)>0?1:-1;push+=e*o*45*clamp((CL+.4-Math.abs(g))/1.2,0,1)}}if(w>.6)hot=1;
   /* close behind and lined up: match them */
@@ -370,10 +373,12 @@ function stepRace(R,dt,morale,spF){
   const red=wearRed(race,car,dr);m*=1-race.wear*c.wp*(1-red);
   if(c.mist>0){c.mist-=dt;m*=c.spin?.3:.62}
   else if(c.p>0&&!c.fin){
-   let rate=race.diff*.025*(1.4-dr.focus/100)*O.e*(rq?rq.e:1)*(pk?pk.e:1)*Math.min(3,Math.max(0,Math.abs(tr.rk[idx])/tr.mk-.4)*1.5);/* mistakes happen in corners */
-   if(c.p>tot-L&&c.rank<=3)rate*=1+.6*(1-dr.nerve/100);
-   if(Math.random()<rate*dt){c.spin=Math.random()<.08;c.mist=c.spin?1.5:.9;if(c.isP)R.ms=(R.ms||0)+1;
-    if(c.own)note(R,nick(c.e)+(c.spin?' spun out!':' ran wide!'),'#ff5a5a');
+   /* mistakes: some come from nowhere, in corners. More come from racing door to door. SOLO and RUB are set so a race has as many as it always did */
+   const nv=race.diff*.025*(1.4-dr.focus/100)*O.e*(rq?rq.e:1)*(pk?pk.e:1)*(c.p>tot-L&&c.rank<=3?1+.6*(1-dr.nerve/100):1),cn=Math.min(3,Math.max(0,Math.abs(tr.rk[idx])/tr.mk-.4)*1.5),
+    rb=c.rub&&R.t-c.rub.t<.12?c.rub.q:null,solo=nv*cn*SOLO,rub=rb?nv*(RUB[+String(race.tid||race.id)[1]]||17):0;
+   if(Math.random()<(solo+rub)*dt){const by=Math.random()*(solo+rub)<rub?rb:null;c.spin=Math.random()<(by?.12:.06);c.mist=c.spin?1.5:.9;c.by=by;if(c.isP)R.ms=(R.ms||0)+1;if(by){R.tg=(R.tg||0)+1;/* knocked apart */{const e=c.off>by.off?1:-1;c.offV+=e*2.2;by.offV-=e*1.4}/* now and then it takes both */if(!(by.mist>0)&&!by.fin&&Math.random()<.2){by.spin=false;by.mist=.7;by.by=c;if(by.isP)R.ms=(R.ms||0)+1}}
+    if(c.own)note(R,nick(c.e)+(by?c.spin?' spun after tangling with '+nick(by.e)+'!':' tangled with '+nick(by.e)+'!':c.spin?' spun out!':' ran wide!'),'#ff5a5a');
+    else if(by&&by.own)note(R,nick(c.e)+' tangled with '+nick(by.e)+(c.spin?' and spun!':'!'),'#9a97b0');
     else if(c.spin)note(R,c.e.name+' spun out!','#9a97b0')}}
   if(c.tow>0)m*=RN.tow;
   if(c.nosT>0)m*=1+c.nos.boost*(c.nosAuto?NQ[3][0]:NQ[c.nosQ][0]);
