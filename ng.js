@@ -13,7 +13,7 @@ const NGP={engine:[['Stock Core','Tuned Core','Turbine Kit','Plasma Swap','Built
  brakes:[['Stock Flaps','Sport Flaps','Big Flap Kit','Carbon Flaps'],['Race Flaps','Six-Jet Retros','Carbon Retros','Retro-by-Wire'],['Carbon Vanes','Monobloc Retros','Vented Retros','Energy Recovery']],
  cooling:[['Stock Coolant','Big Radiator','Long-Range Tank','Cryo Cooler'],['Race Radiator','Endurance Tank','Dry Cryo','Full Cryo Pack'],['Race Cryo Core','Quick-Fill Cryo','Split Cryo','Zero-Drag Cryo']],
  nos:[['Stock Bottle','Hot Shot Kit','Dual Stage System','Pro Purge Rig'],['Club Kit','Direct Port','Works Bottle'],['Pro Bottle','Twin Feed','Factory Shot']]};
-const NGS={engine:'Core',tyres:'Hover pads',susp:'Gyros',aero:'Fins',brakes:'Air brakes',cooling:'Coolant',nos:'NOS kit'};
+const NGS={engine:'Core',tyres:'Hover pads',susp:'Gyros',aero:'Fins',brakes:'Air brakes',cooling:'Coolant',nos:'Nitro kit'};
 const ngPart=(p,o)=>{const t=(p.cl||1)-1,m=/(\d+)$/.exec(p.id);if(!SKN||!m||p.rare||p.only)return o;const n=((NGP[p.slot]||[])[t]||[])[+m[1]-(t?1:0)];return n?{...o,n}:o};
 /* put the right names and prices on everything. Safe to call as often as you like */
 let SKN=0,B0=null;

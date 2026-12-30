@@ -12,7 +12,7 @@ const mix=(a,b,t)=>{const A=hex(a),B=hex(b);return '#'+A.map((v,i)=>Math.round(v
 /* ===== data ===== */
 const STATS=['spd','acc','grip','aero','end','brk'];
 const SL={spd:'TOP SPEED',acc:'ACCELERATION',grip:'GRIP',aero:'AERO',end:'ENDURANCE',brk:'BRAKES'};
-const SLOTS=[['engine','Engine'],['tyres','Tyres'],['susp','Suspension'],['aero','Aero'],['brakes','Brakes'],['cooling','Cooling & Fuel'],['nos','NOS Kit']];
+const SLOTS=[['engine','Engine'],['tyres','Tyres'],['susp','Suspension'],['aero','Aero'],['brakes','Brakes'],['cooling','Cooling & Fuel'],['nos','Nitro Kit']];
 const FRAMES={
  hatch:{n:'Kei Hatch',p:0,lv:1,len:8,win:[4,5],bed:0,s:{spd:28,acc:33,grip:34,aero:18,end:30,brk:22},d:'Tiny, cheap and zippy. Everyone starts here.'},
  kei2:{hid:1,n:'Second-hand Kei',p:500,lv:2,len:8,win:[4,5],bed:0,s:{spd:28,acc:33,grip:34,aero:18,end:30,brk:22},d:'Someone else\'s Kei Hatch.'},
@@ -312,8 +312,8 @@ function note(R,txt,col){R.feed.unshift({t:R.t,txt,col:col||'#3be8ff'});if(R.fee
 const NQ=[[1,1],[1.1,1.04],[1.2,1.1],[1,1]];
 function fireNos(R,c,auto){if(!c||!c.own||c.nosM<1||c.nosT>0||c.fin)return false;c.nosAuto=!!auto;const g=nextGate(R,c),t=g?Math.abs(g.t):9,q=auto?0:t<=GW[0]?2:t<=GW[1]?1:0;c.nosQ=q;c.nosLate=!!g&&g.t<0;c.nosT=c.nos.dur/2*(auto?NQ[3][1]:NQ[q][1]);c.nosD=c.nosT;c.nosM-=q==2?.9:1;if(c.isM)return true;if(q==2)R.pf=(R.pf||0)+1;
  /* a good launch while a rival ahead is lit up steals their tow */
- const v=q?R.cars.find(r=>!r.own&&!r.fin&&(r.fl||r.nosT>0)&&r.p-c.p>-4&&r.p-c.p<45):null;c.towOf=null;if(v){c.tow=RN.towT;c.towOf=v;R.tw=(R.tw||0)+1}c.full=0;R.hn=(R.hn||0)+1;note(R,v?'Stole a tow from '+nick(v.e)+'!':auto?'NOS!':q==2?'Perfect launch!':q?'Good launch':'Off the mark','#2ee6ff');return true}
-/* driver orders: save, race, push. m pace, e mistakes, w wear, n NOS refill */
+ const v=q?R.cars.find(r=>!r.own&&!r.fin&&(r.fl||r.nosT>0)&&r.p-c.p>-4&&r.p-c.p<45):null;c.towOf=null;if(v){c.tow=RN.towT;c.towOf=v;R.tw=(R.tw||0)+1}c.full=0;R.hn=(R.hn||0)+1;note(R,v?'Stole a tow from '+nick(v.e)+'!':auto?'NITRO!':q==2?'Perfect launch!':q?'Good launch':'Off the mark','#2ee6ff');return true}
+/* driver orders: save, race, push. m pace, e mistakes, w wear, n nitro refill */
 const ORD=[{n_:'Save',m:.992,e:.6,w:.8,n:1.1},{n_:'Race',m:1,e:1,w:1,n:1},{n_:'Push',m:1.011,e:1.45,w:1.3,n:.95}];
 function order(R,c,o){if(!R.go||c.fin||c.ord===o||R.t<(c.ordT||0))return false;c.ord=o;c.ordT=R.t+1.5*(R.spF||1);return true}
 function stepRace(R,dt,morale,spF){
@@ -330,10 +330,10 @@ function stepRace(R,dt,morale,spF){
   if(c.shots>0&&c.gi<c.gt.length&&!c.fin){const g=c.gt[c.gi],d=g-c.p,q=R.cars.find(k=>k.isP),gap=q?c.p-q.p:999;
    /* they decide as an arrow comes up, and like doing it with you on their tail */
    if(c.go===undefined&&d<c.v*1.5*(R.spF||1))c.go=Math.random()<(gap>-2&&gap<42&&q.nosM>.9?RN.bait:c.shots/(c.gt.length-c.gi));
-   c.fl=!!c.go;if(d<=0){const go=c.go;c.gi++;c.go=undefined;c.fl=false;if(go&&!(c.mist>0)){c.shots--;c.nosT=c.nosD=c.nos.dur/2;c.nosQ=1;if(q&&!q.fin&&Math.abs(q.p-c.p)<60)note(R,nick(c.e)+' hits the NOS!',tagC(c.e))}}}else c.fl=false;
+   c.fl=!!c.go;if(d<=0){const go=c.go;c.gi++;c.go=undefined;c.fl=false;if(go&&!(c.mist>0)){c.shots--;c.nosT=c.nosD=c.nos.dur/2;c.nosQ=1;if(q&&!q.fin&&Math.abs(q.p-c.p)<60)note(R,nick(c.e)+' hits the nitro!',tagC(c.e))}}}else c.fl=false;
   if(c.tow>0)c.tow-=dt;
   if(c.nosT>0)c.nosT-=dt;if(c.own&&c.nosM<2)c.nosM=Math.min(2,c.nosM+dt/(c.nos.fill/2)*(c.isP?ORD[(c.ord||0)+1].n:1));
-  /* idle first: the driver uses NOS at the gates unaided. You get first go; if you leave it, he fires as the window closes */
+  /* idle first: the driver uses nitro at the gates unaided. You get first go; if you leave it, he fires as the window closes */
   if(c.own&&c.nosM>=1&&c.nosT<=0&&!c.fin&&c.p>0){const g=nextGate(R,c);if(g?g.t<-GW[1]*.6:c.nosM>=2)fireNos(R,c,true)}
   const od=c.isP&&!c.fin?c.ord||0:0,O=ORD[od+1],rq=c.rd&&R.t<c.rd.till?c.rd:null;if(c.isP&&!c.fin)R.eff=(R.eff||0)+od*dt;let pk=c.e.pk,m=pace(dr)*c.day*O.m*(rq?rq.m:1)*(pk?pk.m*(prog>.75?1+pk.late:1):1);c.wp=(c.wp||0)+Math.max(0,prog-(c.pg||0))*O.w*(rq?rq.w:1)*(pk?pk.w:1);c.pg=prog;
   c.form=clamp(c.form+(Math.random()-.5)*1.2*dt-c.form*.6*dt,-.035,.035);
