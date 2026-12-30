@@ -90,7 +90,7 @@ function worth(m,p){const n=m.rv.length,at=f=>.5*f(p)+.25*f(Math.max(0,p-1))+.25
 const gTx=g=>g<.1?'a touch faster':g.toFixed(1)+' s a lap faster',bbN=b=>b.full?b.p.n+', fully tuned':(S.parts[b.p.id]?'Tune ':'Buy ')+b.p.n,gSh=g=>g<.1?'a touch faster':g.toFixed(1)+' s faster';
 /* ---- what needs the manager ---- */
 function needs(){const o=[];if(!S)return o;const l=lvl();
- if(S.leg.pts&&BON.some(b=>b.c[lg(b.id)]<=S.leg.pts)&&S.races<4)o.push([S.leg.pts+' bonus points to spend','Spend','bonuses','',1]);
+ if(S.leg.pts&&BON.some(b=>b.c[lg(b.id)]<=S.leg.pts&&!(b.at>S.leg.runs))&&S.races<4)o.push([S.leg.pts+' bonus points to spend','Spend','bonuses','',1]);
  if(S.races<1)return o;
  {const c=S.mk&&S.crew.find(c=>c.id==S.mk),q=c&&c.dr.focus<CAP?coachCost(c.dr.focus):0;if(q&&S.cash>=q*2)o.push([fn(c.id)+' made mistakes last race. Coach their focus',money(q)+' a point','coachf','',0])}
  if(joiner())o.push([fn(joiner())+' wants to join you','Meet them','join','',1]);
