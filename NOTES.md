@@ -134,7 +134,10 @@ He went through street and club in about 20 minutes with Skip: "too much cash an
 - Tier 4 now offers "Start fresh" on Home when you've won under a fifth of your last dozen or so races (once a level), or lost to space Ghost twice running. Before, the prompt only existed past the first tier.
 
 ## Next up (Kyle, 30 Dec 21:03, for 31 Dec). Not built yet
-- First race tutorial for a new player: start with just enough cash for one part, a short guided path shows where to go and buys it (he suggested the engine), then the first race finishes 2nd. Coming last in race one annoyed him, and he thinks it annoyed the bots. This replaces the $0 start and the planned last place in race one. Brand new games only, not after a fresh start.
-- Small, out-of-the-way tips for a new player: you earn money even when you lose, so do a couple of races, then buy parts. Early races should be ones you can win (Kyle, 21:05).
+- (Done in v28) Small, out-of-the-way tips for a new player: you earn money even when you lose, so do a couple of races, then buy parts. Early races should be ones you can win (Kyle, 21:05).
 - Done in v27: tier 4 gain .36/.325 to .33/.27; perks at resets 4, 6, 8, 10 (were 10, 12, 14, 16), with the list shown from reset 4. Nebula Cup left at 4.6, easing it changed nothing.
 - To check: does losing on Hard in tier 4 pay better than winning on Normal?
+
+## v28 (31 Dec): the first night
+- Brand new games only: Ghost lends you his car (`S.loan`, `loanOut()`), race one is a win every time, then he takes it back (`loanBack()`) and you have the Kei and $585. Rivals in that race run at `LOANI` 2.6, so it looks like a race. Beating Ghost for real is how you keep that car. Kyle's idea, after a friend's first race on v27 was a loss in the Kei.
+- `tutRow()` puts one line in the usual Home strip: buy an engine (Show me zooms into the car), go and race it, every finish pays. Gone by race five. Never after a fresh start.
