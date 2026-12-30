@@ -7,9 +7,19 @@ const CREW=[
  {id:'sunny',n:'Sunny Park',fee:1,cut:.08,c:['#1fc7a0','#ff4a9e','bolt'],q:'I delivered pizzas down here. In a van. Faster.',t:'City rat',td:'Faster downtown',s:[42,36,30,34],ty:['city'],b:.03},
  {id:'dex',n:'Dex Holloway',fee:1,cut:.08,c:['#9b5cff','#ffe45e','stars'],q:'Are we filming this?',t:'Showboat',td:'Quicker but messier, and sponsors pay 25% more',s:[50,30,36,44],b:.022,ty:['circuit','city','end','final'],e:1.7,spon:1.25},
  {id:'nan',n:'Nan Whitlock',fee:1,cut:.08,c:['#2b2320','#c98b4a','checker'],q:"Retired twice. Didn't take.",t:'Closer',td:'Flies in the last quarter. Trains slowly',s:[54,50,40,60],late:.03,learn:.6}];
+/* waiting in space, better every time. They can train past everyone from Earth by x points. sx: the level they turn up at, p: what they cost before space prices */
+const SCREW=[
+ {id:'vega',n:'Vega Okafor',sx:1,x:4,p:3500,cut:.08,c:['#22e0ff','#1b1d24','band'],q:'I learnt to drive before I learnt to walk. There was no floor.',t:'Station kid',td:'Faster in technical races',ty:['city'],b:.03},
+ {id:'juno',n:'Juno Strand',sx:4,x:8,p:9000,cut:.08,c:['#ff7ae0','#f4f1ea','slash'],q:'Six hours in a pod is a nap.',t:'Long hauler',td:'Faster in endurance, wears less',ty:['end'],b:.028,w:.65},
+ {id:'kip',n:'Kip Marlowe',sx:8,x:12,p:24000,cut:.08,c:['#8dff5a','#1746ff','bolt'],q:'Is that the throttle? Good.',t:'Test pilot',td:'Quicker everywhere, but messy',ty:['circuit','city','end','final'],b:.022,e:1.5},
+ {id:'tansy',n:'Tansy Voss',sx:12,x:16,p:52000,cut:.08,c:['#f4f1ea','#9b5cff','split'],q:'Panic is a choice. I chose no.',t:'Zero G',td:'Half the mistakes',e:.5},
+ {id:'bash',n:'Bash Ferreira',sx:16,x:20,p:130000,cut:.08,c:['#ff5c39','#ffe45e','checker'],q:'They named a crater after me. I was there at the time.',t:'Full burn',td:'Faster on fast circuits',ty:['circuit','final'],b:.032},
+ {id:'nine',n:'Unit Nine',sx:20,x:24,p:230000,cut:0,c:['#c9d0d8','#22e0ff','cap'],q:'I do not get tired. I have been told to say I get tired.',t:'Machine',td:'Takes no cut, half the wear',w:.5,e:.7},
+ {id:'echo',n:'Echo Lindqvist',sx:24,x:28,p:380000,cut:.08,c:['#1b1d24','#22e0ff','stars'],q:'You will hear me about a second after I pass.',t:'Closer',td:'Flies in the last quarter',late:.035},
+ {id:'halley',n:'Halley Quist',sx:28,x:32,p:620000,cut:.08,c:['#ffd23f','#7a1030','bolt'],q:'I come around once in a lifetime. This is it.',t:'Legend',td:'Quicker everywhere',ty:['circuit','city','end','final'],b:.025}];
 let HN=0;const FRK=.0004,FR0=35;
-const CBY=Object.fromEntries(CREW.map(c=>[c.id,c])),DK=['skill','focus','stamina','nerve'],SEATS=l=>l<5?1:l<9?2:l<12?3:4,SEATL=[1,5,9,12];
-const mkCrew=id=>{const c=CBY[id];return{id,dr:Object.fromEntries(DK.map((k,i)=>[k,c.s[i]])),tr:{stat:'auto',acc:0},fresh:100,al:c.al||0,auto:c.fee?1:0,r:0,w:0}};
+const CBY=Object.fromEntries([...CREW,...SCREW].map(c=>[c.id,c])),DK=['skill','focus','stamina','nerve'],SEATS=l=>isNG()?4:l<5?1:l<9?2:l<12?3:4,SEATL=[1,5,9,12];
+const mkCrew=id=>{const c=CBY[id];return{id,dr:Object.fromEntries(DK.map((k,i)=>[k,(c.s||[CAP,CAP,CAP,CAP])[i]])),tr:{stat:'auto',acc:0},fresh:100,al:c.al||0,auto:c.fee||c.sx?1:0,r:0,w:0}};
 /* S.dr and S.tr always point at whoever is in the car */
 function seat(i){S.act=i;S.dr=S.crew[i].dr;S.tr=S.crew[i].tr;return S}
 function fixCrew(o){if(!o.crew||!o.crew.length){const c=mkCrew('robbie');if(o.dr)c.dr=o.dr;if(o.tr)c.tr=o.tr;c.r=o.races||0;c.w=o.wins||0;o.crew=[c]}o.crew=o.crew.filter(c=>CBY[c.id]);o.act=clamp(o.act||0,0,o.crew.length-1);o.dr=o.crew[o.act].dr;o.tr=o.crew[o.act].tr;return o}

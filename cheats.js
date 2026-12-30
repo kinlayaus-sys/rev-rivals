@@ -10,12 +10,12 @@ const CODES={
  LUNCHMONEY:['$10,000',()=>{S.cash+=10000}],
  JACKPOT:['$100,000',()=>{S.cash+=100000}],
  FASTFWD:['4× speed in races',()=>{S.leg.kit.ff=1}],
- TELEPORT:['Skip button in races',()=>{S.leg.kit.skip=1}],
+ TELEPORT:['Skip on every track',()=>{S.leg.runs=Math.max(2,S.leg.runs);const w=wonL();for(const t of RACES)w[t.id]=1}],
  PRAWNSTAR:['Every rare part on sale',()=>{for(const d of SPON)S.sp.sg[d.id]=1;S.sp.off=[]}],
  WARDROBE:['Every sponsor look',()=>{S.sp.own=SPON.map(d=>d.id)}],
  NAPTIME:['Eight hours away, right now',()=>{S.races=Math.max(S.races,1);AW=awNew();AW.shut=true;AW.t=28800;offRun(28800,1);return 0}],
-PITSTOP:['Finishes the season you\'re in',()=>{if(!S.ssn)return'Start a season first';S.ssn.t0=Date.now()-ssLen(S.ssn.s)*1000-1000;return 0}],
- HOVERBOARD:['New Game+ unlocked. Pick it from New game on the start screen',()=>{S.leg.ng=1}],
+PITSTOP:['Brings home everyone who\'s away',()=>{if(!S.crew.some(c=>c.ssn))return'Nobody is away';for(const q of SLS())q.t0=Date.now()-ssLen(q.s)*1000-1000;for(const c of S.crew)if(c.trip)c.trip.t0=Date.now()-c.trip.d*1000-1000;return 0}],
+ HOVERBOARD:['Straight to space, with your cash and drivers',()=>{if(S.ng)return'Already up here';if(launchBlock())return'Bring everyone home first';S.races=Math.max(S.races,60);S.cup3=1;S.tg=S.seenAuto=1;launch()}],
  DEJAVU:['10 points for permanent bonuses',()=>{S.leg.pts+=10}],
  HOTPINK:['The old paint job',()=>{S.paint='#ff2e93'}]};
 /* returns what happened, or null if it isn't a code */

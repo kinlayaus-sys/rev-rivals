@@ -2,7 +2,7 @@
 /* ===== helpers ===== */
 const $=s=>document.querySelector(s);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const money=n=>'$'+Math.round(n).toLocaleString('en-AU');
+const money=n=>{const a=Math.abs(n);for(const[k,u]of[[1e15,'Q'],[1e12,'T'],[1e9,'B'],[1e7,'M']])if(a>=k)return'$'+(n/(k==1e7?1e6:k)).toFixed(1).replace(/\.0$/,'')+u;return'$'+Math.round(n).toLocaleString('en-AU')};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const hash=(x,y)=>((x*73856093)^(y*19349663)^(x*y*83492791))>>>0;
@@ -137,7 +137,7 @@ const SHADE={
  r8:{a:['I have done this bit backwards for fun.','You drive like you are carrying soup.','Need a tow? I have rope.'],b:['Bit clean for me, this.','You are going to spin. I can feel it.','Boo. Less grip!'],w:['Slid it, won it.','Try the handbrake sometime.'],l:['It was the wrong sort of dirt. As in, none.','Okay, that was tidy.']},
  r9:{a:['You are down in nine of ten categories.','I modelled this. You lose.','Your lap times look like a phone number.'],b:['Temporary variance.','I am updating the model. Rudely.','Regression to the mean is coming.'],w:['The spreadsheet never lies.','Would you like the pivot table?'],l:['Bad inputs.','I am deleting that row.']},
  r10:{a:['I have trade-ins faster than that.','I will take it off your hands for parts.','Low kilometres, low speed.'],b:['How much for the engine, mate?','That is coming out of your deposit.','I know a bloke who can slow that down.'],w:['Come see me Monday. We will find you a real car.','No refunds.'],l:['Cash or card?','Must be a dodgy one. I will check the plates.']},
- r11:{a:['Your hands are at ten and two. Wrong decade.','Lap after lap after lap. Watch.','You missed that apex by a postcode.'],b:['You are overdriving it.','Your front left disagrees with you.','I will be here when you fade.'],w:['Same pace, every lap. Try it.','Homework: corners.'],l:['Well driven. I hated it.','One point two seconds of luck.']},
+ r11:{a:['Your hands are at ten and two. Wrong decade.','Lap after lap after lap. Watch.','You missed that apex by a postcode.'],b:['You are overdriving it.','Your front left disagrees with you.','I will be here when you fade.'],w:['Same pace, every lap. Try it.','Homework: corners.'],l:['Well driven. I hated it.','Luck. I have the data to prove it.']},
  r12:{a:['I put fifty on you coming last.','Odds just moved. Against you.','Feeling lucky? You should not.'],b:['All in on the last corner.','That is a bluff.','I never fold.'],w:['Pay up.','Read them and weep.'],l:['I also had money on you. So, thanks.','Best of five?']},
  r13:{a:['One almost feels bad.','Did you build that yourself? How brave.','My other car is also in front of you.'],b:['Someone get me a faster one.','This was not in the brochure.','Rather rude, that.'],w:['Do pop by the marquee.','Money well spent.'],l:['I was given the wrong tyres. People will be fired.','Beginner’s luck. Yours, obviously.']},
  r14:{a:['You are two tenths slow in every corner. Every one.','I did this in the rain. At night. For work.','I have already debriefed this race.'],b:['Good exit. Do not get attached to it.','You look over your shoulder too much.','I am studying you.'],w:['Come back in a year.','You were nearly a problem.'],l:['Who taught you that?','I would hire you. Do not quote me.']},
@@ -202,7 +202,7 @@ const NEED_STARS=10;
 const payBase=i=>Math.round((i<8?450*Math.pow(1.13,i):2300*Math.pow(1.11,i-8))/10)*10;
 
 /* pro races pay in a different league */
-const PK=2.6,/* club money starts with the club, whatever the strength of the field */payOf=m=>(m.t>=2?Math.round(230*Math.pow(1.11,m.idx-8))*10:payBase(Math.min(m.idx,7.99)))*(m.t==3?PK:1);
+const PK=2.6,/* club money starts with the club, whatever the strength of the field */payOf=m=>(m.t>=2?Math.round(230*Math.pow(1.11,m.idx-8))*10:payBase(Math.min(m.idx,7.99)))*(m.t==3?PK:1)*(isNG()?NGT.k:1);
 const TYN={circuit:'STREET',city:'DOWNTOWN',end:'ENDURANCE',final:'FINAL'};
 const PAINTS=['#16171c','#2ee6ff','#ffe45e','#9b5cff','#4dff9a','#ff7a3d','#4a7bff','#f4f1ff','#e8453c','#ff2e93','#6b7080'];
 
@@ -280,8 +280,8 @@ const WALL=[.03,1.25,1.5],wall=i=>WALL[0]*Math.pow(Math.max(0,i-8-WALL[2]),WALL[
 const C3R=[63,4.6,.05],rating3=i=>{const x=i-15;return C3R[0]+C3R[1]*x+C3R[2]*x*x},wall3=i=>.032*Math.pow(Math.max(0,i-16.5),1.1);
 const C2R=[58,4.45,.1],rating2=i=>{const x=i-8;return C2R[0]+C2R[1]*x+C2R[2]*x*x};
 /* the back two on a full grid are a touch slower, so there's always someone to race */
-function rivals(idx,seed,ids){const r=rng(seed);return ids.map((id,k)=>{const v=RBY[id],t2=v.t>=2,t3=v.t==3,R=(t3?rating3(idx):t2?rating2(idx):rating(idx))*v.m*(.95+r()*.1)*(k>2?.965-.025*(k-3):1),car={};for(const k of STATS)car[k]=clamp(R*AR[v.a][k]*(.96+r()*.08),8,t3?130:t2?99:125);if(t3){car.tm=1.33;car.cg=1.62;car.am=1.75}else if(t2){car.tm=1.17;car.cg=1.25;car.am=1.4}
- const f=()=>clamp(R*.95*(.95+r()*.1),10,t2?160:90);const t=t3?clamp(1+Math.round((idx-15)/3.5),1,4):t2?clamp(1+Math.round((idx-8)/3.5),1,4):clamp(Math.round(idx/2),0,4),LK={power:{engine:t,nos:0},grip:{tyres:t,susp:t},brake:{brakes:t,susp:Math.max(0,t-1)},mara:{cooling:t,tyres:Math.max(0,t-1)},aero:{aero:t},all:{engine:Math.max(0,t-1),tyres:Math.max(0,t-1)}}[v.a];const look={engine:0,tyres:0,susp:0,aero:0,brakes:0,cooling:0,nos:0,vinyl:1+(RIV.indexOf(v)%4),...LK};return{id:v.id,name:v.n,color:v.c,frame:v.fr,look,car,dr:{skill:f()+(t3?wall3(idx)*770:t2?wall(idx)*770:0)+(isNG()?NGT.w(Math.max(0,idx),v.t||1)*820:0),focus:f(),stamina:f(),nerve:f()}}})}
+function rivals(idx,seed,ids,cup){const r=rng(seed);return ids.map((id,k)=>{const v=RBY[id],t2=v.t>=2,t3=v.t==3,R=(t3?rating3(idx):t2?rating2(idx):rating(idx))*v.m*(.95+r()*.1)*(k>2?.965-.025*(k-3):1),car={};for(const k of STATS)car[k]=clamp(R*AR[v.a][k]*(.96+r()*.08),8,t3?130:t2?99:125);if(t3){car.tm=1.33;car.cg=1.62;car.am=1.75}else if(t2){car.tm=1.17;car.cg=1.25;car.am=1.4}
+ const f=()=>clamp(R*.95*(.95+r()*.1),10,t2?160:90);const t=t3?clamp(1+Math.round((idx-15)/3.5),1,4):t2?clamp(1+Math.round((idx-8)/3.5),1,4):clamp(Math.round(idx/2),0,4),LK={power:{engine:t,nos:0},grip:{tyres:t,susp:t},brake:{brakes:t,susp:Math.max(0,t-1)},mara:{cooling:t,tyres:Math.max(0,t-1)},aero:{aero:t},all:{engine:Math.max(0,t-1),tyres:Math.max(0,t-1)}}[v.a];const look={engine:0,tyres:0,susp:0,aero:0,brakes:0,cooling:0,nos:0,vinyl:1+(RIV.indexOf(v)%4),...LK};return{id:v.id,name:v.n,color:v.c,frame:v.fr,look,car,dr:{skill:f()+(t3?wall3(idx)*770:t2?wall(idx)*770:0)+(isNG()?(cup===undefined?NGT.w(Math.max(0,idx),v.t||1):NGT.sw[cup])*820:0),focus:f(),stamina:f(),nerve:f()}}})}
 /* ===== race sim ===== */
 const lineAt=(tr,p)=>{const s=(((p%tr.L)+tr.L)%tr.L)/tr.ds,i=Math.floor(s)%tr.N,f=s-Math.floor(s);return tr.ln[i]*(1-f)+tr.ln[(i+1)%tr.N]*f};
 /* launch gates: where a boost is worth most, just as the car gets back on the power. Up to three a lap */
@@ -311,7 +311,7 @@ function rivalSay(R,c,key){const b=BAN[c.e.id];if(!b||R.t-(c.say||-99)<6||R.t-(R
 function note(R,txt,col){R.feed.unshift({t:R.t,txt,col:col||'#3be8ff'});if(R.feed.length>6)R.feed.pop()}
 /* [boost, burn time] for off the mark, good, perfect, automatic */
 const NQ=[[1,1],[1.1,1.04],[1.2,1.1],[1,1]];
-function fireNos(R,c,auto){if(!c||!c.own||c.nosM<1||c.nosT>0||c.fin)return false;c.nosAuto=!!auto;const g=nextGate(R,c),t=g?Math.abs(g.t):9,q=auto?0:t<=GW[0]?2:t<=GW[1]?1:0;c.nosQ=q;c.nosLate=!!g&&g.t<0;c.nosT=c.nos.dur/2*(auto?NQ[3][1]:NQ[q][1]);c.nosD=c.nosT;c.nosM-=q==2?.9:1;if(c.isM)return true;if(q==2)R.pf=(R.pf||0)+1;
+function fireNos(R,c,auto){if(!c||!c.own||c.nosM<1||c.nosT>0||c.fin)return false;c.nosAuto=!!auto;const g=nextGate(R,c),t=g?Math.abs(g.t):9,q=auto?0:t<=GW[0]?2:t<=GW[1]?1:0;c.nosQ=q;c.nosLate=!!g&&g.t<0;c.nosT=c.nos.dur/2*(auto?NQ[3][1]:NQ[q][1]);c.nosD=c.nosT;if(c.e.ov)c.odn=(c.odn||0)+1;else c.nosM-=q==2?.9:1;if(c.isM)return true;if(q==2)R.pf=(R.pf||0)+1;
  /* a good launch while a rival ahead is lit up steals their tow */
  const v=q?R.cars.find(r=>!r.own&&!r.fin&&(r.fl||r.nosT>0)&&r.p-c.p>-4&&r.p-c.p<45):null;c.towOf=null;if(v){c.tow=RN.towT;c.towOf=v;R.tw=(R.tw||0)+1}c.full=0;R.hn=(R.hn||0)+1;note(R,v?'Stole a tow from '+nick(v.e)+'!':auto?'NITRO!':q==2?'Perfect launch!':q?'Good launch':'Off the mark','#2ee6ff');return true}
 /* driver orders: save, race, push. m pace, e mistakes, w wear, n nitro refill */
@@ -356,7 +356,7 @@ function stepRace(R,dt,morale,spF){
  R.order=ord;
  ord.forEach((c,i)=>c.rank=i+1);
  {const key=ord.map(c=>c.e.id).join();if(key!=R.ok){R.ok=key;R.ot=R.t}if(!R.shown||R.t-R.ot>=.35*(R.spF||1)||R.t<1||ord.some(c=>c.fin)){R.shown=ord;ord.forEach((c,i)=>{if(c.isP&&R.t>2&&i+1<c.sr&&c.nosT>0)R.np=(R.np||0)+c.sr-i-1;c.sr=i+1})}}
- if(R.lead!==ord[0]&&ord[0].p>25){if(R.lead)note(R,ord[0].own?nick(ord[0].e)+' takes the lead!':ord[0].e.name+' takes the lead!',ord[0].own?'#ffd23f':'#9a97b0');R.lead=ord[0]}
+ if(R.lead!==ord[0]&&ord[0].p>25&&(R.ldc!==ord[0]?(R.ldc=ord[0],R.ldt=R.t,!R.lead):R.t-R.ldt>1.6*R.spF&&R.t-(R.lds||-99)>7*R.spF)){R.lds=R.lead?R.t:-99;if(R.lead)note(R,ord[0].own?nick(ord[0].e)+' takes the lead!':ord[0].e.name+' takes the lead!',ord[0].own?'#ffd23f':'#9a97b0');R.lead=ord[0]}
  for(let oi=0;oi<ord.length;oi++){const c=ord[oi],dr=c.e.dr,car=c.e.car;
   const prog=clamp(c.p/tot,0,1),idx=Math.floor((((c.p%L)+L)%L)/tr.ds)%tr.N;
   if(c.shots>0&&c.gi<c.gt.length&&!c.fin){const g=c.gt[c.gi],d=g-c.p,q=R.cars.find(k=>k.isP),gap=q?c.p-q.p:999;
@@ -374,16 +374,17 @@ function stepRace(R,dt,morale,spF){
   if(c.mist>0){c.mist-=dt;m*=c.spin?.3:.62}
   else if(c.p>0&&!c.fin){
    /* mistakes: some come from nowhere, in corners. More come from racing door to door. SOLO and RUB are set so a race has as many as it always did */
-   const nv=race.diff*.025*(1.4-dr.focus/100)*O.e*(rq?rq.e:1)*(pk?pk.e:1)*(c.p>tot-L&&c.rank<=3?1+.6*(1-dr.nerve/100):1),cn=Math.min(3,Math.max(0,Math.abs(tr.rk[idx])/tr.mk-.4)*1.5),
-    rb=c.rub&&R.t-c.rub.t<.12?c.rub.q:null,solo=nv*cn*SOLO,rub=rb?nv*(RUB[+String(race.tid||race.id)[1]]||17):0;
+   const nv=(c.odn?Math.min(5,1+.3*c.odn):1)*race.diff*.025*(1.4-dr.focus/100)*O.e*(rq?rq.e:1)*(pk?pk.e:1)*(c.p>tot-L&&c.rank<=3?1+.6*(1-dr.nerve/100):1),cn=Math.min(3,Math.max(0,Math.abs(tr.rk[idx])/tr.mk-.4)*1.5),
+    rb=c.rub&&R.t-c.rub.t<.12?c.rub.q:null,solo=R.t<9?0:nv*cn*SOLO,/* nobody throws it away off the line on their own */rub=rb?nv*(RUB[+String(race.tid||race.id)[1]]||17):0;
    if(Math.random()<(solo+rub)*dt){const by=Math.random()*(solo+rub)<rub?rb:null;c.spin=Math.random()<(by?.12:.06);c.mist=c.spin?1.5:.9;c.by=by;if(c.isP)R.ms=(R.ms||0)+1;if(by){R.tg=(R.tg||0)+1;/* knocked apart */{const e=c.off>by.off?1:-1;c.offV+=e*2.2;by.offV-=e*1.4}/* now and then it takes both */if(!(by.mist>0)&&!by.fin&&Math.random()<.2){by.spin=false;by.mist=.7;by.by=c;if(by.isP)R.ms=(R.ms||0)+1}}
     if(c.own)note(R,nick(c.e)+(by?c.spin?' spun after tangling with '+nick(by.e)+'!':' tangled with '+nick(by.e)+'!':c.spin?' spun out!':' ran wide!'),'#ff5a5a');
     else if(by&&by.own)note(R,nick(c.e)+' tangled with '+nick(by.e)+(c.spin?' and spun!':'!'),'#9a97b0');
     else if(c.spin)note(R,c.e.name+' spun out!','#9a97b0')}}
   if(c.tow>0)m*=RN.tow;
-  if(c.nosT>0)m*=1+c.nos.boost*(c.nosAuto?NQ[3][0]:NQ[c.nosQ][0]);
+  if(c.nosT>0)m*=1+c.nos.boost*(c.nosAuto?NQ[3][0]:NQ[c.nosQ][0])*(c.e.ov?.55:1);
   const ah=oi>0?ord[oi-1]:null;
   if(ah&&!c.fin){const gap=ah.p-c.p;if(gap>0&&gap<24)m*=1+.025*(1-gap/24)}
+  if(c.own&&!c.fin&&c.p>0){/* what a mistake really costs: every moment slower than the car could go there, until it is back up to speed */if(c.mist>0)c.rec=2.5;else if(c.rec>0)c.rec-=dt;if(c.rec>0){const cl=c.prof[idx]*m/(c.mist>0?c.spin?.3:.62:1);if(c.v<cl*.98)c.lost=(c.lost||0)+(1-c.v/cl)*dt;else if(!(c.mist>0))c.rec=0}}
   steer(R,c,dt,idx);
   /* never drive through the car in front: lift until there is a way round */
   let target=c.prof[idx]*m*(c.fin?.7:1);const want_=target;if(c.held>0&&c.cap>90&&!c.fin&&!(c.mist>0))target*=1+Math.min(.12,c.held*.10);if(c.p>=30&&!c.fin)target=Math.min(target,c.cap);
