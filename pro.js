@@ -7,11 +7,11 @@ const SER=[
  {n:'Endurance Cup',lv:20,need:[900,6],i:19.3,min:20,laps:64,hz:1.45,pit:16,purse:1200000,tr:['t2r3','t3r3','t3r1','t2r7','t3r6','t3r8','t3f','t3r9'],d:'Eight long hauls, more laps, shorter stints. Suits Le Grand Hypercar.'},
  {n:'World Tour',lv:23,need:[970,7],i:20.1,min:36,laps:71,hz:1.8,pit:14,purse:2800000,tr:['t3r1','t3r2','t3r3','t3r4','t3r5','t3r6','t3r7','t3r8','t3r9','t3f'],d:'Every pro track, 71 laps each. Start it before bed.'}];
 const TEAMS=[{n:'Headline Racing',r:'r16',b:'r19',k:'city'},{n:'Interstate',r:'r17',b:'r10',k:'circuit'},{n:'Long Haul',r:'r18',b:'r11',k:'end'},{n:'Thackeray & Sons',r:'r20',b:'r13',k:'circuit'},{n:'House of Vale',r:'r22',b:'r21',k:'all'}];
-const SPTS=[10,7,5,3,2,1],SSH=[1,.55,.35,.22,.14,.08],WRECK=4,ZI_=25.4,PCD=1.5;
-const pro=()=>S.league==3,titles=()=>(S&&S.leg&&S.leg.ti)||0,serI=()=>Math.min(SER.length-1,titles()),serOpen=i=>titles()>=i&&lvl()>=SER[i].lv,champOpen=()=>titles()>=SER.length&&!S.cup3;
+const SPTS=[10,7,5,3,2,1],SSH=[1,.55,.35,.22,.14,.08],WRECK=4,ZI_=24.6,PCD=1.5;
+const pro=()=>S.league==3,titles=()=>(S&&S.leg&&(S.ng?S.leg.tin:S.leg.ti))||0,serI=()=>Math.min(SER.length-1,titles()),serOpen=i=>titles()>=i&&lvl()>=SER[i].lv,champOpen=()=>titles()>=SER.length&&!S.cup3;
 const PTY={circuit:'Fast circuit',city:'Technical',end:'Endurance',final:'Final'},tyL=m=>m.t==3?PTY[m.ty]:TYL[m.ty];
 /* ---- your pit crew ---- */
-const PCL=8,pcN=()=>S.pc||0,pitS=(n=pcN())=>26-2*n,pcC=()=>pcN()>=PCL?0:Math.round(80000*1.65**pcN()/1000)*1000;
+const PCL=8,pcN=()=>S.pc||0,pitS=(n=pcN())=>26-2*n,pcC=()=>pcN()>=PCL?0:Math.round(80000*(S.ng?NGT.cost:1)*1.65**pcN()/1000)*1000;
 /* ---- who and what goes: two drivers and one pro car, remembered ---- */
 const proCars=()=>owns().filter(f=>cls(f)==3),pairSc=(ids,f)=>Math.round(ids.reduce((a,id)=>a+score(S.crew.find(c=>c.id==id),f),0)/ids.length);
 function entry(){const T=S.tm3=S.tm3||{ids:[],car:''},L=proCars();if(!L.includes(T.car))T.car=L.map(f=>[score(cur(),f),f]).sort((a,b)=>b[0]-a[0]).map(q=>q[1])[0]||'';
@@ -21,8 +21,8 @@ const proPt=f=>Object.values(carOf(f).eq).filter(p=>PBY[p]&&PBY[p].p&&PBY[p].cl=
 const stintOf=(c,f)=>clamp((.1+.0045*c.dr.stamina)*(1+(carStats(f).end-60)/400)*(CBY[c.id].w?1.2:1),.12,.62);
 const spinOf=(c,hz)=>.085*(1-clamp(c.dr.focus/110,0,1))**1.6*hz*(CBY[c.id].e||1);
 /* why you can't go yet, as a list of [done, words] */
-function checks(s=S.sel3||0){const T=entry(),q=SER[s],n=T.car&&T.ids.length?pairSc(T.ids,T.car):0,p=T.car?proPt(T.car):0;return[[n>=q.need[0],`Score ${q.need[0]}`,T.car?'You have '+n:'No pro car'],[p>=q.need[1],`${q.need[1]} pro parts fitted`,'You have '+p],[S.crew.length>2,'Three drivers','One stays home to run the garage']]}
-const purse=(s,k)=>Math.round(SER[s].purse*SSH[k]*shopK()*cashK()/1000)*1000;
+function checks(s=S.sel3||0){const T=entry(),q=SER[s],n=T.car&&T.ids.length?pairSc(T.ids,T.car):0,p=T.car?proPt(T.car):0;const nd=q.need[0]+(S.ng?170:0);return[[n>=nd,`Score ${nd}`,T.car?'You have '+n:'No pro car'],[p>=q.need[1],`${q.need[1]} pro parts fitted`,'You have '+p],[S.crew.length>2,'Three drivers','One stays home to run the garage']]}
+const purse=(s,k)=>Math.round(SER[s].purse*(S.ng?NGT.purse:1)*SSH[k]*shopK()*cashK()/1000)*1000;
 /* ---- the season itself ---- */
 const r3=v=>Math.round(v*1000)/1000;
 function makeSeason(s,T=entry(),seed=Math.floor(Math.random()*1e9)){const q=SER[s],tr=q.tr.map(id=>RACES.find(t=>t.id==id)),cs=T.ids.map(id=>S.crew.find(c=>c.id==id)),car=carStats(T.car);
@@ -56,7 +56,7 @@ function ssStart(s){const T=entry();if(S.ssn||!serOpen(s)||checks(s).some(c=>!c[
  if(T.ids.includes(cur().id))return false;
  S.ssn=makeSeason(s,T);for(const c of[A,B]){c.ssn=1;c.rest=0;delete c.job}if(S.two)for(const k in S.two)if(T.ids.includes(S.two[k]))S.two[k]=null;NM=null;BBK='';SRC.clear();return true}
 /* paid once, at the end. A wrecked set of tyres comes out of it */
-function ssCollect(){const q=S.ssn;if(!q||!ssOver(q))return null;const z=ssPay(q);S.cash+=z.g-z.fee;z.cred=addRep(z.cred);const nu=!z.pos&&titles()==q.s;if(nu)S.leg.ti=q.s+1;for(const c of S.crew)if(c.ssn){delete c.ssn;c.fresh=100;c.r+=SER[q.s].tr.length;c.w+=z.rd.filter(v=>!v).length}
+function ssCollect(){const q=S.ssn;if(!q||!ssOver(q))return null;const z=ssPay(q);S.cash+=z.g-z.fee;z.cred=addRep(z.cred);const nu=!z.pos&&titles()==q.s;if(nu)S.leg[S.ng?'tin':'ti']=q.s+1;for(const c of S.crew)if(c.ssn){delete c.ssn;c.fresh=100;c.r+=SER[q.s].tr.length;c.w+=z.rd.filter(v=>!v).length}
  S.bl=typeof S.bl=='object'&&S.bl||{};S.bl[3]=z.pos?(S.bl[3]||0)+1:0;S.sh=[{s:q.s,pos:z.pos,c:z.g-z.fee},...(S.sh||[])].slice(0,6);S.ssn=null;S.sel3=serI();NM=null;BBK='';return{...z,nu,s:q.s}}
 /* ---- the Season page ---- */
 const TNM=(q,i)=>i?TEAMS[i-1].n:S.name,TCL=(q,i)=>{const me=(q.car==S.frame?S.paint:(S.cars[q.car]||{}).paint)||S.paint;if(!i)return me;const v=RBY[TEAMS[i-1].r];return clash(me,v.c,20)?v.c2:v.c},TDR=(q,i,d)=>i?nk(d?TEAMS[i-1].b:TEAMS[i-1].r):fn(q.ids[d]);

@@ -101,6 +101,6 @@ function pv(id,f=S.frame){const b=baseOf(f),k=b+id;if(VC.has(k))return VC.get(k)
  if(p.rare){if(!p.nos){const s={};for(const t of PARTS.filter(t=>t.slot==p.slot&&t.p&&!t.rare&&!t.only&&(t.cl||1)==(p.cl||1))){const v=pv(t.id,f).s,g=Object.values(v).reduce((a,x)=>a+Math.max(0,x),0);if(g>=(s.g||0)){for(const z in s)delete s[z];Object.assign(s,v,{g})}}delete s.g;if(p.slot=='tyres'){for(const z in s)delete s[z];Object.assign(s,p.cl==3?{grip:36,end:6}:p.cl?{grip:30,end:5}:{grip:22,end:4})}for(const z in s)s[z]>0?s[z]=Math.ceil(s[z]*1.22):delete s[z];const x={brakes:'grip',cooling:'acc',susp:'aero'}[p.slot];if(x)s[x]=(s[x]||0)+(p.slot=='brakes'?8:5);o={...p,s}}}
  else if(q&&(p.cl||1)==(FRAMES[b].cl||1)){const[nm,st,d]=q.split('|'),w=st.split(' '),s={};for(let i=0;i<w.length;i+=2)s[w[i]]=+w[i+1];o={...p,n:nm,s,d}}
  {const m=(PLAN[b]||{})[p.slot];if(m&&p.p&&!p.only)o={...o,p:Math.round(o.p*m[0]/10)*10,u:p.rare?p.u:Math.max(p.cl==3?14:p.cl?6:0,o.u+m[1]),m:m[0]}}
- VC.set(k,o);return o}
+ o=ngPart(p,o);if(SKN&&o.p)o={...o,p:Math.round(o.p*NGT.cost/10)*10};VC.set(k,o);return o}
 /* what a part looks like on the car. Only a V8 gets the blower through the bonnet */
 const lookN=(id,f)=>{const p=PBY[id];if(!p||!p.p)return 0;const n=p.only?(p.slot=='aero'?4:3):p.rare?({brakes:3,cooling:3,nos:3}[p.slot]||4):+(/(\d+)$/.exec(id)||[0,0])[1];return p.slot=='engine'&&baseOf(f)!='muscle'?[0,1,2,2,3][n]:n};
