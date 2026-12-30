@@ -7,7 +7,7 @@ Object.assign(FRAMES,{
  formula:{n:'Single Seater',p:1700000,lv:23,tag:'HANDLING',len:12,s:{spd:64,acc:74,grip:72,aero:76,end:42,brk:72},d:'No roof, no doors, no manners. The quickest car money can buy.',...PM},
  zero:{n:'The Zero',p:0,lv:99,slip:3,tag:'PINK SLIP',len:12,s:{spd:86,acc:84,grip:80,aero:80,end:56,brk:78},d:'Won from Zero. Nobody knows who built it. He would not say.',...PM}});
 /* Velvet's V12 was always too quick for the club. Win it and it turns pro */
-Object.assign(FRAMES.velvet,PM,{s:{spd:66,acc:58,grip:52,aero:50,end:42,brk:48},d:'Free car, and the pros let it in. Tyres and NOS suit it best.'});
+Object.assign(FRAMES.velvet,PM,{s:{spd:66,acc:58,grip:52,aero:50,end:42,brk:48},d:'Free car, and the pros let it in. Tyres and nitro suit it best.'});
 RIV.push(
  {id:'r16',t:3,lv:15,n:'Bruno Castellan',tag:'Gives interviews mid-race',a:'all',c:'#ff5c39',c2:'#e9e4d6',fr:'silo',m:.99,q:['Hold on, I am live on radio.','No comment. Actually, eleven comments.','Is this the bit where we go fast?']},
  {id:'r17',t:3,lv:15,n:'Imani Wolfe',tag:'Four-time stock car champ',a:'power',c:'#00a676',c2:'#ffd23f',fr:'stock',m:1.0,q:['I turn left better than you turn at all.','Rubbing is racing. So is winning.','Cute little car. Does it come in adult?']},
