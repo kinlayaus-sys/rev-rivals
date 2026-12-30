@@ -154,7 +154,7 @@ document.addEventListener('click',e=>{
  else if(a=='licence'){closeM();S.licSeen=1;save();licenceCard()}
  else if(a=='fresh'){S.nudge=lvl();freshModal()}
  else if(a=='freshask')freshModal(1);
- else if(a=='freshgo'){const g=startFresh();MENU=false;save();closeM();goHome();bonusModal(g);swing(1)}
+ else if(a=='freshgo'){const g=startFresh(+t.dataset.st||0);MENU=false;save();closeM();goHome();bonusModal(g);swing(1)}
  else if(a=='bonuses')bonusModal(0);
  else if(a=='bonus'){const b=BON.find(q=>q.id==t.dataset.i),c=bcost(b);S.leg.rf=0;if(c&&S.leg.pts>=c&&!(b.at>S.leg.runs)){S.leg.pts-=c;S.leg.r[b.id]=lg(b.id)+1;setCap();BBK='';save();const T=$('#modal').innerText,w=T.includes('You keep'),u=T.includes('Yours for good, whatever');render();u?unlocksModal():w?freshModal():bonusModal();SND.stamp()}}
  else if(a=='odsw'){S.odOff=S.odOff?0:1;save();bonusModal()}

@@ -82,7 +82,7 @@ Toggle on the level sheet (S.ar), open after the first reset or in New Game+, of
 ## v22: the long climb (Kyle, 30 Dec 14:41 to 15:08)
 - New Game+ is gone ("silly"). Beating Zero opens the launch: tiers 4 to 6, levels 31 to 60, same run. S.ng=1 from launch() until the next reset. Inside, levels run 1 to 30 again; anything shown goes through lvT(). Tier names LGN(): Scrap, Orbital, Galactic.
 - Carried over: cash, drivers with training, garage upgrades, pit crew, bonuses, paints. Left behind: cars, parts, sponsors' rare parts. Old NG+ runs are converted in fixAct2 (o.sx).
-- NGT: k 250 prizes, c 900 costs, W rival gain by level (from /tmp/b8/cal6.js), sw and need for the Space League. Season rivals use sw, not W.
+- NGT: k 250 prizes, c 3,000 costs, W rival gain by level (from /tmp/b8/cal6.js), sw and need for the Space League. Season rivals use sw, not W.
 - SCREW: eight space drivers, each trains past Earth's cap by x. swapOut() is who they replace. capOf(c) is the cap, never CAP alone.
 - Points: ptsAt past 30 is 262 + 8d + .22d². One rate for everything (PTK).
 - Perks (pk) turn up at resets 10, 12, 14, 16: Overdrive, Salvage, Night Shift, Loyalty. Overdrive bursts are .55 strength and each adds 30% mistakes.
@@ -104,3 +104,8 @@ He went through street and club in about 20 minutes with Skip: "too much cash an
 - No rep up past a boss: bossLv() 7 Ghost, 15 Velvet, 26 Zero. A save already past one stays where it is.
 - Sims playing his way (4x, Skip when open, two cars, /tmp/b8/time.js): Ghost 80 min on a clean start, 23 min on the first reset, 7 to 9 min once Skip opens. Velvet falls about reset 14. Total prize bonus by reset 10 about 3.7x, was about 10x.
 - Without Skip: Zero about reset 12, 27 to 31 h. Zero in space about reset 17, 44 to 50 h.
+
+## v24: nudges, not sweeps (Kyle, 30 Dec 16:28 to 16:31)
+"Going from 1.5 to .5 is too big ... let's just do nudges rather than big sweeps." Points are back to 1.5% each, Big Money and Big Name to 15 then 5, space costs to 3,000. The only pace change left is that a skipped race pays 75% (SKP). Boss stops stay. Change one pace number at a time from here.
+- Starting further up (Kyle, 16:36): beat a boss in five runs (S.leg.kl, counted once a run) and a new run can start at the next area. STARTS, startAt(), startList() in act2.js. "A reasonable build but nothing great": the boss's car, 2 to 4 drivers at 72 to 94% of their cap, some cash. S.s0 is the level started at; points only count past it, and a run with none isn't a reset, or it could be farmed. Old saves get credit from past runs (fixKills).
+- Sims at v24 numbers. With Skip: Velvet at run 8 or 9, Zero at run 11 or 12, about 16 h. Without: Velvet at run 4 to 6, Zero at run 7 to 9, about 21 h. Most of that is waiting on seasons.
