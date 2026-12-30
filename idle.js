@@ -94,7 +94,7 @@ const gTx=g=>g<.1?'a touch faster':g.toFixed(1)+' s a lap faster',bbN=b=>b.full?
 function needs(){const o=[];if(!S)return o;const l=lvl();
  if(S.leg.pts&&BON.some(b=>bc(b)[lg(b.id)]<=S.leg.pts&&!(b.at>S.leg.runs))&&(S.races<4||S.leg.rf))o.push([S.leg.pts+' bonus points to spend','Spend','bonuses','',1]);
  if(S.races<1){if(canUndo())o.push(['Changed your mind? Go back to your old garage','Undo','undo','',0]);return o}
- {const c=S.mk&&S.crew.find(c=>c.id==S.mk),q=c&&c.dr.focus<CAP?coachCost(c.dr.focus):0;if(q&&S.cash>=q*2)o.push([fn(c.id)+' made mistakes last race. Coach their focus',money(q)+' a point','coachf','',0])}
+ {const c=S.mk&&S.crew.find(c=>c.id==S.mk),q=c&&c.dr.focus<CAP?coachCost(c.dr.focus):0;if(q&&S.cash>=q*2)o.push([fn(c.id)+' made mistakes last race. Coach their focus, it keeps them steady in traffic',money(q)+' a point','coachf','',0])}
  if(ssOver())o.push(['The '+SER[S.ssn.s].n+' is over','See results','sres','',1]);
  if(joiner())o.push([fn(joiner())+' wants to join you','Meet them','join','',1]);
  if(canUp())o.push(['Street cred is full','Rep up to '+(l+1),'repup','',1]);
