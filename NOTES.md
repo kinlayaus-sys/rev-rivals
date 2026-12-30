@@ -109,3 +109,8 @@ He went through street and club in about 20 minutes with Skip: "too much cash an
 "Going from 1.5 to .5 is too big ... let's just do nudges rather than big sweeps." Points are back to 1.5% each, Big Money and Big Name to 15 then 5, space costs to 3,000. The only pace change left is that a skipped race pays 75% (SKP). Boss stops stay. Change one pace number at a time from here.
 - Starting further up (Kyle, 16:36): beat a boss in five runs (S.leg.kl, counted once a run) and a new run can start at the next area. STARTS, startAt(), startList() in act2.js. "A reasonable build but nothing great": the boss's car, 2 to 4 drivers at 72 to 94% of their cap, some cash. S.s0 is the level started at; points only count past it, and a run with none isn't a reset, or it could be farmed. Old saves get credit from past runs (fixKills).
 - Sims at v24 numbers. With Skip: Velvet at run 8 or 9, Zero at run 11 or 12, about 16 h. Without: Velvet at run 4 to 6, Zero at run 7 to 9, about 21 h. Most of that is waiting on seasons.
+
+## v25: seasons in space (Kyle, 30 Dec 16:45)
+- The Space League opens in tier 4 with one team, "so they don't lose a feature". Tier 5 adds the second (slotN), which carries through tier 6. SERE and SERS are the two lists, skin() swaps them into SER. Each space cup has a class (cl): scrap, orbital, then three galactic. sw, need from /tmp/b8/cal8.js.
+- Deep Space is a fifth cup: ten races, 12 hours. Zero in space wants all five.
+- Short Season (quick): 5% off the clock a level, ten levels, 50% at most, 335 points in all. "It's gotta cost a bit, so at that reset you really have to make a call." Shown once Velvet has been beaten. q.f is fixed when a season starts.
