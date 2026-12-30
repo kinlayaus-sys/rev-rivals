@@ -243,9 +243,9 @@ document.addEventListener('click',e=>{
  else if(a=='licence'){closeM();S.licSeen=1;save();licenceCard()}
  else if(a=='fresh'){S.nudge=lvl();freshModal()}
  else if(a=='freshask')freshModal(1);
- else if(a=='freshgo'){const g=startFresh();save();closeM();goHome();bonusModal(g);swing(1)}
+ else if(a=='freshgo'){const g=startFresh(t.dataset.n);save();closeM();goHome();bonusModal(g);swing(1)}
  else if(a=='bonuses')bonusModal(0);
- else if(a=='bonus'){const b=BON.find(q=>q.id==t.dataset.i),c=b.c[lg(b.id)];if(c&&S.leg.pts>=c){S.leg.pts-=c;S.leg.r[b.id]=lg(b.id)+1;setCap();if(b.id=='seed'&&S.races==0)S.cash+=b.v[lg('seed')-1]-(b.v[lg('seed')-2]||0);if(b.id=='loyal'&&S.races==0){try{const o=JSON.parse(localStorage.getItem(UNDO)),k=o.crew[o.act];k.fresh=100;const i=S.crew.findIndex(c=>c.id==k.id);if(i>=0)S.crew[i]=k;else S.crew=[k];seat(0);fixCars(S)}catch(e){}}save();const w=$('#modal').innerText.includes('You keep');render();w?freshModal():bonusModal();SND.stamp()}}
+ else if(a=='bonus'){const b=BON.find(q=>q.id==t.dataset.i),c=b.c[lg(b.id)];if(c&&S.leg.pts>=c&&!(b.at>S.leg.runs)){S.leg.pts-=c;S.leg.r[b.id]=lg(b.id)+1;setCap();if(b.id=='seed'&&S.races==0)S.cash+=b.v[lg('seed')-1]-(b.v[lg('seed')-2]||0);if(b.id=='loyal'&&S.races==0){try{const o=JSON.parse(localStorage.getItem(UNDO)),k=o.crew[o.act];k.fresh=100;const i=S.crew.findIndex(c=>c.id==k.id);if(i>=0)S.crew[i]=k;else S.crew=[k];seat(0);fixCars(S)}catch(e){}}save();const w=$('#modal').innerText.includes('You keep');render();w?freshModal():bonusModal();SND.stamp()}}
  else if(a=='undo'){undoFresh();save();goHome()}
  else if(a=='callout'){const m=callout();if(m&&!RUN)startRace(m)}
  else if(a=='log')logModal();
