@@ -1,5 +1,5 @@
 /* ===== parts: the same seven slots on every car, but what goes in them depends on what you drive =====
-   Tyres and NOS are shared. The rest follows how each kind of car really gets tuned, and PLAN below sets what's
+   Tyres and nitro are shared. The rest follows how each kind of car really gets tuned, and PLAN below sets what's
    cheap and early on each. One line per part: name | stats | note */
 const VSET={
  /* 660 cc and a snail: boost, then a bigger engine from something else */

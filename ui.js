@@ -66,7 +66,7 @@ const bar=(v,m,base)=>`<div class="bar"><i class="p" style="width:${clamp(v/m*10
 const goBtn=(txt,a,cls='',at='')=>`<button class="go ${cls}" data-a="${a}" ${at}><span>${txt}</span></button>`;
 const LBL={spd:'Top speed',acc:'Acceleration',grip:'Grip',aero:'Aero',end:'Endurance',brk:'Brakes'},LBS={spd:'speed',acc:'accel',grip:'grip',aero:'aero',end:'endurance',brk:'brakes'},TYL={circuit:'Street circuit',city:'Downtown',end:'Endurance',final:'Final'};
 const WHY={spd:'Faster on the straights',acc:'Quicker out of corners',grip:'Faster through corners',aero:'Steadier in fast corners',end:'Fades less in long races',brk:'Brakes later',nos:'More boost, more often'};
-const SLOT4={spd:'engine',acc:'engine',grip:'tyres',aero:'aero',end:'cooling',brk:'brakes'},SLN=Object.fromEntries(SLOTS);SLN.cooling='Cooling & fuel';SLN.nos='NOS kit';
+const SLOT4={spd:'engine',acc:'engine',grip:'tyres',aero:'aero',end:'cooling',brk:'brakes'},SLN=Object.fromEntries(SLOTS);SLN.cooling='Cooling & fuel';SLN.nos='Nitro kit';
 const ic=p=>`<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${p}</svg>`;
 const IC={engine:ic('<path d="M9 11h10l3 4h4v9h-4l-2 2H10l-3-3H4v-8h3z"/><path d="M11 11V7m6 4V7M9 6h10M29 16v7"/>'),
  tyres:ic('<circle cx="16" cy="16" r="12.5"/><circle cx="16" cy="16" r="6.5"/><path d="M16 9.5V16l5.6 3.2M16 16l-5.6 3.2"/>'),
@@ -109,7 +109,7 @@ function rivalRow(v,q){const rc=recOf(v.id),seen=rc.w+rc.l>0,off=!q&&!seen;
  return `<div class="rv ${off?'off':''}"><canvas class="sp" width="208" height="120" data-f="${v.fr}" data-c="${v.c}" data-v="${1+RIV.indexOf(v)%4}"></canvas><div><b>${esc(v.n)}</b><p>${q&&rc.w>0&&!hasPaint(v.id)&&v.id!='r6'?'Their paint: '+rc.w+' of 5 wins':q?v.tag:seen?'“'+v.q[(rc.w+rc.l)%3]+'”':v.lv>lvl()?'Turns up at level '+v.lv:'Not raced yet'}</p></div><div class="wl ${rc.w>rc.l?'gr':rc.l>rc.w?'rd':'dim'}">${seen?'You '+rc.w+'–'+rc.l:q?'New':''}</div></div>`}
 /* halfway through 5 and 6 one part turns up ahead of time */
 const EARLY=['tyres4','cooling3'],lvlF=()=>{const l=lvl(),a=REPL[l-1],b=REPL[l];return b?clamp((S.rep-a)/(b-a),0,1):1},okP=p=>p.rare?rareOn(p):lvl()>p.u||(lvl()==p.u&&EARLY.includes(p.id)&&lvlF()>=.5);
-/* race time over tonight's events, NOS included, for the money. [best you can buy now, best to save for] */
+/* race time over tonight's events, nitro included, for the money. [best you can buy now, best to save for] */
 let BBK='',BBV=[null,null];
 function buys(){const ts=(S.board&&S.board.length?S.board:club()?[RACES[9],RACES[10],RACES[11]]:[RACES[1],RACES[3],RACES[0]]).map(m=>[getTrack(m),getTrack(m).race.laps]),key=JSON.stringify([S.leg.runs,S.frame,S.eq,S.parts,S.cash,lvl(),lvlF()>=.5,S.act,S.sp.sg,ts.map(t=>t[0].race.id+t[1])]);if(key==BBK)return BBV;BBK=key;
  const T=()=>{const c=carStats(),n=1+c.nos.boost*c.nos.dur/c.nos.fill*.85;return ts.reduce((a,[tr,l])=>a+estTime(tr,c,S.dr)/n/l,0)/ts.length},t0=T();let b=null,s=null;const B=[],Z=[];
@@ -212,7 +212,7 @@ document.addEventListener('click',e=>{
  else if(a=='ngcard')ngCard();
  else if(a=='procard'){S.proSeen=1;save();proCard()}
  else if(a=='coachf'){const c=S.crew.find(c=>c.id==S.mk),v=c?c.dr.focus:0,o=c?coachUp(c,Math.max(coachCost(c.dr.focus),S.cash*.25),'focus',5):{n:0};S.mk=0;if(o.n){save();if(SH=='needs')openSheet('needs');render();note2(fn(c.id)+'’s focus '+v+' to '+(v+o.n),money(o.p)+' of coaching.');SND.buy()}}
- else if(a=='buyall'){const o=buyAll();if(o.n||o.tr){closeM();save();goHome();note2((o.n?o.n+' upgrade'+(o.n>1?'s':'')+' fitted':'Drivers coached')+', '+money(o.cost),(o.b>o.a?'Score '+o.a+' to '+o.b+'. ':o.n?'NOS refills faster. ':'')+(o.tr&&o.n?'Drivers coached '+o.tr+' point'+(o.tr>1?'s':'')+'. ':'')+(o.t?'Kept '+money(o.t)+' for a new driver.':''));SND.buy()}}
+ else if(a=='buyall'){const o=buyAll();if(o.n||o.tr){closeM();save();goHome();note2((o.n?o.n+' upgrade'+(o.n>1?'s':'')+' fitted':'Drivers coached')+', '+money(o.cost),(o.b>o.a?'Score '+o.a+' to '+o.b+'. ':o.n?'Nitro refills faster. ':'')+(o.tr&&o.n?'Drivers coached '+o.tr+' point'+(o.tr>1?'s':'')+'. ':'')+(o.t?'Kept '+money(o.t)+' for a new driver.':''));SND.buy()}}
  else if(a=='planbuy'){const c=S.crew[+t.dataset.i];if(c&&planBuy(c).n){save();render();openSheet('upall');SND.buy()}}
  else if(a=='letgo'){if(t.dataset.ok){const c=S.crew[DV];S.old=S.old||{};S.old[c.id]=c;const A=cur();A.car=S.frame;S.crew.splice(DV,1);const i=S.crew.indexOf(A);seat(i<0?Math.max(0,S.crew.findIndex(q=>q.car)):i);if(cur().car)switchCar(cur().car);else if(S.frame.slice(2)==c.id)switchCar('hatch');for(const k of['x_','y_'])delete S.owned[k+c.id];fixCars(S);flip(cls());delete c.car;delete c.job;DV=S.act;closeM();save();render()}else{t.dataset.ok=1;t.textContent='Sure? You can rehire'}}
  else if(a=='train'){S.crew[DV].tr.stat=t.dataset.k;save();render()}
