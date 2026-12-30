@@ -14,7 +14,7 @@ const CODES={
  PRAWNSTAR:['Every rare part on sale',()=>{for(const d of SPON)S.sp.sg[d.id]=1;S.sp.off=[]}],
  WARDROBE:['Every sponsor look',()=>{S.sp.own=SPON.map(d=>d.id)}],
  NAPTIME:['Eight hours away, right now',()=>{S.races=Math.max(S.races,1);AW=awNew();AW.shut=true;AW.t=28800;offRun(28800,1);return 0}],
-PITSTOP:['Brings home everyone who\'s away',()=>{if(!S.crew.some(c=>c.ssn))return'Nobody is away';for(const q of SLS())q.t0=Date.now()-ssLen(q.s)*1000-1000;for(const c of S.crew)if(c.trip)c.trip.t0=Date.now()-c.trip.d*1000-1000;return 0}],
+PITSTOP:['Brings home everyone who\'s away',()=>{if(!S.crew.some(c=>c.ssn))return'Nobody is away';for(const q of SLS())q.t0=Date.now()-ssLenQ(q)*1000-1000;for(const c of S.crew)if(c.trip)c.trip.t0=Date.now()-c.trip.d*1000-1000;return 0}],
  HOVERBOARD:['Straight to space, with your cash and drivers',()=>{if(S.ng)return'Already up here';if(launchBlock())return'Bring everyone home first';S.races=Math.max(S.races,60);S.cup3=1;S.tg=S.seenAuto=1;launch()}],
  DEJAVU:['10 points for permanent bonuses',()=>{S.leg.pts+=10}],
  HOTPINK:['The old paint job',()=>{S.paint='#ff2e93'}]};
