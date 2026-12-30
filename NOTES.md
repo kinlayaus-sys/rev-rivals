@@ -82,9 +82,9 @@ Toggle on the level sheet (S.ar), open after the first reset or in New Game+, of
 ## v22: the long climb (Kyle, 30 Dec 14:41 to 15:08)
 - New Game+ is gone ("silly"). Beating Zero opens the launch: tiers 4 to 6, levels 31 to 60, same run. S.ng=1 from launch() until the next reset. Inside, levels run 1 to 30 again; anything shown goes through lvT(). Tier names LGN(): Scrap, Orbital, Galactic.
 - Carried over: cash, drivers with training, garage upgrades, pit crew, bonuses, paints. Left behind: cars, parts, sponsors' rare parts. Old NG+ runs are converted in fixAct2 (o.sx).
-- NGT: k 250 prizes, c 3,000 costs, W rival gain by level (from /tmp/b8/cal6.js), sw and need for the Space League. Season rivals use sw, not W.
+- NGT: k 250 prizes, c 900 costs, W rival gain by level (from /tmp/b8/cal6.js), sw and need for the Space League. Season rivals use sw, not W.
 - SCREW: eight space drivers, each trains past Earth's cap by x. swapOut() is who they replace. capOf(c) is the cap, never CAP alone.
-- Points: ptsAt past 30 is 262 + 8d + .22d². One rate for everything, 1.5% a point.
+- Points: ptsAt past 30 is 262 + 8d + .22d². One rate for everything (PTK).
 - Perks (pk) turn up at resets 10, 12, 14, 16: Overdrive, Salvage, Night Shift, Loyalty. Overdrive bursts are .55 strength and each adds 30% mistakes.
 - Seasons: one driver, S.sl list (v4), slot k; two slots in space. simRound gives each car its own luck, so a call (q.o: [race, lap, p/s/b]) never changes the past or anyone else. Pit crew S.pcs t/p/e, cash only.
 - Trips: trips.js, c.ssn=2 with c.trip. Everything settled on leaving, shown by the clock. 70% of the prize, 30% cred, best when the game is closed.
@@ -95,4 +95,12 @@ Toggle on the level sheet (S.ar), open after the first reset or in New Game+, of
 - Results: c.lost is real seconds lost to mistakes, measured against what the car could do there.
 - needs() is ranked at the end: money waiting, bosses, new car, big upgrade, rep up, difficulty, then sponsors, coaching.
 - Space interface: body.ng at the end of head.html, orbit() dial, SairaW upright wide face (font/wide.css).
-- Whole-career sim: /tmp/b8/full.js. Zero about reset 18 to 20 (23 to 26 h active), Zero in space about reset 25 to 27 (42 h). With races at 20 s each, 20 h and 33 h.
+- Whole-career sim: /tmp/b8/full2.js (races at 62 s). The old full.js gave up a run too early after a boss, so its reset counts were too high.
+
+## v23: pace (Kyle, 30 Dec 15:50 to 15:59)
+He went through street and club in about 20 minutes with Skip: "too much cash and rep per race", "tap tap tap 7k (2 racers)".
+- A skipped race pays half the money and cred (SKP), both cars. The result says so.
+- Every point adds 0.5%, was 1.5% (PTK). Big Money and Big Name are 10% a level for ten, then 3%, was 15 and 5 (BGK). Space costs came down with them, c 3,000 to 900.
+- No rep up past a boss: bossLv() 7 Ghost, 15 Velvet, 26 Zero. A save already past one stays where it is.
+- Sims playing his way (4x, Skip when open, two cars, /tmp/b8/time.js): Ghost 80 min on a clean start, 23 min on the first reset, 7 to 9 min once Skip opens. Velvet falls about reset 14. Total prize bonus by reset 10 about 3.7x, was about 10x.
+- Without Skip: Zero about reset 12, 27 to 31 h. Zero in space about reset 17, 44 to 50 h.

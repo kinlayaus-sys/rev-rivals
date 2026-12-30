@@ -20,7 +20,7 @@ const mateOf=(m=NM)=>mates(m).find(c=>c.id==(S.two||{})[m.t||1])||null;
 const mateE=(m,c=mateOf(m))=>{if(!c)return null;const q=carOf(c.car);return{id:'q',isM:true,cid:c.id,name:CBY[c.id].n,plate:fn(c.id),pk:perk(c,m,c.car),color:q.paint,tag:q.paint,frame:c.car,car:carStats(c.car),dr:c.dr,look:lookOf(q.eq,c.car,q.cos||null)}};
 /* who lines up: six cars at most, and your second car takes a rival's place */
 const field=(m,c=mateOf(m))=>({...m,rv:m.rv.slice(0,c?4:5)});
-const lvl=()=>S.lv||1;const upWait=()=>lvl()<20?'Beat Ghost first':'Beat Velvet first';const canDown=()=>!!S.upB&&S.upB.r==S.races&&S.cash>=S.upB.c&&S.upB.n==S.crew.length&&lvl()>1;const canUp=()=>lvOf(S.rep)>lvl()&&(lvl()<8||!!S.cleared)&&(lvl()<20||!!S.cup2);
+const lvl=()=>S.lv||1;const upWait=()=>`Beat ${!S.cleared?'Ghost':!S.cup2?'Velvet':'Zero'} first`;const canDown=()=>!!S.upB&&S.upB.r==S.races&&S.cash>=S.upB.c&&S.upB.n==S.crew.length&&lvl()>1;const canUp=()=>lvOf(S.rep)>lvl()&&(!bossLv()||lvl()<bossLv());
 
 const fmtT=s=>{s=Math.max(0,Math.round(s));return s>=3600?Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m':s>=60?Math.floor(s/60)+'m '+(s%60)+'s':s+'s'};
 const raceTime=t=>(t=Math.round(t*10)/10,Math.floor(t/60))+':'+(t%60).toFixed(1).padStart(4,'0');
@@ -247,7 +247,7 @@ document.addEventListener('pointerdown',()=>SND.ready(),{once:true});
 $('#spd').addEventListener('click',()=>{SPD=SPD==1?2:SPD==2&&kit('ff')?4:SPD==4&&upN('ff8')?8:1;$('#spd').textContent=SPD+'×'});
 $('#vw').addEventListener('click',()=>{MAPV=!MAPV;try{localStorage.setItem('rrview2',MAPV?'2':'3')}catch(e){}camLbl()});
 $('#zm').addEventListener('click',()=>{CAMI=(CAMI+1)%CAMS.length;try{localStorage.setItem('rrcam2',CAMI)}catch(e){}camLbl()});
-$('#skip').addEventListener('click',()=>{if(RUN&&canSkip(RUN.race))endRace()});
+$('#skip').addEventListener('click',()=>{if(RUN&&canSkip(RUN.race)){RUN.sk=!RUN.pl.fin;endRace()}});
 {let n=0,t=0;$('.logo').addEventListener('click',()=>{const w=Date.now();n=w-t<700?n+1:1;t=w;if(n>=5&&S&&!RUN){n=0;openSheet('codes')}})}
 $('#quit').addEventListener('click',()=>{if(!RUN)return;if(RUN.qc){quitRace()}else{RUN.qc=1;$('#quit').textContent='Sure?';setTimeout(()=>{if(RUN){RUN.qc=0;$('#quit').textContent='Quit'}},2500)}});
 
