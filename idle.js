@@ -24,7 +24,7 @@ function afterRace(won,c=cur()){c.r++;if(won)c.w++}
 /* any car the garage owns, not just the one out front */
 const carOf=id=>id==S.frame?{parts:S.parts,eq:S.eq}:(S.cars||{})[id]||{parts:stockParts(),eq:stockEq()};
 const crewTime=(m,c,car=carFor(c))=>!car||cls(car)!=(m.t||1)&&car!=S.frame?Infinity:estTime(getTrack(m),carStats(car),c.dr)/pkEst(perk(c,m,car),m);
-function bestCrew(m){let b=S.act,t=1e9;S.crew.forEach((c,i)=>{const q=crewTime(m,c);if(q<t){t=q;b=i}});return b}
+function bestCrew(m){let b=S.act,t=1e9;S.crew.forEach((c,i)=>{const q=c.ssn?1/0:crewTime(m,c);if(q<t){t=q;b=i}});return b}
 /* one score for everything, from lap times, so it holds from the first street race to the club and past it.
    score: a driver in their car over every track in its league. gap: how far ahead of the field they are at one event, track and all.
    The number on a race is the score you'd need there, so yours minus the race is always the real gap */
@@ -49,9 +49,9 @@ function autoRun(c,f,mode){const A=AU[mode],m=autoMeet(c,f),r=quickRace(m,c,f),g
 /* busy: you have the front driver out in a race, so their auto waits */
 let MATE=null;/* whoever is out there in the second car right now */
 function autoStep(sec,mode,busy){const ev=[],me=cur(),rs=c=>{c.fresh=Math.min(100,c.fresh+sec/RSTS*100*restK())};
- for(const c of S.crew){const f=carFor(c);if(mode!='shut')c.rest=0;if(!c.auto||!c.al){delete c.job;c.rest=0;if(!(busy&&(c===me||c===MATE)))rs(c);continue}
+ for(const c of S.crew){if(c.ssn){delete c.job;c.rest=0;continue}const f=carFor(c);if(mode!='shut')c.rest=0;if(!c.auto||!c.al){delete c.job;c.rest=0;if(!(busy&&(c===me||c===MATE)))rs(c);continue}
   if(c.rest){rs(c);continue}
-  if(mode!='shut')rs(c);if(!f){delete c.job;continue}if(busy&&(c===me||c===MATE)||S.races<1)continue;
+  if(mode!='shut')rs(c);if(!f){delete c.job;continue}if(busy&&c===me||S.races<1)continue;
   c.job={f,p:((c.job||{}).p||0)+sec*(mode=='shut'?restK():1)/AU[mode].ev};
   if(c.job.p>=1-1e-9){c.job.p=Math.min(.99,Math.max(0,c.job.p-1));ev.push(autoRun(c,f,mode));if(mode=='shut')c.fresh-=100/tank(c);if(c.fresh<.5){c.fresh=0;c.rest=1;delete c.job}}}
  return ev}
@@ -78,12 +78,12 @@ function awayShow(force){if(!AW||RUN)return;const a=AW,g=Object.entries(a.g),n=a
  <div style="height:14px"></div>${goBtn("Back to work",'close')}`)}
 /* ---- tonight's board ---- */
 /* one safe, one rich, one odd. i: tougher or softer rivals, p: prize, r: cred */
-const KD={safe:{t:'Quiet night',i:-.35,p:.7,r:.65,d:'Softer rivals, smaller prize.'},rich:{t:'Big money',i:.3,p:1.45,r:1.15,d:'Tougher rivals, bigger prize.'},odd:{i:0,p:1,r:1}};
+const KD={safe:{t:'Quiet night',i:-.35,p:.7,r:.65,d:'Softer rivals, smaller prize.'},rich:{t:'Big money',i:.2,p:1.45,r:1.15,d:'Tougher rivals, bigger prize.'},odd:{i:0,p:1,r:1}};
 const TW={cred:{t:'Double cred',d:'Twice the street cred.'},long:{t:'Long night',d:'Half as many laps again, for 60% more money.'},paint:{t:'Paint on the line',d:'Win and it counts double towards their paint.'}};
-function board(){const pk=S.bi<0;if(pk)S.bi=0;if(S.races==0){if(!S.board||S.board.length!=1)S.board=[makeMatch(null)];S.bi=0}else{S.board=(S.board||[]).filter(m=>m&&RACES.some(r=>r.id==m.tid&&(r.t||1)==(S.league||1))&&m.life>0);{const D=pinD();if(pro()&&serOpen()){S.board=S.board.filter(m=>m.kd!='safe'&&(m.kd!='sea'||m.id=='sea'+sea().s+sea().r));if(!S.board.some(m=>m.kd=='sea')){S.board.unshift(applyDiff(seaMatch(),0));S.bi=0}}for(const k of pro()&&serOpen()?['rich','odd']:['safe','rich','odd'])if(!S.board.some(m=>m.kd==k))S.board.push(makeMatch(S.board,k,S.league||1,D&&!S.board.some(m=>spFits(D,m))?D:null))}S.board.length=3;S.bi=clamp(S.bi||0,0,2)}
+function board(){const pk=S.bi<0;if(pk)S.bi=0;if(S.races==0){if(!S.board||S.board.length!=1)S.board=[makeMatch(null)];S.bi=0}else{S.board=(S.board||[]).filter(m=>m&&m.kd!='sea'&&RACES.some(r=>r.id==m.tid&&(r.t||1)==(S.league||1))&&m.life>0);{const D=pinD();for(const k of ['safe','rich','odd'])if(!S.board.some(m=>m.kd==k))S.board.push(makeMatch(S.board,k,S.league||1,D&&!S.board.some(m=>spFits(D,m))?D:null))}S.board.length=3;S.bi=clamp(S.bi||0,0,2)}
  for(const m of S.board)applyDiff(m,S.races?S.diff||0:0);if(pk)S.bi=bestEv();NM=S.board[S.bi];return S.board}
 /* what to line up next: the season round if it's a race, otherwise whatever is worth most to you */
-function bestEv(){const c=cur();if(!carFor(c))return 0;let b=0,v=-1;S.board.forEach((m,i)=>{const q=m.kd=='sea'?(gap(m)>=-5?9e9:0):(([a,r])=>a*.6+r*.6)(worth(m,tipped(m,c)));if(q>v){v=q;b=i}});return b}
+function bestEv(){const c=cur();if(!carFor(c))return 0;let b=0,v=-1;S.board.forEach((m,i)=>{const q=(([a,r])=>a*.6+r*.6)(worth(m,tipped(m,c)))*(gap(m)<-25?.4:1);if(q>v){v=q;b=i}});return b}
 function boardDone(m){const i=(S.board||[]).findIndex(q=>q.id==m.id);if(i<0)return;S.board.splice(i,1);for(const q of S.board)q.life--;S.bf=(S.bf||0)+1;S.bi=-1;NM=null}
 const rollCost=()=>(S.bf||0)>=3||S.races<4?0:Math.max(10,Math.round(payOf({t:S.league,idx:baseIdx()})*.25/10)*10);
 /* what a night is worth if it goes about as tipped */
@@ -94,6 +94,7 @@ function needs(){const o=[];if(!S)return o;const l=lvl();
  if(S.leg.pts&&BON.some(b=>b.c[lg(b.id)]<=S.leg.pts&&!(b.at>S.leg.runs))&&(S.races<4||S.leg.rf))o.push([S.leg.pts+' bonus points to spend','Spend','bonuses','',1]);
  if(S.races<1)return o;
  {const c=S.mk&&S.crew.find(c=>c.id==S.mk),q=c&&c.dr.focus<CAP?coachCost(c.dr.focus):0;if(q&&S.cash>=q*2)o.push([fn(c.id)+' made mistakes last race. Coach their focus',money(q)+' a point','coachf','',0])}
+ if(ssOver())o.push(['The '+SER[S.ssn.s].n+' is over','See results','sres','',1]);
  if(joiner())o.push([fn(joiner())+' wants to join you','Meet them','join','',1]);
  if(canUp())o.push(['Street cred is full','Rep up to '+(l+1),'repup','',1]);
  {const i=S.crew.findIndex(c=>c.al&&carFor(c));if(!S.seenAuto&&i>=0&&!S.crew.some(c=>c.auto&&c.al))o.push([`${fn(S.crew[i].id)} can race alone`,'Turn on','auto',`data-i="${i}"`,1])}
@@ -101,6 +102,7 @@ function needs(){const o=[];if(!S)return o;const l=lvl();
  if(S.cleared&&!S.licSeen)o.push(['You have a club licence','Open it','licence','',1]);
  if(S.cup2&&!S.proSeen)o.push(['The pros want a word','Open it','procard','',1]);
  if(pro()&&champOpen()&&l>=26)o.push([S.gs.w+S.gs.l?`Zero, ${S.gs.w}–${S.gs.l}. Race ${S.gs.w+S.gs.l+1} of 3 is on`:'Zero will race you, best of three','Race him','showdown','',1]);
+ if(!S.ssn&&S.cup2&&serOpen(serI())&&titles()<SER.length&&checks(serI()).every(c=>c[0]))o.push(['You can enter the '+SER[serI()].n,'Season','tab','data-t="season"',1]);
  const stuck=club()&&!!S.bl&&(S.bl[S.league]||0)>=2&&(pro()?!S.cup3:!S.cup2);if(stuck)o.push([(pro()?'You\'ve hit a wall':'Velvet has your number')+`. Start fresh for ${ptsNow()} points`,'Have a look','fresh','',1]);
  if(S.league==2&&l>=15&&!S.cup2&&!stuck)o.push([S.gs.w+S.gs.l?`Velvet, ${S.gs.w}–${S.gs.l}. Race ${S.gs.w+S.gs.l+1} of 3 is on`:S.leg.vel?'Velvet will race you':'Velvet will race you, best of three','Race her','showdown','',1]);
  if(club()&&((S.cl||0)>=6&&S.cw/S.cl<.25||(S.on||0)-(S.lvOn||S.on||0)>2100)&&l>=10&&S.nudge!=l&&!(S.bl&&(S.bl[S.league]||0)>=2))o.push([`Start fresh for ${ptsNow()} points?`,'Have a look','fresh','',0]);
@@ -110,7 +112,7 @@ function needs(){const o=[];if(!S)return o;const l=lvl();
  {const t=diffTip(),d=(S.diff||0)+t;if(t)o.push([t>0?`${S.str} wins in a row. ${DIFFN[d+1]} pays ${Math.round((DPAY[d+1]/DPAY[d]-1)*100)}% more`:`${S.bad} bad results in a row. Rivals are softer on ${DIFFN[d+1]}`,'Try '+DIFFN[d+1],'diff',`data-d="${d}"`,0])}
  const of=S.sp.off.find(k=>{const w=(S.sp.later||{})[k];return w===undefined||S.races-w>=5});if(of)o.push([SPB[of].n+' wants to sponsor you','See offer','offer',`data-i="${of}"`,1]);
  if(S.races>5&&(S.sp.saw||0)!=tier()&&!Object.keys(S.sp.sg).some(k=>SPB[k].t==tier()))o.push([pro()?'The pros have their own rare parts':club()?'The club has its own rare parts':'Sponsors have rare parts to win','Have a look','sheet','data-k="rare"',0]);
- {const i=S.crew.findIndex(c=>!carFor(c));if(i>=0)o.push([fn(S.crew[i].id)+' needs a car','Get one','carfor',`data-i="${i}"`,1])}
+ {const i=S.crew.findIndex(c=>!c.ssn&&!carFor(c));if(i>=0)o.push([fn(S.crew[i].id)+' needs a car','Get one','carfor',`data-i="${i}"`,1])}
  const nc=S.cleared?S.licSeen&&!hasC():l>=3&&!STREETC.some(k=>S.owned[k]),cn=S.cleared?FRAMES.sedan.p:2600-tradeIn(),s0=nc?null:saveFor(),b0=nc&&!S.cleared?null:bestBuy(),/* no small change while saving for something that matters */bb=b0&&s0&&!b0.full&&b0.g<.06&&s0.g>b0.g*3&&S.cash<s0.c?null:b0,sv=bb||nc?null:s0;
  /* a real car beats any Kei part, so stop suggesting parts until it is sorted */
  if(nc)o.push([S.cash>=cn?'You can afford a new car':`Saving for a ${S.cleared?'club':'new'} car: ${money(Math.max(0,S.cash))} of ${money(cn)}`,'See cars','seecars','',S.cash>=cn?1:0]);
@@ -127,7 +129,7 @@ function needs(){const o=[];if(!S)return o;const l=lvl();
  if(canUndo())o.push(['Changed your mind? Go back to your old garage','Undo','undo','',0]);
  return o}
 /* which way to turn the difficulty, if either. Up only when you'd still have an even race */
-function diffTip(){const m=S.board&&S.board.find(q=>q.kd!='sea'),d=S.diff||0;if(!m||!(S.cleared||STREETC.some(k=>S.owned[k])))return 0;if((S.bad||0)>=3&&d>-1)return-1;if((S.str||0)>=5&&d<1&&(L=>L.reduce((a,q)=>a+gap(applyDiff({...q},d+1)),0)/L.length>=0)(S.board.filter(q=>q.kd!='sea')))return 1;return 0}
+function diffTip(){const m=S.board&&S.board[0],d=S.diff||0;if(!m||!(S.cleared||STREETC.some(k=>S.owned[k])))return 0;if((S.bad||0)>=3&&d>-1)return-1;if((S.str||0)>=5&&d<1&&(L=>L.reduce((a,q)=>a+gap(applyDiff({...q},d+1)),0)/L.length>=0)(S.board))return 1;return 0}
 /* once a level at 5 and 6, whoever has your number wants you one on one */
 function callout(){if(pro())return null;const l=lvl(),cc=club(),k=l==6&&S.co[6]?'6b':l;if(S.leg.runs&&!cc||(cc?[10,12,14,16,18]:[5,6]).includes(l)==false||S.co[k]||lvlF()<(k=='6b'?.7:.3))return null;const v=RIV.filter(v=>(v.t||1)==S.league&&v.lv<=l).sort((a,b)=>{const q=z=>{const r=S.rec[z.id]||{w:0,l:0};return r.l-r.w};return q(b)-q(a)}).find((v,n)=>S.co['v'+k]?v.id==S.co['v'+k]:n==(k=='6b'?1:0)),T=RACES[(cc?[9,12,17]:[0,2,6])[(RIV.indexOf(v)+l)%3]];S.co['v'+k]=v.id;return{...T,tid:T.id,id:'co'+k,n:v.n.split(' ').pop()+'’s call-out',rv:[v.id],co:k,idx:baseIdx()+(cc?0:.75),dl:0,pay:3,repm:2*(cc?CK:1)*repK()}}
 function titleSet(){const n=S?needs().filter(q=>q[4]).length:0,t=(n?'('+n+') ':'')+'Rev Rivals';if(document.title!=t)document.title=t}
