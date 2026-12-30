@@ -23,9 +23,9 @@ const setCap=()=>{CAP=70+3*lg('ceil')};
 const hasPaint=id=>S.leg.paint.includes(id)||(id=='r6'?!!S.cleared:id=='r15'?!!S.cup2:id=='r23'?!!S.cup3:recOf(id).w>=5);
 const newGuy=id=>{const c=mkCrew(id);if(id!='robbie'){const l=lvl(),t=l<9?32:l<12?50:l<15?58:66,a=DK.reduce((x,k)=>x+c.dr[k],0)/4;for(const k of DK)c.dr[k]=Math.round(c.dr[k]*t/a)}for(const k of DK)c.dr[k]=Math.min(CAP,c.dr[k]);return c};
 const kit=k=>!!(S&&(S.leg.kit[k]||k=='skip'&&lg('radio')));
-function fixAct2(o){/* skip and 4x used to come free */if(o.leg&&!o.leg.kit)o.leg.kit=o.races||o.leg.runs?{ff:1,skip:1}:{};const v1=o.leg&&!o.leg.v2;o.leg=Object.assign(newLeg(),o.leg||{});/* the rewards were reworked: every point you ever earned is back in your hand */if(v1){if(o.leg.runs){o.leg.pts=o.leg.earned;o.leg.r={};o.leg.rf=1}}o.league=o.cleared?(o.league||1):1;o.on=o.on||0;return o}
+function fixAct2(o){/* skip and 4x used to come free */if(o.leg&&!o.leg.kit)o.leg.kit=o.races||o.leg.runs?{ff:1,skip:1}:{};const v1=o.leg&&!o.leg.v2;o.leg=Object.assign(newLeg(),o.leg||{});/* the rewards were reworked: every point you ever earned is back in your hand */if(v1){if(o.leg.runs){o.leg.pts=o.leg.earned;o.leg.r={};o.leg.rf=1}}o.league=o.cleared?(o.league||1):1;o.on=o.on||0;delete o.sea;/* a season nobody is away for, or one from an older build */if(o.ssn&&o.ssn.v!=3)o.ssn=null;for(const c of o.crew||[])if(c.ssn&&!(o.ssn&&o.ssn.ids.includes(c.id)))delete c.ssn;return o}
 /* moving between the street and the club keeps the right car in the bay */
-const hasC=()=>[...CLUBC,'ghost'].some(f=>S.owned[f]),hasP=()=>[...PROC,'velvet','zero'].some(f=>S.owned[f]);
+const hasC=()=>[...CLUBC,'ghost'].some(f=>S.owned[f]),hasP=()=>[...PROC,'velvet','zero'].some(f=>S.owned[f]&&!(S.ssn&&S.ssn.car==f));
 /* every driver has a car of their own. Pick a driver and you get their car, and whichever league it races in */
 const carFor=c=>c===cur()?S.frame:c.car||null;
 const fits=(f,id)=>!FRAMES[f].own||FRAMES[f].own==id;
@@ -53,7 +53,7 @@ const fast=()=>!!(S.leg.runs&&S.races>0);
 /* money to leave alone: a driver's fee while a seat is open. Can't cover it yet? Then half goes in the tin */
 const tin=()=>{if(S.crew.length<2||S.crew.length>=SEATS(lvl())||!cands().length)return 0;const f=feeOf(CBY[cands()[0]]);return S.cash>=f?f:Math.round(S.cash/2)};
 /* the front car, then anyone racing in the same class or better. No late money into a street car that's about to be left behind */
-const buyFor=()=>[cur(),...S.crew.filter(c=>c!==cur()&&carFor(c)&&cls(carFor(c))>=cls()&&!(cls()==1&&lvl()>5)).sort((x,y)=>score(y)-score(x))];
+const buyFor=()=>[cur(),...S.crew.filter(c=>c!==cur()&&!c.ssn&&carFor(c)&&cls(carFor(c))>=cls()&&!(cls()==1&&lvl()>5)).sort((x,y)=>score(y)-score(x))];
 const lessTin=fn=>{const t=tin();S.cash-=t;BBK='';try{return fn(t)}finally{S.cash+=t;BBK=''}};
 let ABK='',ABV=false;/* asked every second, so only worked out again when something changed */
 const anyBuy=()=>{const k=[S.cash,S.lv,S.act,S.frame,lvlF()>=.5,JSON.stringify([S.eq,S.parts,Object.keys(S.sp.sg),S.crew.map(c=>[c.id,c.car]),Object.values(S.cars||{}).map(q=>q.eq)])].join();if(k!=ABK){ABK=k;const b=BBK,v=BBV;ABV=lessTin(()=>buyFor().some(c=>c===cur()?bestBuy():withCar(c,()=>bestBuy())));BBK=b;BBV=v}return ABV};
@@ -64,14 +64,14 @@ function fitLv(c){const n=cls(carFor(c)),l=lvl(),lo=n==3?Math.min(15,l):n==2?Mat
 function raceLv(c=cur()){const l=lvl(),f=carFor(c);if(c.rl)return Math.min(c.rl,l);if(!f||S.races<1||S.crew.length<2)return l;const s=score(c);return S.crew.some(q=>q!==c&&carFor(q)&&cls(carFor(q))==cls(f)&&score(q)>s)?fitLv(c):l}
 /* each side keeps its own races, boss score and difficulty, so hopping across wins you nothing */
 function flip(n){const o=S.league||1;if(n==o)return;S.side=S.side||{};S.side[o]={board:S.board,bf:S.bf,gs:S.gs,diff:S.diff||0,bi:S.bi};const b=S.side[n];S.board=b?b.board:[];S.bf=b?b.bf:0;S.gs=b?b.gs:{w:0,l:0};S.bi=b?b.bi:0;S.diff=b?b.diff:n==2&&!S.leg.runs||n==3&&!titles()?-1:0;S.league=n;NM=null}
-function pick(i){const c=S.crew[i];if(!c||c===cur()||!c.car)return;S['last'+cls()]=cur().id;cur().car=S.frame;seat(i);switchCar(c.car);S['last'+cls()]=c.id;flip(cls());NM=null}
+function pick(i){const c=S.crew[i];if(!c||c===cur()||!c.car||c.ssn)return;S['last'+cls()]=cur().id;{const t=S.two,k=cls(c.car);if(t&&t[k]==c.id)t[k]=cls()==k?cur().id:null}cur().car=S.frame;seat(i);switchCar(c.car);S['last'+cls()]=c.id;flip(cls());NM=null}
 /* give a driver a car. If someone has it, they swap */
-function assign(T,f){const old=carFor(T);if(old==f||!fits(f,T.id))return;const O=S.crew.find(c=>carFor(c)==f),ok=O&&old&&fits(old,O.id);
+function assign(T,f){const old=carFor(T);if(old==f||!fits(f,T.id))return;const O=S.crew.find(c=>carFor(c)==f),ok=O&&old&&fits(old,O.id);if(T.ssn||O&&O.ssn||S.ssn&&S.ssn.car==f)return;
  if(T===cur()){if(O)O.car=ok?old:null;T.car=f;switchCar(f)}
  else if(O===cur()&&O){if(ok){O.car=old;T.car=f;switchCar(old)}else{seat(S.crew.indexOf(T));O.car=null;T.car=f}}
  else{if(O)O.car=ok?old:null;T.car=f}
  fixCars(S);flip(cls());NM=null;BBK=''}
-function setLeague(n){if(n==2&&!(S.cleared&&hasC())||n==3&&!(S.cup2&&hasP()))return;if(cls()!=n){const can=c=>c!==cur()&&c.car&&cls(c.car)==n;let i=S.crew.findIndex(c=>c.id==S['last'+n]&&can(c));if(i<0)i=S.crew.findIndex(can);if(i>=0)pick(i);else{const f=owns().filter(k=>cls(k)==n&&fits(k,cur().id)).sort((a,b)=>FRAMES[b].lv-FRAMES[a].lv)[0];if(f)assign(cur(),f)}}if(cls()==n)flip(n)}
+function setLeague(n){if(n==2&&!(S.cleared&&hasC())||n==3&&!(S.cup2&&hasP()))return;if(cls()!=n){/* come back to the car you left in */S.lc=S.lc||{};S.lc[cls()]=[cur().id,S.frame];const L=S.lc[n],D=L&&S.crew.find(c=>c.id==L[0]&&!c.ssn),H=L&&S.crew.find(c=>carFor(c)==L[1]);if(D&&S.owned[L[1]]&&fits(L[1],D.id)&&(!H||H===D)&&(D===cur()||D.car)){if(D!==cur())pick(S.crew.indexOf(D));if(S.frame!=L[1])assign(cur(),L[1])}}if(cls()!=n){const can=c=>c!==cur()&&!c.ssn&&c.car&&cls(c.car)==n;let i=S.crew.findIndex(c=>c.id==S['last'+n]&&can(c));if(i<0)i=S.crew.findIndex(can);if(i>=0)pick(i);else{const f=owns().filter(k=>cls(k)==n&&fits(k,cur().id)&&!S.crew.some(c=>c.ssn&&c.car==k)).sort((a,b)=>FRAMES[b].lv-FRAMES[a].lv)[0];if(f)assign(cur(),f)}}if(cls()==n)flip(n)}
 /* a clean new career that remembers your name, your looks and your points */
 const UNDO='revrivals_undo';
 function startFresh(){const o=S,g=ptsNow(),leg=JSON.parse(JSON.stringify(o.leg));try{localStorage.setItem(UNDO,JSON.stringify(o))}catch(e){}
@@ -84,9 +84,9 @@ const hrs=s=>{s=Math.round(s/60);return s>=60?Math.floor(s/60)+' h '+s%60+' min'
 const bonNow=b=>{const r=lg(b.id);return !r?'':{cash:'+'+15*r+'%',name:'+'+15*r+'%',works:'+'+Math.round(100*WK*r)+'% pace',hands:'+'+10*r+'%',ceil:'Up to '+(70+3*r),radio:'Yes'}[b.id]};
 function bonusList(){return `<div class="row" style="margin:14px 0 4px"><h3>Permanent bonuses</h3><b class="am">${S.leg.pts} point${S.leg.pts==1?'':'s'} to spend</b></div>${BON.map(b=>{const r=lg(b.id),c=b.c[r];return `<div class="upg"><div><h3>${b.n}${r?` <span class="am">${r} of ${b.c.length}</span>`:''}</h3><p>${b.d}${r?'. Now '+bonNow(b):''}</p></div>${c===undefined?'<span class="dim sm">Full</span>':b.at>S.leg.runs?`<span class="dim sm">After ${b.at} resets</span>`:`<button class="btn am" data-a="bonus" data-i="${b.id}" ${S.leg.pts<c?'disabled':''}>${c} pt${c>1?'s':''}</button>`}</div>`}).join('')}`}
 function freshModal(sure){const l=lvl(),g=ptsNow(),nx=ptsAt(Math.min(30,l+1))+(S.leg.runs?0:3);
- modal(sure?`<h2>Start fresh now?</h2><p class="dim" style="margin:6px 0 14px">You get ${g} points and go back to a Kei Hatch and an empty till. ${S.sea&&S.sea.r?'The season you\'re in ends here. ':''}You can undo it until your first race.</p><div class="row" style="gap:8px"><button class="btn big" data-a="close">Not yet</button>${goBtn('Start fresh','freshgo','pk')}</div>`
+ modal(sure?`<h2>Start fresh now?</h2><p class="dim" style="margin:6px 0 14px">You get ${g} points and go back to a Kei Hatch and an empty till. ${S.ssn?'The season you\'re in is lost, prize money and all. ':''}You can undo it until your first race.</p><div class="row" style="gap:8px"><button class="btn big" data-a="close">Not yet</button>${goBtn('Start fresh','freshgo','pk')}</div>`
  :`<h2>Start fresh</h2><p class="dim" style="margin:4px 0 14px">Back to day one, with permanent bonuses.</p>
- <div class="kl"><div><h3>You keep</h3><p>Your points and bonuses</p><p>Paints you've won${titles()?', and your titles':''}</p><p>Sponsor looks and fast forward</p></div><div><h3>You start again</h3><p>Cars, parts, rare parts and cash</p><p>Drivers and level</p><p>Garage upgrades</p></div></div>
+ <div class="kl"><div><h3>You keep</h3><p>Your points and bonuses</p><p>Paints you've won${titles()?', and your cups':''}</p><p>Sponsor looks and fast forward</p></div><div><h3>You start again</h3><p>Cars, parts, rare parts and cash</p><p>Drivers and level</p><p>Garage upgrades</p></div></div>
  <div class="win"><div class="row"><span>Points right now${S.leg.runs?'':', with 3 extra the first time'}</span><span class="big">${g}</span></div>${l<30?`<div class="row dim sm"><span>At level ${l+1}</span><span>${nx}</span></div>`:''}<div class="row dim sm"><span>Every point also adds 1.5% to prizes, cred and training for good. Your cars are 5% quicker on the street from now on</span></div></div>
  ${S.leg.pts?bonusList():''}<div style="height:12px"></div><div class="row" style="gap:8px"><button class="btn big" data-a="close">Not yet</button>${goBtn('Start fresh for '+g,'freshask','pk')}</div>`)}
 let GOT=0;
