@@ -19,7 +19,7 @@ const cur=()=>S.crew[S.act],fn=id=>CBY[id].n.split(' ')[0];
 const HOME=.035,homeOf=f=>f.cl==3?.075:HOME,homeK=(f,race)=>FRAMES[f]&&FRAMES[f].hm&&(FRAMES[f].hm==race.ty)?homeOf(FRAMES[f]):0;
 /* second time round, the street gets blown away. That's the point of starting fresh */
 const RERUN=.05;
-function perk(c,race,f=S.frame){const d=CBY[c.id];return{m:1+(d.b&&d.ty.includes(race.ty)?d.b:0)+(100-FR0)*FRK+legP()-1+homeK(f,race)+((race.t||1)==1&&S.leg.runs?RERUN:0),e:d.e||1,w:d.w||1,late:d.late||0}}
+function perk(c,race,f=S.frame){const d=CBY[c.id];return{m:1+(d.b&&d.ty.includes(race.ty)?d.b:0)+(100-FR0)*FRK+legP()-1+homeK(f,race)+((race.t||1)==1&&S.leg.runs&&!S.ng?RERUN:0),e:d.e||1,w:d.w||1,late:d.late||0}}
 const pkEst=(p,race)=>p.m*(1+p.late*.25)*(1+race.wear*.18*(1-p.w))*(1+(1-p.e)*.006);
 /* helmets stand in for portraits */
 function helm(id,s=56){const[a,b,p]=CBY[id].c,k='h'+id+(++HN),P={band:`<path d="M8 25q24-13 48 0v7q-24-12-48 0z" fill="${b}"/>`,slash:`<path d="M34 5l10 2-16 50H16z" fill="${b}"/>`,cap:`<path d="M12 24Q16 6 33 6t23 18q-22-9-44 0z" fill="${b}"/>`,split:`<path d="M33 5q24 1 24 27v24H33z" fill="${b}"/>`,bolt:`<path d="M38 5L20 30h11l-7 27 23-33H35l9-19z" fill="${b}"/>`,stars:[[20,18],[36,11],[49,22],[17,47],[30,53]].map(([x,y])=>`<path d="M${x} ${y-5}l1.600 3.500 3.800.4-2.800 2.600.8 3.700-3.400-1.900-3.400 1.900.8-3.700-2.800-2.600 3.800-.4z" fill="${b}"/>`).join(''),checker:[0,1,2,3,4,5,6].map(i=>`<path d="M${8+i*7} ${i%2?10:17}h7v7h-7zM${8+i*7} ${i%2?48:55}h7v5h-7z" fill="${b}"/>`).join('')}[p];

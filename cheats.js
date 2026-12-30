@@ -15,6 +15,7 @@ const CODES={
  WARDROBE:['Every sponsor look',()=>{S.sp.own=SPON.map(d=>d.id)}],
  NAPTIME:['Eight hours away, right now',()=>{S.races=Math.max(S.races,1);AW=awNew();AW.shut=true;AW.t=28800;offRun(28800,1);return 0}],
 PITSTOP:['Finishes the season you\'re in',()=>{if(!S.ssn)return'Start a season first';S.ssn.t0=Date.now()-ssLen(S.ssn.s)*1000-1000;return 0}],
+ HOVERBOARD:['New Game+ unlocked. Pick it from New game on the start screen',()=>{S.leg.ng=1}],
  DEJAVU:['10 points for permanent bonuses',()=>{S.leg.pts+=10}],
  HOTPINK:['The old paint job',()=>{S.paint='#ff2e93'}]};
 /* returns what happened, or null if it isn't a code */

@@ -3,6 +3,7 @@ import {city,coast,halos,sky,startArea} from './scenery.js';
 import {THREE,clamp,lerp,sm,rng,geo,merge,xf,box,cyl,rbox,canvasTex,LOD} from './util.js';
 import {buildCar,DEF} from './cars.js';
 import {park} from './park.js';
+import {spaceWorld} from './space.js';
 const PI=Math.PI,OX=128,OZ=80;
 export const EXT={x:360,z:280},SC=2;/* world units per sim unit */
 export const U={time:{value:0},lm:{value:null},lk:{value:1},refl:{value:null},reflB:{value:null},reflM:{value:new THREE.Matrix4()},wet:{value:0},df:{value:null},focus:{value:new THREE.Vector3()},fade:{value:0},hw:{value:6.5},res:{value:new THREE.Vector2(1,1)}};
@@ -185,6 +186,8 @@ export function buildWorld(tr,th,sceneOpt={}){
  const far=[];
  const lights=[];/* {x,z,c,r,i} for the baked light map */
  const S0=(...a)=>sweep(T,...a);
+ const curvK=i=>{i=Math.floor(i);let m=0;for(let q=-4;q<=4;q++){const k=T.P[(i+q+T.N)%T.N].k;if(Math.abs(k)>Math.abs(m))m=k}return m},anim=[];
+ if(th.space)spaceWorld(T,th,{mesh,inst,add,lights,R,hw,S,anim,sweep,flatN,halos,EXT,curvK,time:U.time});else{
  /* ---- road ---- */
  {const {col,LU}=roadTex(hw,!th.city,!!th.gnd);const pos=[],uv=[],idx=[],dl=[],nl=8,n=T.N*T.FN,nLU=Math.max(1,Math.round(T.L/LU));for(let i=0;i<=n;i++){const p=T.F[i%n];for(let j=0;j<=nl;j++){const o=lerp(-hw-.05,hw+.05,j/nl),x=p.x+p.nx*o,z=p.z+p.nz*o;pos.push(x,T.H(x,z)+.03+.05*(1-(o/hw)**2),z);uv.push(j/nl,i/n*nLU);dl.push(o-p.ln)}}
   for(let i=0;i<n;i++)for(let j=0;j<nl;j++){const a=i*(nl+1)+j,b=a+nl+1;idx.push(a,a+1,b,b,a+1,b+1)}
@@ -208,7 +211,7 @@ export function buildWorld(tr,th,sceneOpt={}){
   const prof=[[hw-.12,.05],[hw+.1,.2],[hw+.95,.27],[hw+1.1,-.05]];
   for(const s of[1,-1]){const a=S0(prof,s,{when:curve});if(a){const u=a.attributes.uv.array;for(let i=0;i<u.length;i+=2)u[i]/=3.2;mesh(flatN(a),kM,false,2)}
    const b=S0(prof,s,{when:(i,p)=>!curve(i,p)});mesh(flatN(b),cM,false,2)}}
- const curvK=i=>{i=Math.floor(i);let m=0;for(let q=-4;q<=4;q++){const k=T.P[(i+q+T.N)%T.N].k;if(Math.abs(k)>Math.abs(m))m=k}return m};
+
  /* ---- barriers ---- */
  const NE=['#ff2e93','#2ee6ff'];
  if(th.city){const bo=hw+1.75,barT=canvasTex(512,64,g=>{g.fillStyle=th.day?'#efeee9':'#a9a7b0';g.fillRect(0,0,512,64);if(th.day){g.fillStyle=['#1f5fb8','#d2271f','#15803d'][th.seed%3];g.fillRect(0,14,512,26);g.fillStyle='#fff';g.font='italic 900 24px "Arial Black",Arial,sans-serif';g.textBaseline='middle';g.fillText(['CITY CLUB RACING','HARBOUR TYRES','SUNDAY CUP'][th.seed%3],26,28)}const r=rng(9);for(let i=0;i<900;i++){g.fillStyle=`rgba(${r()<.5?'30,30,36':'220,220,226'},.12)`;g.fillRect(r()*512,r()*64,r()*10,r()*5)}g.fillStyle='#2a2a32';g.fillRect(0,0,4,64);g.fillStyle='rgba(20,16,20,.35)';g.fillRect(0,48,512,16)},{repeat:true});
@@ -225,11 +228,10 @@ export function buildWorld(tr,th,sceneOpt={}){
   for(const s of[1,-1]){const wn=i=>curvK(i)*s<-.0135,g=S0([[bo,y0],[bo+.1,y0+1.75]],s,{when:wn,v:[0,1]});if(!g)continue;const u=g.attributes.uv.array;for(let i=0;i<u.length;i+=2)u[i]/=8;mesh(g,mt,true,0);mesh(S0([[bo+.12,y0-.06],[bo+.24,y0+1.85]],s,{when:wn}),bk,false,0);const ps=[];for(let i=0;i<T.F.length;i+=8){if(!wn(i/T.FN))continue;const p=T.F[i],o=bo+.2,x=p.x+p.nx*s*o,z=p.z+p.nz*s*o;if(T.D(x,z)>o*.96){ps.push({x,z,y:T.H(x,z)+y0-.8,r:-p.a});if(i%16==0)lights.push({x:x-p.nx*s*1.5,z:z-p.nz*s*1.5,c:'#ff7a1a',r:8,i:.2})}}inst(box(.14,2.7,.14,0,1,0),bk,ps,{refl:false})}}
  /* ---- start line + gantry ---- */
  startArea(T,th,{mesh,inst,add,lights,R,hw});
- const anim=[];
- if(th.city)city(T,th,{mesh,inst,add,lights,R,hw,S,anim,EXT});else if(th.gnd)park(T,th,{mesh,inst,add,lights,R,hw,S,anim,U,EXT,curvK,lit,sweep,flatN,halos});else coast(T,th,{mesh,inst,add,lights,R,hw,S,anim,U,curvK});
- sky(th,S,T);
+  if(th.city)city(T,th,{mesh,inst,add,lights,R,hw,S,anim,EXT});else if(th.gnd)park(T,th,{mesh,inst,add,lights,R,hw,S,anim,U,EXT,curvK,lit,sweep,flatN,halos});else coast(T,th,{mesh,inst,add,lights,R,hw,S,anim,U,curvK});
+ sky(th,S,T)}
  /* ---- bake the light map ---- */
  const lw=2048,lh=Math.round(2048*EXT.z/EXT.x),lm=canvasTex(lw,lh,g=>{g.fillStyle='#000';g.fillRect(0,0,lw,lh);g.globalCompositeOperation='lighter';const k=lw/(EXT.x*2);for(const l of lights){const x=(l.x+EXT.x)*k,y=(l.z+EXT.z)*k,r=l.r*k,c=new THREE.Color(l.c),h='#'+c.getHexString();const gr=g.createRadialGradient(x,y,0,x,y,r);const al=q=>Math.round(clamp(q*l.i,0,1)*255).toString(16).padStart(2,'0');gr.addColorStop(0,h+al(1));gr.addColorStop(.25,h+al(.66));gr.addColorStop(.55,h+al(.25));gr.addColorStop(1,h+'00');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}},{mip:false});lm.flipY=false;lm.needsUpdate=true;U.lm.value=lm;
  return{group:S,T,th,lights,anim,lm,far,dispose(){lm.dispose();T.tex.dispose()}}}
 export {FACADE,NOISE,PAL,PI,bladeDay,bladeTex,cached,cityBlocks,signDay,signTex};
-export {wipe} from './scenery.js';
+export {halos,wipe} from './scenery.js';
