@@ -56,7 +56,7 @@ function ssStart(s){const T=entry();if(S.ssn||!serOpen(s)||checks(s).some(c=>!c[
  if(T.ids.includes(cur().id))return false;
  S.ssn=makeSeason(s,T);for(const c of[A,B]){c.ssn=1;c.rest=0;delete c.job}if(S.two)for(const k in S.two)if(T.ids.includes(S.two[k]))S.two[k]=null;NM=null;BBK='';SRC.clear();return true}
 /* paid once, at the end. A wrecked set of tyres comes out of it */
-function ssCollect(){const q=S.ssn;if(!q||!ssOver(q))return null;const z=ssPay(q);S.cash+=z.g-z.fee;S.rep+=z.cred;const nu=!z.pos&&titles()==q.s;if(nu)S.leg.ti=q.s+1;for(const c of S.crew)if(c.ssn){delete c.ssn;c.fresh=100;c.r+=SER[q.s].tr.length;c.w+=z.rd.filter(v=>!v).length}
+function ssCollect(){const q=S.ssn;if(!q||!ssOver(q))return null;const z=ssPay(q);S.cash+=z.g-z.fee;z.cred=addRep(z.cred);const nu=!z.pos&&titles()==q.s;if(nu)S.leg.ti=q.s+1;for(const c of S.crew)if(c.ssn){delete c.ssn;c.fresh=100;c.r+=SER[q.s].tr.length;c.w+=z.rd.filter(v=>!v).length}
  S.bl=typeof S.bl=='object'&&S.bl||{};S.bl[3]=z.pos?(S.bl[3]||0)+1:0;S.sh=[{s:q.s,pos:z.pos,c:z.g-z.fee},...(S.sh||[])].slice(0,6);S.ssn=null;S.sel3=serI();NM=null;BBK='';return{...z,nu,s:q.s}}
 /* ---- the Season page ---- */
 const TNM=(q,i)=>i?TEAMS[i-1].n:S.name,TCL=(q,i)=>{const me=(q.car==S.frame?S.paint:(S.cars[q.car]||{}).paint)||S.paint;if(!i)return me;const v=RBY[TEAMS[i-1].r];return clash(me,v.c,20)?v.c2:v.c},TDR=(q,i,d)=>i?nk(d?TEAMS[i-1].b:TEAMS[i-1].r):fn(q.ids[d]);
