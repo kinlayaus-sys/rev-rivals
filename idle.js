@@ -33,7 +33,7 @@ const RK=700,RANKS=[[900,'S+'],[700,'S'],[570,'A'],[450,'B'],[340,'C'],[220,'D']
 function score(c=cur(),f=carFor(c)){if(!f)return 0;const n=cls(f),q=carOf(f),k=[f,q.eq,Object.values(q.eq).map(p=>q.parts[p]||1),c.id,c.dr,Math.round(c.fresh/10),S.leg.runs,S.leg.r,S.cleared].map(x=>JSON.stringify(x)).join();if(SCC.has(k))return SCC.get(k);
  const l=RACES.filter(t=>(t.t||1)==n),v=clamp(Math.round(234+l.reduce((a,t)=>a+RK*Math.log(27/(crewTime(t,c,f)/getTrack(t).race.laps)),0)/l.length+(n==3?230:n==2?3:0)),1,9999);if(SCC.size>300)SCC.clear();SCC.set(k,v);return v}
 function gap(m,c=cur()){const tr=getTrack(m),/* measured against the podium, the quickest three out there */v=rivals(m.idx,7,m.rv.slice(0,5)).map(q=>estTime(tr,q.car,q.dr)).sort((a,b)=>a-b).slice(0,3),t=crewTime(m,c);return t==Infinity?-999:RK*Math.log(v.reduce((a,q)=>a+q,0)/v.length/t)}
-const raceScore=m=>clamp(Math.round(score()-gap(m)),1,9999),ODDS=[[50,'Easy win','g'],[25,'Good odds','g'],[0,'Even match',''],[-25,'Tough','a'],[-1e9,'Bad idea','r']],odds=m=>{const g=S.races?gap(m):-10;return ODDS.find(q=>g>=q[0])};
+const raceScore=m=>clamp(Math.round(score()-gap(m)),1,9999),ODDS=[[50,'Easy win','g'],[25,'Good odds','g'],[0,'Even match',''],[-25,'Tough','a'],[-1e9,'Bad idea','r']],odds=m=>{const g=S.races||S.leg.runs?gap(m):-10;return ODDS.find(q=>g>=q[0])};
 const rk=(n,big)=>`<span class="rk ${big?'big':''}"><b>${rankOf(n)}</b>${n}</span>`,oddsTx=m=>{const o=odds(m);return `<em class="od ${o[2]}">${o[1]}</em>`};
 /* what one part would add to the car you're looking at */
 function partGain(p,lv){if(p.nos)return 0;const e=S.eq[p.slot],l=S.parts[p.id],a=score();S.eq[p.slot]=p.id;S.parts[p.id]=lv;const b=score();S.eq[p.slot]=e;if(l===undefined)delete S.parts[p.id];else S.parts[p.id]=l;return b-a}
@@ -106,7 +106,7 @@ function needs(){const o=[];if(!S)return o;const l=lvl();
  if(S.cleared&&!S.licSeen)o.push(['You have a club licence','Open it','licence','',1]);
  if(S.cup2&&!S.proSeen)o.push(['The pros want a word','Open it','procard','',1]);
  if(pro()&&champOpen()&&l>=26)o.push([S.gs.w+S.gs.l?`Zero, ${S.gs.w}–${S.gs.l}. Race ${S.gs.w+S.gs.l+1} of 3 is on`:'Zero will race you, best of three','Race him','showdown','',1]);
- if(seasonOn())for(let k=0;k<slotN();k++)if(!ssAt(k)&&serOpen(serI())&&titles()<SER.length&&!SLS().some(q=>q.s==serI())&&checks(serI(),k).every(c=>c[0])){o.push(['You can enter the '+SER[serI()].n,SNM().split(' ').pop(),'steam',`data-i="${k}"`,1]);break}
+ if(seasonOn())for(let k=0;k<slotN();k++)if(!ssAt(k)&&serOpen(serI())&&titles()<SER.length&&!SLS().some(q=>q.s==serI())&&checks(serI(),k).every(c=>c[0])&&(q=>!q||q.m<3)(ssOdds(serI()))){o.push(['You can enter the '+SER[serI()].n,SNM().split(' ').pop(),'steam',`data-i="${k}"`,1]);break}
  if(!S.tpS&&S.races>12&&S.crew.some(canTrip))o.push(['Going away yourself? Send a driver on a trip','Have a look','trips',`data-i="${Math.max(0,S.crew.findIndex(c=>c!==cur()&&canTrip(c)))}"`,0]);
  if(canLaunch())o.push(['Space is open. Tiers 4, 5 and 6','Launch','ngcard','',1]);
  const stuck=club()&&!!S.bl&&(S.bl[S.league]||0)>=2&&(pro()?!S.cup3:!S.cup2);if(stuck)o.push([(pro()?'You\'ve hit a wall':'Velvet has your number')+`. Start fresh for ${ptsNow()} points`,'Have a look','fresh','',1]);
