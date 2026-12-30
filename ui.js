@@ -50,7 +50,7 @@ function makeMatch(ex,kd,n=S.league||1,D){
  let ids;
  if(S.races==0)ids=['r2','r5','r1'];
  else{const pool=RIV.filter(v=>(v.t||1)==n&&v.lv<=(n==3?Math.max(15,lvl()):n==2?Math.max(8,lvl()):lvl()+(S.races>=3&&lvl()<4?1:0))).map(v=>v.id);for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}ids=pool.slice(0,5);if(D&&D.rv&&!ids.slice(0,4).includes(D.rv)){ids=ids.filter(q=>q!=D.rv);ids[Math.min(2,ids.length)]=D.rv}}
- const m={...T,tid:T.id,id:'m'+Math.floor(Math.random()*1e9),rv:ids,boss:false,life:3};if(S.races==0)m.laps=4;else if(ex){m.kd=kd;if(kd=='odd'){const pr=ids.slice(0,4).find(q=>!hasPaint(q));m.tw=['cred','long',pr?'paint':'cred'][Math.floor(Math.random()*3)];if(m.tw=='paint')m.pr=pr;if(m.tw=='long')m.laps=Math.round(m.laps*1.5)}}return applyDiff(m,S.races==0?0:S.diff||0)}
+ const m={...T,tid:T.id,id:'m'+Math.floor(Math.random()*1e9),rv:ids,boss:false,life:3};if(S.races==0)m.laps=4;else if(ex){m.kd=kd;if(kd=='odd'){const pr=ids.slice(0,4).find(q=>!hasPaint(q));m.tw=['cred','long',pr?'paint':'cred'][Math.floor(Math.random()*3)];if(m.tw=='paint')m.pr=pr;if(m.tw=='long')m.laps=Math.round(m.laps*1.5)}}const q=applyDiff(m,S.races==0?0:S.diff||0);if(S.loan)q.idx=0;return q}
 /* Ghost, best of three: a circuit, the back streets, then the final. Different nights suit different drivers */
 /* bosses race you on your car's kind of road first, on theirs second, and back on yours to settle it. No car is stuck with a track it hates */
 const TURF=[{city:2,end:7,circuit:4,his:8},{city:16,end:11,circuit:9,his:18},{city:22,end:24,circuit:19,his:28}],turf=(t,k)=>RACES[TURF[t][k==1?'his':(FRAMES[S.frame]||{}).hm||(S.frame=='proto'?'his':'circuit')]];
@@ -168,8 +168,11 @@ document.addEventListener('click',e=>{
  else if(a=='ev'){S.bi=+t.dataset.i;S.mine=1;render()}
  else if(a=='upg'){const u=UPG.find(q=>q.id==t.dataset.i),c=upC(u);if(S.cash>=c){S.cash-=c;S.up[u.id]=upN(u.id)+1;save();render();SND.buy();RBUZZ=performance.now();if(NOWT[u.id]){const P=roomP();if(P)setTimeout(()=>floatAt((roomP()||P).st[u.id].c,NOWT[u.id](upN(u.id)),'am'),420);setTimeout(()=>SND.stamp(),440)}}}
  else if(a=='qbuy'){const b=bestBuy();if(b&&b.p.id==t.dataset.p){const op=!$('#modal').hidden&&$('#modal').className=='slot';S.cash-=b.c;S.parts[b.p.id]=b.to;S.eq[b.p.slot]=b.p.id;save();render();if(op)slotModal(b.p.slot);fitCam(b.p.slot);SND.buy()}}
+ else if(a=='keys'){closeM();goHome();swing()}
+ else if(a=='tutcar'){closeM();CF=-1;tab='garage';gtab='parts';render();window.scrollTo(0,0);swing();setTimeout(()=>{const b=document.querySelector('#view .pt[data-s=engine]');if(tab=='garage'&&$('#modal').hidden&&b)b.click()},1100)}
+ else if(a=='tut'){S.tut=9;save();render()}
  else if(a=='togar'){closeM();tab='garage';gtab='parts';render();window.scrollTo(0,0);swing()}
- else if(a=='begin'){const nm=($('#nm').value||'Rookie').trim().slice(0,14)||'Rookie';S=newSave(nm,'hatch');const cm=cheat(nm);save();MENU=false;tab='career';render();cm?note2('Code accepted',cm+'.'):howModal();swing()}
+ else if(a=='begin'){const nm=($('#nm').value||'Rookie').trim().slice(0,14)||'Rookie';S=newSave(nm,'hatch');const cm=cheat(nm);if(!cm)loanOut();save();MENU=false;tab='career';render();cm?note2('Code accepted',cm+'.'):howModal();swing()}
  else if(a=='close'){GOT=0;closeM();render();awayShow()}
  else if(a=='go'){if(RUN)return;board();startRace(NM)}
  else if(a=='again'){closeM();NM=applyDiff({...LASTM,tw:null,kd:''},LASTM.dl||0);startRace(NM)}
