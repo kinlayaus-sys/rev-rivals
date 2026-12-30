@@ -8,8 +8,8 @@ const PTS=[0,0,0,0,0,0,0,1,2,6,9,12,14,17,19,21,23,26,34,42,52,64,78,94,112,132,
 /* everything here means you earn more as you go. Nothing hands you a head start. Small steps, plenty of them.
    at: how many resets before it's on offer */
 const T10=[1,1,2,2,3,3,4,4,5,5],BON=[
- {id:'cash',n:'Big Money',end:1,d:r=>(r<10?15:5)+'% more prize money'},
- {id:'name',n:'Big Name',end:1,d:r=>r<10?'15% more street cred, and 5% more money':'5% more street cred, and 2% more money'},
+ {id:'cash',n:'Big Money',end:1,d:r=>(r<10?10:3)+'% more prize money'},
+ {id:'name',n:'Big Name',end:1,d:r=>r<10?'10% more street cred, and 3% more money':'3% more street cred, and 1% more money'},
  {id:'works',n:'Works Tuning',end:1,d:r=>'Every stat on every car up '+(r<5?2:1)+'%'},
  {id:'hands',n:'Old Hands',c:T10,d:'Drivers train 10% faster'},
  {id:'ceil',n:'Higher Ceiling',c:[3,4,5,6,7,8],d:'Drivers can train 3 points further'},
@@ -19,17 +19,18 @@ const T10=[1,1,2,2,3,3,4,4,5,5],BON=[
  {id:'salv',pk:1,at:12,n:'Salvage',c:[30],d:'Win a race and there\'s a 1 in 5 chance you keep a part off a rival\'s car'},
  {id:'nite',pk:1,at:14,n:'Night Shift',c:[40],d:'Autos can bank four levels of cred while the game is closed, not two'},
  {id:'loyal',pk:1,at:16,n:'Loyalty',c:[60],d:'One driver keeps everything they\'ve learnt when you start fresh'}];
-/* cred no longer stops at each level. It only stops at a boss: level 8 for Ghost, 20 for Velvet */
-const gateLv=(o=S)=>!o.cleared?8:!o.cup2?20:0,repRoom=()=>Math.max(0,(gateLv()?REPL[gateLv()]:1/0)-S.rep),addRep=n=>{const g=Math.min(n,repRoom());S.rep+=g;return g};
+/* you can't rep up past a boss. The level he or she turns up at is as far as you go until they're beaten: 7 Ghost, 15 Velvet, 26 Zero. A save already past one stays where it is */
+const bossLv=(o=S)=>!o.cleared?7:!o.cup2?15:!o.cup3?26:0,gateLv=(o=S)=>bossLv(o)&&Math.max(bossLv(o),o.lv||1),repRoom=()=>Math.max(0,(gateLv()?REPL[gateLv()]||1/0:1/0)-S.rep),addRep=n=>{const g=Math.min(n,repRoom());S.rep+=g;return g};
 /* beating Zero raises the ceiling on the rewards themselves */
 const BX={hands:[6,7,8,9,10,12,14,16,18,20],ceil:[9,11,13,15]};
 /* Big Money, Big Name and Works Tuning never run out: 1 to 5 points for the first ten, then one point dearer every five. The rest stop. undefined = full */
 const bcost=(b,r=lg(b.id))=>b.end?r<10?T10[r]:6+Math.floor((r-10)/5):(S&&S.leg&&S.leg.ng&&BX[b.id]?b.c.concat(BX[b.id]):b.c)[r],bmax=b=>b.end?0:(S&&S.leg&&S.leg.ng&&BX[b.id]?BX[b.id].length:0)+b.c.length;
-/* what a level is worth in all: 15% a level for ten, then 5%. Cars: 2% on every stat for five, then 1% */
-const big=id=>.15*Math.min(10,lg(id))+.05*Math.max(0,lg(id)-10),worksK=()=>1+.02*Math.min(5,lg('works'))+.01*Math.max(0,lg('works')-5);
-const lg=id=>(S&&S.leg&&S.leg.r[id])||0,allK=()=>!S||!S.leg?1:1+.015*S.leg.earned;
+/* what a level is worth in all: 10% a level for ten, then 3%. Cars: 2% on every stat for five, then 1% */
+/* PTK: what every point ever earned adds. BGK: a level of Big Money or Big Name, for the first ten and after */
+const PTK=.005,BGK=[.10,.03],big=id=>BGK[0]*Math.min(10,lg(id))+BGK[1]*Math.max(0,lg(id)-10),worksK=()=>1+.02*Math.min(5,lg('works'))+.01*Math.max(0,lg('works')-5);
+const lg=id=>(S&&S.leg&&S.leg.r[id])||0,allK=()=>!S||!S.leg?1:1+PTK*S.leg.earned;
 const perkOn=id=>!!lg(id),overOn=()=>perkOn('over')&&!S.odOff;
-const cashK=()=>allK()*(1+big('cash')+.05*Math.min(10,lg('name'))+.02*Math.max(0,lg('name')-10)),repK=()=>allK()*(1+big('name')),legT=()=>allK()*(1+.1*lg('hands')),halfK=k=>1+(k-1)*.5;
+const cashK=()=>allK()*(1+big('cash')+big('name')/3),repK=()=>allK()*(1+big('name')),legT=()=>allK()*(1+.1*lg('hands')),halfK=k=>1+(k-1)*.5;
 const setCap=()=>{CAP=Math.min(100,70+3*lg('ceil'))};
 const hasPaint=id=>S.leg.paint.includes(id)||(id=='r6'?!!S.cleared:id=='r15'?!!S.cup2:id=='r23'?!!S.cup3:recOf(id).w>=5);
 const newGuy=id=>{const c=mkCrew(id);if(id!='robbie'){const l=lvl(),t=l<9?32:l<12?50:l<15?58:66,a=DK.reduce((x,k)=>x+c.dr[k],0)/4;for(const k of DK)c.dr[k]=Math.round(c.dr[k]*t/a)}{const d=S&&S.leg.loyD;if(d&&d.id==id)for(const k of DK)c.dr[k]=Math.max(c.dr[k],d.dr[k])}for(const k of DK)c.dr[k]=Math.min(CAP,c.dr[k]);return c};
@@ -126,7 +127,7 @@ function freshModal(sure){const l=lvl(),g=ptsNow(),nx=ptsOf(Math.min(30,l+1))+(S
  modal(sure?`<h2>Start fresh now?</h2><p class="dim" style="margin:6px 0 14px">You get ${g} points and go back to a Kei Hatch and an empty till. ${awayTx()}You can undo it until your first race.</p><div class="row" style="gap:8px"><button class="btn big" data-a="close">Not yet</button>${goBtn('Start fresh','freshgo','pk')}</div>`
  :`<h2>Start fresh</h2><p class="dim" style="margin:4px 0 14px">Back to day one, with permanent bonuses.</p>
  <div class="kl"><div><h3>You keep</h3><p>Your points and bonuses</p><p>Paints you've won${titles()?', and your cups':''}</p><p>Sponsor looks and fast forward</p></div><div><h3>You start again</h3><p>Cars, parts, rare parts and cash</p><p>Drivers and level</p><p>Garage upgrades</p></div></div>
- <div class="win"><div class="row"><span>Points right now${S.leg.runs?'':', with 3 extra the first time'}</span><span class="big">${g}</span></div>${l<30?`<div class="row dim sm"><span>At level ${lvT(l+1)}</span><span>${nx}</span></div>`:''}<div class="row dim sm"><span>Every point also adds 1.5% to prizes, cred and training for good. On the street your cars are also 5% quicker</span></div></div>
+ <div class="win"><div class="row"><span>Points right now${S.leg.runs?'':', with 3 extra the first time'}</span><span class="big">${g}</span></div>${l<30?`<div class="row dim sm"><span>At level ${lvT(l+1)}</span><span>${nx}</span></div>`:''}<div class="row dim sm"><span>Every point also adds 0.5% to prizes, cred and training for good. On the street your cars are also 5% quicker</span></div></div>
  ${S.leg.pts?bonusList():''}<div style="height:12px"></div><div class="row" style="gap:8px"><button class="btn big" data-a="close">Not yet</button>${goBtn('Start fresh for '+g,'freshask','pk')}</div>`)}
 let GOT=0;
 function bonusModal(got){if(got===undefined)got=GOT;GOT=got||0;const t=S.leg.times,a=t[t.length-1],b=t[t.length-2];
