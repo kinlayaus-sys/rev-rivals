@@ -1,6 +1,6 @@
 /* ===== state ===== */
 const KEY='revrivals1';
-let S=null,tab='career',RUN=null,SPD=2;window.ZOOM=2;const CAMS=['chase','heli','tv'],CAMN={chase:'Chase',heli:'High',tv:'TV'};let CAMI=0;
+let S=null,tab='career',RUN=null,SPD=2;window.ZOOM=2;const CAMS=['dir','chase','heli','tv'],CAMN={dir:'Auto',chase:'Chase',heli:'High',tv:'TV'};let CAMI=0;
 const stockParts=()=>Object.fromEntries(PARTS.filter(p=>!p.p).map(p=>[p.id,1])),stockEq=()=>({engine:'engine0',tyres:'tyres0',susp:'susp0',aero:'aero0',brakes:'brakes0',cooling:'cooling0',nos:'nos0'});
 function switchCar(id){S.cars=S.cars||{};S.cars[S.frame]={parts:S.parts,eq:S.eq,paint:S.paint,cos:S.cos};const t=S.cars[id]||{parts:stockParts(),eq:stockEq(),paint:S.paint,cos:{}};S.cos=t.cos||{};S.parts=t.parts;S.eq=t.eq;S.paint=t.paint;S.frame=id}
 const newSave=(name,frame)=>fixIdle(fixCrew({v:1,lv:1,name,frame,cash:0,owned:{hatch:1},cars:{},paint:PAINTS[0],parts:stockParts(),
@@ -13,7 +13,7 @@ function carStats(id=S.frame){const Q=carOf(id),F=FRAMES[id],c={...F.s};
  {const w=S&&S.leg?worksK():1;for(const k of STATS)c[k]=clamp(c[k]*w,1,999)}const np=PBY[Q.eq.nos]||PBY.nos0,nl=Q.parts[np.id]||1;c.nos={fill:np.nos.fill*(1-.1*(nl-1)),boost:np.nos.boost,dur:np.nos.dur};c.tm=F.tm||1;c.am=F.am||1;c.cg=F.cg||1;return c}
 const baseStats=()=>({...FRAMES[S.frame].s});
 const lookOf=(eq,f=S.frame,cos=S&&eq===S.eq?S.cos:null)=>{const o={};for(const k in eq)o[k]=lookN(eq[k],f);const n=SLOTS.reduce((a,[k])=>a+(o[k]?1:0),0);o.vinyl=n>=2?1+(n-2)%4:0;if(cos&&cos.vin!==undefined)o.vinyl=cos.vin;if(cos&&['liv',...ZN].some(k=>cos[k]))o.cos={...cos};return o};
-const me=m=>({id:'p',isP:true,name:CBY[cur().id].n,plate:S.name,pk:m?perk(cur(),m):null,color:S.paint,frame:S.frame,car:carStats(),dr:S.dr,look:lookOf(S.eq)});
+const me=m=>({ov:m&&overOn()?1:0,id:'p',isP:true,name:CBY[cur().id].n,plate:S.name,pk:m?perk(cur(),m):null,color:S.paint,frame:S.frame,car:carStats(),dr:S.dr,look:lookOf(S.eq)});
 /* the second car: another of your drivers, in a car that's allowed in, picked per league and remembered */
 const mates=(m=NM)=>!m||m.boss||m.co||!S.races?[]:S.crew.filter(c=>c!==cur()&&!c.ssn&&c.car&&cls(c.car)==(m.t||1)).sort((a,b)=>crewTime(m,a)-crewTime(m,b));
 const mateOf=(m=NM)=>mates(m).find(c=>c.id==(S.two||{})[m.t||1])||null;
@@ -40,7 +40,7 @@ function doTrade(){S.traded=1;if(S.frame=='hatch'){S.parts=stockParts();S.eq=sto
 let NM=null,LASTT=null;
 const DIFFN=['Easy','Normal','Hard'],DPAY=[.7,1,1.4],DREP=[.4,1,1.5];
 function baseIdx(){const l=lvl(),nx=REPL[l];const f=nx?clamp((S.rep-REPL[l-1])/(nx-REPL[l-1]),0,1):1;const x=l-1+f;return pro()?clamp(x,15,30):club()?clamp(x,8,20):clamp(x,0,7)}
-function applyDiff(m,d){const k=KD[m.kd]||{i:0,p:1,r:1};if(S.ng)d=0;m.dl=d;const c=m.t>=2,dn=S.races?lvl()-raceLv():0,b=baseIdx()-dn;m.idx=m.t==3?Math.max(14.5,b+d*PCD+k.i*2):c?Math.max(7,b-.45+d*CD+k.i*2):clamp(b+d*(d>0?.8:.35)+k.i,dn?0:-9,7.99);/* racing below your level is for drivers who need it: no Hard bonus down there, and it pays less a level */const e=dn&&d>0?1:d+1;m.pay=DPAY[e]*k.p*(m.tw=='long'?1.6:1);if(dn)m.pay*=Math.pow(.8,dn);m.dn=dn;m.repm=(c?[.65,1,1.5][e]*(m.t==3?CK3:CK):DREP[e])*k.r*(m.tw=='cred'?2:1)*repK()*Math.pow(.55,dn);return m}
+function applyDiff(m,d){const k=KD[m.kd]||{i:0,p:1,r:1};m.dl=d;const c=m.t>=2,dn=S.races?lvl()-raceLv():0,b=baseIdx()-dn;m.idx=m.t==3?Math.max(14.5,b+d*PCD+k.i*2):c?Math.max(7,b-.45+d*CD+k.i*2):clamp(b+d*(d>0?.8:.35)+k.i,dn?0:-9,7.99);/* racing below your level is for drivers who need it: no Hard bonus down there, and it pays less a level */const e=dn&&d>0?1:d+1;m.pay=DPAY[e]*k.p*(m.tw=='long'?1.6:1);if(dn)m.pay*=Math.pow(.8,dn);m.dn=dn;m.repm=(c?[.65,1,1.5][e]*(m.t==3?CK3:CK):DREP[e])*k.r*(m.tw=='cred'?2:1)*repK()*Math.pow(.55,dn);return m}
 /* club: CD is how far apart Easy, Normal and Hard sit in levels, CK how much more cred it pays */
 const CD=1.35,CK=20,CK3=19;
 /* ex: the other events on the board, so tonight never shows the same place twice */
@@ -83,7 +83,7 @@ let LASTM=null,gtab='parts',lastCash=null;
 let PV=null,PV_t=0;
 const pvLook=()=>{const l=lookOf(S.eq);if(PV&&PV.p){const p=PBY[PV.p];l[p.slot]=lookN(p.id,S.frame)}if(PV&&PV.s){const d=SPB[PV.s];l.cos={...(l.cos||{}),liv:PV.s,[d.z]:PV.s}}return l};
 /* on the Drivers page the car up top is whoever you're looking at */
-const dvCar=()=>{if(S&&tab=='season'&&S.cup2){const f=S.ssn?S.ssn.car:entry().car,q=f&&f!=S.frame&&(S.cars||{})[f];return q?{f,p:q.paint,l:lookOf(q.eq,f,q.cos||null),n:S.name.toUpperCase().slice(0,8)}:null}if(!S||tab!='driver')return null;const c=S.crew[DV],f=c&&c!==cur()&&c.car,q=f&&(S.cars||{})[f];return q?{f,p:q.paint,l:lookOf(q.eq,f,q.cos||null),n:S.name.toUpperCase().slice(0,8)}:null};
+const dvCar=()=>{if(S&&tab=='season'&&S.cup2){const q0=ssAt(),f=q0?q0.car:entry().car,q=f&&f!=S.frame&&(S.cars||{})[f];return q?{f,p:q.paint,l:lookOf(q.eq,f,q.cos||null),n:S.name.toUpperCase().slice(0,8)}:null}if(!S||tab!='driver')return null;const c=S.crew[DV],f=c&&c!==cur()&&c.car,q=f&&(S.cars||{})[f];return q?{f,p:q.paint,l:lookOf(q.eq,f,q.cos||null),n:S.name.toUpperCase().slice(0,8)}:null};
 const SHOW=()=>dvCar()||S?dvCar()||{f:S.frame,p:S.paint,l:pvLook(),n:S.name.toUpperCase().slice(0,8)}:{f:'hatch',p:PAINTS[0],l:{},n:(window.__nm||'').toUpperCase().slice(0,8)||'ROOKIE'};
 function hero(t,p,r=''){$('#hero').innerHTML=`<div><h1>${t}</h1>${p?`<p>${p}</p>`:''}</div>${r}`}
 function render(){
@@ -102,11 +102,14 @@ function renderStart(){document.title='Rev Rivals';$('#desk').hidden=true;
  <label for="nm"><b>Name your garage. It goes on the plate</b></label><input class="plate" id="nm" maxlength="14" placeholder="ROOKIE" autocomplete="off" spellcheck="false" value="${esc(window.__nm||'')}">
  ${goBtn('Start career','begin')}</section>`;look()}
 /* the rep gauge is a rev counter: win races, wind it to the redline */
-function tach(l,f,full){const A=q=>(140+q*260)*Math.PI/180,pt=(q,r)=>[(50+Math.cos(A(q))*r).toFixed(1),(50+Math.sin(A(q))*r).toFixed(1)].join(' '),arc=(a,b,r)=>`M${pt(a,r)}A${r} ${r} 0 ${(b-a)*260>180?1:0} 1 ${pt(b,r)}`;
+/* in space it's an orbit: the ring is the level, the moon is how far round you are */
+function orbit(l,f,full){const a=(-90+Math.min(1,f)*360)*Math.PI/180,x=50+Math.cos(a)*41,y=46+Math.sin(a)*41,q=f>=.999?359.9:f*360,e=(-90+q)*Math.PI/180;
+ return `<svg class="tach" viewBox="0 0 100 92" role="img" aria-label="Level ${l}"><circle cx="50" cy="46" r="41" fill="#080a1cb0" stroke="#8fa0ff33" stroke-width="2.500"/><ellipse cx="50" cy="46" rx="41" ry="13" fill="none" stroke="#8fa0ff2e" transform="rotate(-24 50 46)"/>${f>.01?`<path d="M50 5A41 41 0 ${q>180?1:0} 1 ${(50+Math.cos(e)*41).toFixed(1)} ${(46+Math.sin(e)*41).toFixed(1)}" fill="none" stroke="${full?'#b58bff':'#6ff0e0'}" stroke-width="4" stroke-linecap="round"/>`:''}<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.500" fill="#fff"/><text x="50" y="55" text-anchor="middle" font-size="33" style="font-style:normal;font-weight:700">${l}</text><text x="50" y="70" text-anchor="middle" font-size="12" style="font-style:normal;font-weight:500;fill:#a4abd4">level</text></svg>`}
+function tach(l,f,full){if(isNG())return orbit(l,f,full);const A=q=>(140+q*260)*Math.PI/180,pt=(q,r)=>[(50+Math.cos(A(q))*r).toFixed(1),(50+Math.sin(A(q))*r).toFixed(1)].join(' '),arc=(a,b,r)=>`M${pt(a,r)}A${r} ${r} 0 ${(b-a)*260>180?1:0} 1 ${pt(b,r)}`;
  return `<svg class="tach" viewBox="0 0 100 92" role="img" aria-label="Street level ${l}"><circle cx="50" cy="50" r="46" fill="#0b0d12b0"/><path d="${arc(0,1,41)}" stroke="#ffffff26" stroke-width="7" fill="none"/><path d="${arc(.86,1,41)}" stroke="#ff5a45" stroke-width="7" fill="none"/>${f>.01?`<path d="${arc(0,Math.min(1,f),41)}" stroke="${full?'#ff5a45':'#ffa12b'}" stroke-width="7" fill="none"/>`:''}${Array.from({length:9},(_,i)=>`<path d="M${pt(i/8,35)}L${pt(i/8,31)}" stroke="#fff9" stroke-width="1.500"/>`).join('')}<path d="M${pt(f,20)}L${pt(f,40)}" stroke="#fff" stroke-width="3" stroke-linecap="round"/><text x="49" y="62" text-anchor="middle" font-size="36">${l}</text><text x="50" y="82" text-anchor="middle" font-size="13" style="font-weight:600;fill:#a3abb8">level</text></svg>`}
 const recOf=id=>S.rec[id]||{w:0,l:0};
 function rivalRow(v,q){const rc=recOf(v.id),seen=rc.w+rc.l>0,off=!q&&!seen;
- return `<div class="rv ${off?'off':''}"><canvas class="sp" width="208" height="120" data-f="${v.fr}" data-c="${v.c}" data-v="${1+RIV.indexOf(v)%4}"></canvas><div><b>${esc(v.n)}</b><p>${q&&rc.w>0&&!hasPaint(v.id)&&v.id!='r6'?'Their paint: '+rc.w+' of 5 wins':q?v.tag:seen?'“'+v.q[(rc.w+rc.l)%3]+'”':v.lv>lvl()?'Turns up at level '+v.lv:'Not raced yet'}</p></div><div class="wl ${rc.w>rc.l?'gr':rc.l>rc.w?'rd':'dim'}">${seen?'You '+rc.w+'–'+rc.l:q?'New':''}</div></div>`}
+ return `<div class="rv ${off?'off':''}"><canvas class="sp" width="208" height="120" data-f="${v.fr}" data-c="${v.c}" data-v="${1+RIV.indexOf(v)%4}"></canvas><div><b>${esc(v.n)}</b><p>${q&&rc.w>0&&!hasPaint(v.id)&&v.id!='r6'?'Their paint: '+rc.w+' of 5 wins':q?v.tag:seen?'“'+v.q[(rc.w+rc.l)%3]+'”':v.lv>lvl()?'Turns up at level '+lvT(v.lv):'Not raced yet'}</p></div><div class="wl ${rc.w>rc.l?'gr':rc.l>rc.w?'rd':'dim'}">${seen?'You '+rc.w+'–'+rc.l:q?'New':''}</div></div>`}
 /* halfway through 5 and 6 one part turns up ahead of time */
 const EARLY=['tyres4','cooling3'],lvlF=()=>{const l=lvl(),a=REPL[l-1],b=REPL[l];return b?clamp((S.rep-a)/(b-a),0,1):1},okP=p=>p.rare?rareOn(p):lvl()>p.u||(lvl()==p.u&&EARLY.includes(p.id)&&lvlF()>=.5);
 /* race time over tonight's events, nitro included, for the money. [best you can buy now, best to save for] */
@@ -124,13 +127,13 @@ const bestBuy=()=>buys()[0],saveFor=()=>buys()[1];
 function levelCard(){const l=lvl()+1,o=[],ps=shopL().filter(p=>p.u+1==l&&!EARLY.includes(p.id)),cs=Object.values(FRAMES).filter(f=>f.lv==l&&!f.slip&&!f.hid&&!f.own&&((f.cl||1)==1||(f.cl==2?S.cleared:S.cup2)));
  if(cs.length)o.push([IC.tyres,cs.length>1?cs.length+' new cars':'A new car',cs.map(f=>f.n).join(', ')]);
  if(l==5&&S.crew.length<2)o.push([IC.drv,'Someone\'s asking about you','A driver wants to join, with their own car']);if((l==9||l==12)&&S.crew.length<SEATS(l))o.push([IC.drv,'A new driver','Take your pick. They bring their own car, ready to race']);if(ps.length)o.push([IC[ps[0].slot],ps.length+' new part'+(ps.length>1?'s':''),ps.map(p=>p.n).join(', ')]);
- if(l==2&&!S.ng)o.push([IC.engine,'Difficulty','Easy pays less, Hard pays more']);if(l==3&&S.ng)o.push([IC.cooling,'Start fresh','Open from now on. In New Game+ you will need it']);if(l==2)o.push([IC.cooling,'Garage upgrades','In the garage, under Upgrades']);if(l==7&&!S.cleared)o.push([IC.nos,'Ghost','He\'ll race you now'+(S.leg.runs?'':', best of three')]);if(l==15&&!S.cup2)o.push([IC.nos,'Velvet','The club boss will race you now'+(S.leg.vel?'':', best of three')]);if(S.cup2){const s=SER.findIndex((q,i)=>q.lv==l&&i==titles());if(s>=0)o.push([IC.nos,SER[s].n,'A new cup opens on the Season tab'])}if(l==26&&titles()>=SER.length)o.push([IC.nos,'Zero','The champion will race you now, best of three']);if(S.cleared&&l>=8)o.push([IC.cooling,'Worth more fresh','Starting fresh gives more points']);
- modal(`<div class="lvc"><p>Street cred</p><div>Level ${l}</div></div><ul class="how lvl">${o.map(([i,t,d])=>`<li><i>${i}</i><span><b>${t}</b>${esc(d)}</span></li>`).join('')}</ul><p class="dim" style="margin:0 0 14px">Rivals step up too.</p><div class="end2"><button class="btn big" data-a="close">Not yet</button>${goBtn('Rep up','repok')}</div>`)}
+ if(l==2&&!S.ng)o.push([IC.engine,'Difficulty','Easy pays less, Hard pays more']);if(S.ng){const d=SCREW.find(d=>d.sx==l);if(d)o.push([IC.drv,d.n,'A new driver for hire, better than any from Earth. '+d.td])}if(l==2)o.push([IC.cooling,'Garage upgrades','In the garage, under Upgrades']);if(l==7&&!S.cleared)o.push([IC.nos,'Ghost','He\'ll race you now'+(S.leg.runs?'':', best of three')]);if(l==15&&!S.cup2)o.push([IC.nos,'Velvet','The club boss will race you now'+(S.leg.vel?'':', best of three')]);if(S.cup2){const s=SER.findIndex((q,i)=>q.lv==l&&i==titles());if(s>=0)o.push([IC.nos,SER[s].n,'A new cup opens on the Season tab'])}if(l==26&&titles()>=SER.length)o.push([IC.nos,'Zero','The champion will race you now, best of three']);if(S.cleared&&l>=8)o.push([IC.cooling,'Worth more fresh','Starting fresh gives more points']);
+ modal(`<div class="lvc"><p>Street cred</p><div>Level ${lvT(l)}</div></div><ul class="how lvl">${o.map(([i,t,d])=>`<li><i>${i}</i><span><b>${t}</b>${esc(d)}</span></li>`).join('')}</ul><p class="dim" style="margin:0 0 14px">Rivals step up too.</p><div class="end2"><button class="btn big" data-a="close">Not yet</button>${goBtn('Rep up','repok')}</div>`)}
 const note2=(t,d)=>{toast(3,`<b>${t}</b><span>${d}</span>`);$('#toast').firstChild.hidden=true};
 /* the second driver just turns up, car and all. No fee, no menu */
 function joinNow(){const id=joiner();if(!id)return;hireGuy(id);save();render();arrive(CBY[id],1);SND.stamp()}
 /* a new driver deserves an entrance */
-function arrive(d,st){const c=S.crew.find(q=>q.id==d.id),f=carFor(c);modal(`<div class="arr"><canvas class="sp" width="780" height="440" data-f="${f}"></canvas><div class="row">${helm(d.id,84)}<div><p class="dim">${st?'Wants to join you':'Joins the garage'}</p><h2>${d.n}</h2></div></div><p class="aq">“${d.q}”</p>${st?`<p>Word is you run a good garage. ${fn(d.id)} wants in, brings their own car, and doesn't want a cent up front.</p>`:''}<div class="row"><span>${FRAMES[f].n}</span>${rk(score(c),1)}</div><p class="dim" style="margin:8px 0 16px">${d.td}.${c.al?' Already out racing on auto.':' Send them out yourself, or teach them auto for '+money(aCost(c))+'.'}</p></div>${goBtn('Welcome aboard','close')}`);thumbs()}
+function arrive(d,st){const c=S.crew.find(q=>q.id==d.id),f=carFor(c);modal(`<div class="arr">${f?`<canvas class="sp" width="780" height="440" data-f="${f}"></canvas>`:''}<div class="row">${helm(d.id,84)}<div><p class="dim">${st?'Wants to join you':'Joins the garage'}</p><h2>${d.n}</h2></div></div><p class="aq">“${d.q}”</p>${st?`<p>Word is you run a good garage. ${fn(d.id)} wants in, brings their own car, and doesn't want a cent up front.</p>`:''}${f?`<div class="row"><span>${FRAMES[f].n}</span>${rk(score(c),1)}</div>`:'<p>Needs a craft before they can race.</p>'}<p class="dim" style="margin:8px 0 16px">${d.td}.${c.al?' Already out racing on auto.':' Send them out yourself, or teach them auto for '+money(aCost(c))+'.'}</p></div>${goBtn('Welcome aboard','close')}`);thumbs()}
 const goHome=()=>{tab='career';NM=null;render();window.scrollTo(0,0)};
 /* ===== events ===== */
 document.addEventListener('click',e=>{
@@ -151,9 +154,11 @@ document.addEventListener('click',e=>{
  else if(a=='licence'){closeM();S.licSeen=1;save();licenceCard()}
  else if(a=='fresh'){S.nudge=lvl();freshModal()}
  else if(a=='freshask')freshModal(1);
- else if(a=='freshgo'){const g=startFresh(t.dataset.n===undefined?S.ng:+t.dataset.n);MENU=false;save();closeM();goHome();bonusModal(g);swing(1)}
+ else if(a=='freshgo'){const g=startFresh();MENU=false;save();closeM();goHome();bonusModal(g);swing(1)}
  else if(a=='bonuses')bonusModal(0);
  else if(a=='bonus'){const b=BON.find(q=>q.id==t.dataset.i),c=bcost(b);S.leg.rf=0;if(c&&S.leg.pts>=c&&!(b.at>S.leg.runs)){S.leg.pts-=c;S.leg.r[b.id]=lg(b.id)+1;setCap();BBK='';save();const T=$('#modal').innerText,w=T.includes('You keep'),u=T.includes('Yours for good, whatever');render();u?unlocksModal():w?freshModal():bonusModal();SND.stamp()}}
+ else if(a=='odsw'){S.odOff=S.odOff?0:1;save();bonusModal()}
+ else if(a=='loyal'){const L=loyL(),i=L.findIndex(c=>c.id==loyId());S.leg.loy=L[(i+1)%L.length].id;save();const w=$('#modal').innerText.includes('You keep');w?freshModal():bonusModal()}
  else if(a=='undo'){undoFresh();save();goHome()}
  else if(a=='callout'){const m=callout();if(m&&!RUN)startRace(m)}
  else if(a=='log')logModal();
@@ -167,9 +172,10 @@ document.addEventListener('click',e=>{
  else if(a=='close'){GOT=0;closeM();render();awayShow()}
  else if(a=='go'){if(RUN)return;board();startRace(NM)}
  else if(a=='again'){closeM();NM=applyDiff({...LASTM,tw:null,kd:''},LASTM.dl||0);startRace(NM)}
+ else if(a=='arep'){S.ar=S.ar?0:1;if(S.ar&&autoRep()){closeM();note2('Level '+lvT(),'Your car was ready, so you moved up.')}else openSheet('level');save();render()}
  else if(a=='repup'){if(canUp()){closeM();goHome();levelCard()}}
- else if(a=='repok'){if(canUp()){closeM();SND.slam();S.upB={c:S.cash,n:S.crew.length,r:S.races,on:S.lvOn||0,board:S.board,bi:S.bi,bf:S.bf};const st=SEATS(lvl());S.lv=lvl()+1;S.lvOn=S.on||0;S.board=[];NM=null;save();goHome();swing(1);if(S.crew.length>1&&SEATS(lvl())>st&&S.crew.length<SEATS(lvl()))openSheet('hire');if(joiner()){joinNow();return}note2('Level '+lvl(),'Changed your mind? Tap the level dial before your next race.')}}
- else if(a=='repback'){if(canDown()){const b=S.upB;delete S.upB;S.lv=lvl()-1;S.lvOn=b.on;S.board=b.board||[];S.bi=b.bi||0;S.bf=b.bf||0;closeM();save();goHome();note2('Back to level '+lvl(),'Rep up again whenever you like.')}}
+ else if(a=='repok'){if(canUp()){closeM();SND.slam();S.upB={c:S.cash,n:S.crew.length,r:S.races,on:S.lvOn||0,board:S.board,bi:S.bi,bf:S.bf};const st=SEATS(lvl());S.lv=lvl()+1;S.lvOn=S.on||0;S.board=[];NM=null;save();goHome();swing(1);if(S.crew.length>1&&SEATS(lvl())>st&&S.crew.length<SEATS(lvl()))openSheet('hire');if(joiner()){joinNow();return}note2('Level '+lvT(),'Changed your mind? Tap the level dial before your next race.')}}
+ else if(a=='repback'){if(canDown()){const b=S.upB;delete S.upB;S.lv=lvl()-1;S.lvOn=b.on;S.board=b.board||[];S.bi=b.bi||0;S.bf=b.bf||0;closeM();save();goHome();note2('Back to level '+lvT(),'Rep up again whenever you like.')}}
  else if(a=='reroll'){const c=rollCost();if(S.cash>=c){S.cash-=c;S.bf=0;S.board=[];S.mine=0;NM=null;save();render()}}
  else if(a=='diff'){S.diff=+t.dataset.d;S.str=S.bad=0;save();render()}
  else if(a=='showdown'){if(!RUN){/* send your best */const i=bestCrew(showdownMatch());if(i!=S.act&&S.crew[i].car)pick(i);startRace(showdownMatch())}}
@@ -183,40 +189,46 @@ document.addEventListener('click',e=>{
  else if(a=='buy'){const p=pv(t.dataset.p);if(S.cash>=p.p&&okP(p)){S.cash-=p.p;S.parts[p.id]=1;S.eq[p.slot]=p.id;save();render();slotModal(p.slot);fitCam(p.slot);SND.buy()}}
  else if(a=='equip'){const p=pv(t.dataset.p);S.eq[p.slot]=p.id;save();render();slotModal(p.slot);swing(1);SND.buy()}
  else if(a=='up'){const p=pv(t.dataset.p),lv=S.parts[p.id],c=upCost(p,lv);if(lv<3&&S.cash>=c){S.cash-=c;S.parts[p.id]=lv+1;save();render();slotModal(p.slot);swing(1);SND.buy()}}
- else if(a=='seat'){const i=+t.dataset.i;if(S.crew[i].ssn){closeM();tab='season';render();window.scrollTo(0,0);return}CF=-1;if(!carFor(S.crew[i])){CF=i;tab='garage';gtab='cars';render();window.scrollTo(0,0);return}const l0=S.league;pick(i);DV=S.act;save();render();if((S.league||1)<l0)note2(fn(cur().id)+' races '+(S.league==2?'at the club':'on the street'),'Give them a '+(l0==3?'pro':'club')+' car to keep them '+(l0==3?'with the pros.':'at the club.'))}
+ else if(a=='seat'){const i=+t.dataset.i;if(S.crew[i].ssn){closeM();if(S.crew[i].trip){tripSheet(i);return}tab='season';{const q=SLS().find(q=>q.id==S.crew[i].id);if(q)S.sv=q.k}render();window.scrollTo(0,0);return}CF=-1;if(!carFor(S.crew[i])){CF=i;tab='garage';gtab='cars';render();window.scrollTo(0,0);return}const l0=S.league;pick(i);DV=S.act;save();render();if((S.league||1)<l0)note2(fn(cur().id)+' races '+(S.league==2?'at the club':'on the street'),'Give them a '+(l0==3?'pro':'club')+' car to keep them '+(l0==3?'with the pros.':'at the club.'))}
  else if(a=='viewdr'){DV=+t.dataset.i;tab='driver';render()}
  else if(a=='tohire')joiner()?joinNow():openSheet('hire');
  else if(a=='sheet')openSheet(t.dataset.k);
  else if(a=='snd'){$('#snd').click();openSheet('settings')}
  else if(a=='how')howModal();
- else if(a=='hire'){const d=CBY[t.dataset.i];if(S.cash>=feeOf(d)&&cands().includes(d.id)&&S.crew.length<SEATS(lvl())&&!S.crew.some(c=>c.id==d.id)){hireGuy(d.id);closeM();save();render();arrive(d);SND.stamp()}}
+ else if(a=='hire'){const d=CBY[t.dataset.i];if(S.cash>=feeOf(d)&&cands().includes(d.id)&&(d.sx||S.crew.length<SEATS(lvl()))&&!S.crew.some(c=>c.id==d.id)){hireGuy(d.id);closeM();save();render();arrive(d);SND.stamp()}}
  else if(a=='two'){const L=mates(),m=mateOf(),i=m?L.indexOf(m):-1,k=NM.t||1;S.two=S.two||{};S.t2=1;S.two[k]=i+1<L.length?L[i+1].id:null;save();closeM();goHome()}
  else if(a=='kit'){const k=KITS.find(k=>k.id==t.dataset.i);if(k&&!kit(k.id)&&S.cash>=k.c){S.cash-=k.c;S.leg.kit[k.id]=1;save();render();note2(k.n,'Tap the speed button in a race.');SND.buy()}}
  else if(a=='code'){const v=t.dataset.c||$('#cin').value,m=cheat(v);if(m){save();render()}if(AW&&m){closeM();awayShow(1);return}openSheet('codes');modal(codeSheet(m?[m,1]:['Not a code. Or not yet.',0]),'sht');SH='codes';if(m)SND.buy()}
  else if(a=='join')joinNow();
  else if(a=='rl'){const l=lvl(),lo=pro()?Math.min(15,l):club()?Math.min(8,l):1,v=t.dataset.d?clamp(raceLv()+ +t.dataset.d,lo,l):0;if(v)cur().rl=v;else delete cur().rl;if(v==l&&S.crew.every(q=>q===cur()||score(q)<=score()))delete cur().rl;save();render()}
  else if(a=='cup'){S.sel3=+t.dataset.i;render()}
- else if(a=='sdrv'){SDN=+t.dataset.n;openSheet('sdrv')}
+ else if(a=='sdrv')openSheet('sdrv');
  else if(a=='scar'){if(proCars().length){openSheet('scar');thumbs()}else{closeM();S.seenCars=1;setLeague(3);tab='garage';gtab='cars';render();window.scrollTo(0,0)}}
- else if(a=='sset'){const T=entry();if(t.dataset.f)T.car=t.dataset.f;else{const id=t.dataset.i,o=T.ids[SDN],k=T.ids.indexOf(id);if(k>=0&&k!=SDN)T.ids[k]=o;T.ids[SDN]=id}save();closeM();render();thumbs()}
- else if(a=='pitup'){const p=pcC();if(p&&S.cash>=p){S.cash-=p;S.pc=pcN()+1;save();render();SND.buy()}}
- else if(a=='sgo'){const s=S.sel3||0;if(S.ssn)return;if(ssStart(s)){save();render();window.scrollTo(0,0);SND.stamp();note2(fn(S.ssn.ids[0])+' and '+fn(S.ssn.ids[1])+' are away','Back in '+hm(ssLen(s))+', even if you close the game.')}else note2('Someone has to mind the garage','The driver who stays home needs a car.')}
+ else if(a=='sset'){const T=entry();if(t.dataset.f)T.car=t.dataset.f;else{T.id=t.dataset.i;T.pk=1}save();closeM();render();thumbs()}
+ else if(a=='pitup'){const k=t.dataset.k,p=pcC(k);if(p&&S.cash>=p){S.cash-=p;(S.pcs=S.pcs||{})[k]=pcN(k)+1;save();render();SND.buy()}}
+ else if(a=='sgo'){const s=S.sel3||0,k=sv();if(ssAt(k))return;if(ssStart(s)){save();render();window.scrollTo(0,0);SND.stamp();note2(fn(ssAt(k).id)+' is away','Back in '+hm(ssLen(s))+', even if you close the game.')}else note2('Someone has to mind the garage','The driver who stays home needs a car.')}
  else if(a=='sbuild'){const f=entry().car,c=f&&S.crew.find(c=>carFor(c)==f);closeM();if(c)pick(S.crew.indexOf(c));tab='garage';gtab=f?'parts':'cars';if(f&&!c&&fits(f,cur().id))assign(cur(),f);if(!f)S.seenCars=1;save();render();window.scrollTo(0,0);swing()}
- else if(a=='sres'){const q=S.ssn,z=ssCollect();if(z){save();tab='season';render();ssResult({...z,q});SND.stamp()}}
+ else if(a=='sres'){const z=ssCollect(t.dataset.i===undefined?undefined:+t.dataset.i);if(z){save();tab='season';render();ssResult(z);SND.stamp()}}
  else if(a=='kg'){S.kg=S.kg>0?0:KGN;S.kgd=0;save();t.outerHTML=kgRow();kgArm()}
  else if(a=='mcont')openGame();
- else if(a=='mnew')newModal(t.dataset.n===undefined?undefined:+t.dataset.n);
+ else if(a=='mnew')newModal();
  else if(a=='munl')unlocksModal();
  else if(a=='mmenu'){save();closeM();MENU=true;tab='career';render();window.scrollTo(0,0);swing()}
  else if(a=='mexit'){save();try{window.close()}catch(x){}setTimeout(()=>note2('Saved','You can close this tab now.'),200)}
- else if(a=='ngcard')ngCard();
+ else if(a=='ngcard')S.ng?topCard():launchCard();
+ else if(a=='launchgo'){if(launch()){save();closeM();liftOff(()=>{goHome();swing(1);note2('Welcome to space','Everyone else needs a craft of their own.')})}}
+ else if(a=='steam'){S.sv=+t.dataset.i;closeM();tab='season';render();window.scrollTo(0,0)}
+ else if(a=='scall'){if(ssCall(t.dataset.m)){save();const d=$('#sl-d');if(d)d.dataset.k='';seasonTick()}}
+ else if(a=='trips')tripSheet(+t.dataset.i);
+ else if(a=='tripgo'){const c=S.crew[TRI];if(tripStart(c,+t.dataset.k)){save();closeM();goHome();note2(fn(c.id)+' is on the road','Back in '+hm(TRIPS[+t.dataset.k].d)+', even if you close the game.');SND.stamp()}}
+ else if(a=='tripin'){const c=S.crew[+t.dataset.i],z=tripEnd(c);if(z){save();closeM();render();tripCard(c,z);SND.stamp()}}
  else if(a=='procard'){S.proSeen=1;save();proCard()}
- else if(a=='coachf'){const c=S.crew.find(c=>c.id==S.mk),v=c?c.dr.focus:0,o=c?coachUp(c,Math.max(coachCost(c.dr.focus),S.cash*.25),'focus',5):{n:0};S.mk=0;if(o.n){save();if(SH=='needs')openSheet('needs');render();note2(fn(c.id)+'’s focus '+v+' to '+(v+o.n),money(o.p)+' of coaching.');SND.buy()}}
+ else if(a=='coachf'){const c=S.crew.find(c=>c.id==S.mk),v=c?c.dr.focus:0,o=c?coachUp(c,Math.max(coachCost(c.dr.focus,c),S.cash*.25),'focus',5):{n:0};S.mk=0;if(o.n){save();if(SH=='needs')openSheet('needs');render();note2(fn(c.id)+'’s focus '+v+' to '+(v+o.n),money(o.p)+' of coaching.');SND.buy()}}
  else if(a=='buyall'){const o=buyAll();if(o.n||o.tr){closeM();save();goHome();note2((o.n?o.n+' upgrade'+(o.n>1?'s':'')+' fitted':'Drivers coached')+', '+money(o.cost),(o.b>o.a?'Score '+o.a+' to '+o.b+'. ':o.n?'Nitro refills faster. ':'')+(o.tr&&o.n?'Drivers coached '+o.tr+' point'+(o.tr>1?'s':'')+'. ':'')+(o.t?'Kept '+money(o.t)+' for a new driver.':''));SND.buy()}}
  else if(a=='planbuy'){const c=S.crew[+t.dataset.i];if(c&&planBuy(c).n){save();render();openSheet('upall');SND.buy()}}
  else if(a=='letgo'){if(t.dataset.ok){const c=S.crew[DV];S.old=S.old||{};S.old[c.id]=c;const A=cur();A.car=S.frame;S.crew.splice(DV,1);const i=S.crew.indexOf(A);seat(i<0?Math.max(0,S.crew.findIndex(q=>q.car)):i);if(cur().car)switchCar(cur().car);else if(S.frame.slice(2)==c.id)switchCar('hatch');for(const k of['x_','y_'])delete S.owned[k+c.id];fixCars(S);flip(cls());delete c.car;delete c.job;DV=S.act;closeM();save();render()}else{t.dataset.ok=1;t.textContent='Sure? You can rehire'}}
  else if(a=='train'){S.crew[DV].tr.stat=t.dataset.k;save();render()}
- else if(a=='coach'){const c=S.crew[DV],k=trStat(c),p=k?coachCost(c.dr[k]):1e9;if(S.cash>=p){S.cash-=p;c.dr[k]++;save();render();SND.buy()}}
+ else if(a=='coach'){const c=S.crew[DV],k=trStat(c),p=k?coachCost(c.dr[k],c):1e9;if(S.cash>=p){S.cash-=p;c.dr[k]++;save();render();SND.buy()}}
  else if(a=='reset'){e.preventDefault();if(t.dataset.ok){try{localStorage.removeItem(KEY);localStorage.removeItem(UNDO)}catch(x){}closeM();S=NM=LASTT=LASTM=AW=null;skin();gtab='parts';window.__nm='';lastCash=null;tab='career';render();window.scrollTo(0,0);swing()}else{t.dataset.ok=1;t.textContent='Tap again to confirm reset'}}
 });
 $('#enc').addEventListener('pointerdown',e=>{e.preventDefault();tap()});$('#enc').addEventListener('click',e=>{if(!e.detail)tap()});
@@ -232,20 +244,20 @@ $('#race').addEventListener('click',e=>{if(RUN&&!e.target.closest('button'))meet
 const sndL=()=>{$('#snd').textContent=SND.on?'Sound on':'Sound off'};$('#snd').addEventListener('click',()=>{SND.toggle();sndL();if(!RUN)SND.quiet()});sndL();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)SND.quiet();else awake()});
 document.addEventListener('pointerdown',()=>SND.ready(),{once:true});
-$('#spd').addEventListener('click',()=>{SPD=SPD==1?2:SPD==2&&kit('ff')?4:1;$('#spd').textContent=SPD+'×'});
+$('#spd').addEventListener('click',()=>{SPD=SPD==1?2:SPD==2&&kit('ff')?4:SPD==4&&upN('ff8')?8:1;$('#spd').textContent=SPD+'×'});
 $('#vw').addEventListener('click',()=>{MAPV=!MAPV;try{localStorage.setItem('rrview2',MAPV?'2':'3')}catch(e){}camLbl()});
-$('#zm').addEventListener('click',()=>{CAMI=(CAMI+1)%CAMS.length;try{localStorage.setItem('rrcam',CAMI)}catch(e){}camLbl()});
-$('#skip').addEventListener('click',()=>{if(RUN&&kit('skip'))endRace()});
+$('#zm').addEventListener('click',()=>{CAMI=(CAMI+1)%CAMS.length;try{localStorage.setItem('rrcam2',CAMI)}catch(e){}camLbl()});
+$('#skip').addEventListener('click',()=>{if(RUN&&canSkip(RUN.race))endRace()});
 {let n=0,t=0;$('.logo').addEventListener('click',()=>{const w=Date.now();n=w-t<700?n+1:1;t=w;if(n>=5&&S&&!RUN){n=0;openSheet('codes')}})}
 $('#quit').addEventListener('click',()=>{if(!RUN)return;if(RUN.qc){quitRace()}else{RUN.qc=1;$('#quit').textContent='Sure?';setTimeout(()=>{if(RUN){RUN.qc=0;$('#quit').textContent='Quit'}},2500)}});
 
 /* ===== boot ===== */
 S=load();if(S)setCap();skin();
 
-setInterval(()=>{if(!S||MENU){if(S){tick();save()}return}seasonTick();const g=tick(),ev=AEV;AEV=[];for(const e of ev)LE[e.d]={e,t:Date.now()};if(RUN)RUN.ae.push(...ev);if(!RUN){if(ev.length&&$('#modal').hidden&&!GD){render()}else if(g.length&&$('#modal').hidden&&(tab=='driver'||tab=='career')){tab=='driver'?render():deskDraw();for(const[id]of g)document.querySelectorAll(`[data-tb="${id}"]`).forEach(e=>e.parentNode.classList.add('pop'))}else live();if(tab=='career'){const n=needs().length;if(n!=live.n){live.n=n;deskDraw();titleSet()}}}save()},1000);
+setInterval(()=>{if(!S||MENU){if(S){tick();save()}return}seasonTick();{const f=RUN||!$('#modal').hidden?[]:firsts();if(f.length){save();render();note2('+'+f.reduce((a,q)=>a+q[1],0)+' bonus points',f.length>1?f.length+' firsts so far':f[0][0])}}const g=tick(),ev=AEV;AEV=[];for(const e of ev)LE[e.d]={e,t:Date.now()};if(RUN)RUN.ae.push(...ev);if(!RUN){if(ev.length&&$('#modal').hidden&&!GD){render()}else if(g.length&&$('#modal').hidden&&(tab=='driver'||tab=='career')){tab=='driver'?render():deskDraw();for(const[id]of g)document.querySelectorAll(`[data-tb="${id}"]`).forEach(e=>e.parentNode.classList.add('pop'))}else live();if(tab=='career'){const n=needs().length;if(n!=live.n){live.n=n;deskDraw();titleSet()}}}save()},1000);
 let HT=0;document.addEventListener('visibilitychange',()=>{if(!S)return;if(document.hidden){tick();HT=Date.now();return}/* back: settle the clock as if still hidden, then finish whatever was on track */tick.back=1;tick();tick.back=0;/* the race carried on without you, no faster than it would have on screen */if(RUN&&HT){let k=clamp((Date.now()-HT)/1000,0,900);if(k>3){meetEnd();if(!RUN.R.go){k-=RUN.R.cd;RUN.R.cd=0}for(k*=SPD;k>0&&!RUN.pl.fin;k-=.05)stepRace(RUN.R,.05,0,SPD);RUN.last=performance.now();if(RUN.pl.fin&&k>8)endRace()}}awayShow()});
 window.__rr={get S(){return S},predict,makeMatch,showdownMatch,applyDiff,baseIdx,payBase,carStats,me,rivals,getTrack,lapTime,estTime,newRace,finishRace,stepRace,RACES,FRAMES,PARTS,setS(x){S=x},newSave};
-try{MAPV=localStorage.getItem('rrview2')==='2';CAMI=(+localStorage.getItem('rrcam')||0)%CAMS.length}catch(e){}
+try{MAPV=localStorage.getItem('rrview2')==='2';CAMI=(+localStorage.getItem('rrcam2')||0)%CAMS.length}catch(e){}
 /* the stage: one canvas behind every menu. It only draws while something is moving, so a parked menu costs nothing */
 const REST={start:1.0,career:Math.PI+.64,garage:Math.PI+.64,driver:1.0,rivals:Math.PI+.64};
 let ZM=0,GA=REST.start,GT=null,GD=null,GL=0,GI=0;const CALM=matchMedia('(prefers-reduced-motion:reduce)').matches,THB={},TQ=[];
