@@ -17,10 +17,10 @@ const T10=[1,1,2,2,3,3,4,4,5,5],BON=[
  /* only on show once you've reached the pros */
  {id:'quick',vis:()=>S.leg.vel||S.cup2||S.ng,n:'Short Season',c:[10,14,18,22,28,34,40,48,56,65],d:'Seasons finish 5% sooner'},
  /* one-off perks. They turn up one at a time, at later resets */
- {id:'over',pk:1,at:10,n:'Overdrive',c:[30],d:'Nitro at every gate. Each burst is about half as strong, and makes a mistake more likely'},
- {id:'salv',pk:1,at:12,n:'Salvage',c:[30],d:'Win a race and there\'s a 1 in 5 chance you keep a part off a rival\'s car'},
- {id:'nite',pk:1,at:14,n:'Night Shift',c:[40],d:'Autos can bank four levels of cred while the game is closed, not two'},
- {id:'loyal',pk:1,at:16,n:'Loyalty',c:[60],d:'One driver keeps everything they\'ve learnt when you start fresh'}];
+ {id:'over',pk:1,at:4,n:'Overdrive',c:[30],d:'Nitro at every gate. Each burst is about half as strong, and makes a mistake more likely'},
+ {id:'salv',pk:1,at:6,n:'Salvage',c:[30],d:'Win a race and there\'s a 1 in 5 chance you keep a part off a rival\'s car'},
+ {id:'nite',pk:1,at:8,n:'Night Shift',c:[40],d:'Autos can bank four levels of cred while the game is closed, not two'},
+ {id:'loyal',pk:1,at:10,n:'Loyalty',c:[60],d:'One driver keeps everything they\'ve learnt when you start fresh'}];
 /* you can't rep up past a boss. The level he or she turns up at is as far as you go until they're beaten: 7 Ghost, 15 Velvet, 26 Zero. A save already past one stays where it is */
 const bossLv=(o=S)=>!o.cleared?7:!o.cup2?15:!o.cup3?26:0,gateLv=(o=S)=>bossLv(o)&&Math.max(bossLv(o),o.lv||1),repRoom=()=>Math.max(0,(gateLv()?REPL[gateLv()]||1/0:1/0)-S.rep),addRep=n=>{const g=Math.min(n,repRoom());S.rep+=g;return g};
 /* beating Zero raises the ceiling on the rewards themselves */
@@ -96,7 +96,7 @@ function setLeague(n){if(n==2&&!(S.cleared&&hasC())||n==3&&!(S.cup2&&hasP()))ret
 const arOn=()=>!!(S&&S.leg&&(S.leg.runs||S.ng)),ARC=new Map();
 function repReady(){const T=S.crew.filter(c=>carFor(c)&&!c.ssn),n=Math.max(1,...T.map(c=>cls(carFor(c)))),c=T.filter(c=>cls(carFor(c))==n).sort((a,b)=>score(b)-score(a))[0];if(!c)return{ok:false,have:0,need:0};const l=lvl(),have=score(c),k=[l,n,c.id,have,S.ng?1:0].join();
  if(!ARC.has(k)){const L=RACES.filter(t=>(t.t||1)==n&&t.ty!='final').slice(0,6),V=RIV.filter(v=>(v.t||1)==n&&v.lv<=(n==3?Math.max(15,l):n==2?Math.max(8,l):l+1)).map(v=>v.id),x=n==3?Math.max(15,l+.5):n==2?Math.max(8,l+.05):Math.min(7,l+.5),g=L.reduce((a,t,i)=>a+gap({...t,tid:t.id,rv:[0,1,2,3,4].map(j=>V[(i+j)%V.length]),idx:x},c),0)/L.length;if(ARC.size>99)ARC.clear();ARC.set(k,Math.round(g))}
- const g=ARC.get(k);/* even match or a touch under */return{ok:g>=-15,have,need:have-g-15}}
+ const g=ARC.get(k);/* even match or a touch under */return{ok:g>=-15||S.ng&&l<3,have,need:have-g-15}}
 function autoRep(){let n=0;while(S&&S.ar&&arOn()&&!RUN&&canUp()&&repReady().ok&&n<30){n++;S.lv=lvl()+1}if(n){delete S.upB;S.lvOn=S.on||0;S.board=[];S.bf=0;NM=null;BBK=''}return n}
 /* firsts: one-off points, paid the moment it happens and never again. [id, what, points, done yet?] */
 let FRS=null;const FIRST=()=>FRS||(FRS=[['g','Beat Ghost',5,()=>S.cleared||S.leg.vel],['v','Beat Velvet',10,()=>S.cup2||S.leg.vel],...[10,15,20,30].map((p,i)=>['c'+i,'Win the '+['Metro Cup','Speed Cup','Endurance Cup','World Tour'][i],p,()=>(S.leg.ti||0)>i]),['z','Beat Zero',50,()=>S.leg.champ],
@@ -141,7 +141,7 @@ const hrs=s=>{s=Math.round(s/60);return s>=60?Math.floor(s/60)+' h '+s%60+' min'
 const bonNow=b=>{const r=lg(b.id);return !r?'':{cash:'+'+Math.round(100*big('cash'))+'%',name:'+'+Math.round(100*big('name'))+'%',works:'+'+Math.round(100*(worksK()-1))+'%',hands:'+'+10*r+'%',ceil:'up to '+(70+3*r),shift:(1+r/2)+' hours',quick:5*r+'% sooner'}[b.id]};
 /* what it all adds up to, so a prize never looks like a mistake */
 const pcT=k=>'+'+Math.round((k-1)*100)+'%',allTold=()=>allK()>1||lg('cash')||lg('name')||lg('hands')?`<div class="win" style="padding:8px 0 10px"><div class="row"><span>All up, you earn</span><b>${pcT(cashK())} money</b></div><div class="row dim sm"><span>Cred ${pcT(repK())}, training ${pcT(legT())}</span></div><div class="row dim sm"><span>${pcT(allK())} of each comes from points you've earned</span></div></div>`:'';
-function bonusList(){return `<div class="row" style="margin:14px 0 4px"><h3>Permanent bonuses</h3><b class="am">${S.leg.pts} point${S.leg.pts==1?'':'s'} to spend</b></div>${allTold()}${BON.filter(b=>!b.pk&&(!b.vis||b.vis())).map(bonRow).join('')}${S.leg.runs>4?`<h3 style="margin:18px 0 0">Perks</h3>${(L=>L.slice(0,L.findIndex(b=>b.at>S.leg.runs)+1||9))(BON.filter(b=>b.pk)).map(bonRow).join('')}`:''}`}
+function bonusList(){return `<div class="row" style="margin:14px 0 4px"><h3>Permanent bonuses</h3><b class="am">${S.leg.pts} point${S.leg.pts==1?'':'s'} to spend</b></div>${allTold()}${BON.filter(b=>!b.pk&&(!b.vis||b.vis())).map(bonRow).join('')}${S.leg.runs>3?`<h3 style="margin:18px 0 0">Perks</h3>${(L=>L.slice(0,L.findIndex(b=>b.at>S.leg.runs)+1||9))(BON.filter(b=>b.pk)).map(bonRow).join('')}`:''}`}
 /* Loyalty: whoever you picked, or your best */
 const loyL=()=>(L=>L.length?L:S.crew)(S.crew.filter(c=>!CBY[c.id].sx)),loyId=()=>loyL().some(c=>c.id==S.leg.loy)?S.leg.loy:loyL().slice().sort((a,b)=>dSum(b)-dSum(a))[0].id,loyRow=()=>`. <button class="lk" style="display:inline;padding:0;min-height:0" data-a="loyal">${fn(loyId())} stays. Change</button>`;
 const bonRow=b=>{const r=lg(b.id),c=bcost(b);return `<div class="upg"><div><h3>${b.n}${r?` <span class="am">${b.pk?'':b.end?r:r+' of '+bmax(b)}</span>`:''}</h3><p>${b.end?b.d(r):b.d}${r&&!b.pk?'. Now '+bonNow(b):''}${b.id=='loyal'&&r?loyRow():''}</p></div>${b.id=='over'&&r?`<button class="btn" data-a="odsw">${S.odOff?'Off':'On'}</button>`:c===undefined?`<span class="${b.pk?'gr':'dim sm'}">${b.pk?'Yours':'Full'}</span>`:b.at>S.leg.runs?`<span class="dim sm">After ${b.at} resets</span>`:`<button class="btn am" data-a="bonus" data-i="${b.id}" ${S.leg.pts<c?'disabled':''}>${c} pt${c>1?'s':''}</button>`}</div>`}
