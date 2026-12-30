@@ -98,7 +98,10 @@ export function podium(o){if(!init())throw 0;if(POD)POD.dispose();POD=mkPodium(e
 export function podiumFrame(cv,t){if(!POD)return;const w=cv.width,h=cv.height;setSize(w,h,1);POD.step(t,w/h);rd.toneMapping=THREE.ACESFilmicToneMapping;rd.toneMappingExposure=1.15;rd.setRenderTarget(null);rd.render(POD.s,POD.cam);const g=cv.getContext('2d');g.globalCompositeOperation='source-over';g.globalAlpha=1;g.drawImage(cvs,0,0,w,h);bloom2d(POD.b,g,cvs,w,h,.5)}
 export function podiumEnd(){if(POD){POD.dispose();POD=null}}
 export const setMode=m=>{G_mode=m;if(G){G.mode=m;G.cy=null;G.tv=-1}};export const getMode=()=>G_mode;
+export const slide=()=>G?Math.abs(G.pl.dr||0):0;
 export const setQual=q=>{qual=q;if(G){G.q=q;G.w=0}};
+/* who likes to slide: front-drive hatches push on, rear-drive muscle does not */
+const DRF={hatch:.62,gti:.95,muscle:1.2,wedge:1,ghost:1.05,sedan:.95,rally:1.35,gt:1.1,proto:.55,velvet:.75,formula:.5};
 const clampLane=(l,hw)=>clamp(l,-(hw-2.15),hw-2.15);
 function emit(x,y,z,vx,vy,vz,s,life,col,a,gr){const p=G.pp[G.pi]||(G.pp[G.pi]={});G.pi=(G.pi+1)%130;Object.assign(p,{x,y,z,vx,vy,vz,s,life,t:0,col,a,gr})}
 export function frame(R,t,W,Hh,dpr,simRate){if(!ok||!G||G.R!==R)return false;
@@ -109,10 +112,10 @@ export function frame(R,t,W,Hh,dpr,simRate){if(!ok||!G||G.R!==R)return false;
  for(const q of G.gts){let d=(q.s-G.pl.c.p*SC)%T.L;if(d<-T.L/2)d+=T.L;if(d<0&&d>-T.L/2)d=Math.abs(d)<14?0:999;const armed=G.pl.c.nosM>=1&&!G.pl.c.fin;q.m.opacity=(armed?.95:.12)*(1-sm(80,240,d))*(.75+.25*Math.sin(t*9-d*.1));const b=armed?1.5+.5*Math.sin(t*8):.28;q.lm.color.set('#2fb8ff').multiplyScalar(b);q.sm.color.set('#4cc4ff').multiplyScalar(armed?1.35:.3)}
  /* --- cars: racing line + passing offset + spacing, all on critically damped springs --- */
  const L=T.L,mx=T.hw-2.9,sdt=dt*simRate;
- for(const v of cars){const s=((v.c.p*SC%L)+L)%L;v.q=T.at(s);v.s=s;v.base=clamp(v.q.ln+v.c.off*SC,-mx,mx);v.want=v.base}
- for(let k=0;k<4;k++)for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){const a=cars[i],b=cars[j],gap=Math.abs(a.c.p-b.c.p)*SC,Ln=(a.m.d.L+b.m.d.L)/2+.8,need=(a.m.d.W+b.m.d.W)/2+1.0;if(gap>Ln+24)continue;const f=1-sm(Ln+3,Ln+24,gap),dl=a.want-b.want,ov=need-Math.abs(dl);if(ov>0){const key=j,sg=Math.abs(dl)>.6?Math.sign(dl):(a.sg&&a.sg[key])||(i%2?1:-1);(a.sg=a.sg||{})[key]=sg;const p=ov*.5*f*sg;a.want=clamp(a.want+p,-mx,mx);b.want=clamp(b.want-p,-mx,mx)}}
+ for(const v of cars){const s=((v.c.p*SC%L)+L)%L;v.q=T.at(s);v.s=s;v.base=clamp(v.q.ln+v.c.off*SC,-mx,mx);v.want=v.base;v.o0=v.base-v.q.ln;v.crowd=0}
+ for(let k=0;k<4;k++)for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){const a=cars[i],b=cars[j],gap=Math.abs(a.c.p-b.c.p)*SC,Ln=(a.m.d.L+b.m.d.L)/2+.8,need=(a.m.d.W+b.m.d.W)/2+.7;if(gap>Ln+9)continue;/* the driving itself keeps them apart: this only tidies the last few centimetres */const f=1-sm(Ln,Ln+9,gap),dl=(a.want-a.q.ln)-(b.want-b.q.ln);if(!k&&gap<Ln+3&&Math.abs(dl)<need+4.5){a.crowd=b.crowd=1}const ov=need-Math.abs(dl);if(ov>0){const key=j,sg=Math.abs(dl)>.6?Math.sign(dl):(a.sg&&a.sg[key])||(i%2?1:-1);(a.sg=a.sg||{})[key]=sg;const p=ov*.5*f*sg;a.want=clamp(a.want+p,-mx,mx);b.want=clamp(b.want-p,-mx,mx)}}
  cars.forEach((v,i)=>{const c=v.c,m=v.m,q=v.q,w=3.4*Math.max(1,simRate*.8),tg=v.want-v.base;v.sv+=(w*w*(tg-v.sep)-2*w*v.sv)*dt;v.sep+=v.sv*dt;
-  const lane=clamp(v.base+v.sep,-mx-.5,mx+.5),off=lane-q.ln,sp=c.v*SC*simRate,x=q.x+q.nx*lane,z=q.z+q.nz*lane,s=v.s;
+  const lane=clamp(v.base+v.sep,-mx-.5,mx+.5),off=lane-q.ln,sp=c.v*SC*simRate,s=v.s;let x=q.x+q.nx*lane,z=q.z+q.nz*lane;
   /* sideways drift relative to the line turns the nose, filtered so it never snaps */
   const dv=v.lo===undefined?0:clamp((off-v.lo)/dt,-30,30);v.lo=off;v.dv=lerp(v.dv||0,dv,Math.min(1,dt*8));const tn=Math.atan2(v.dv,Math.max(sp,22)),turn=Math.sign(q.lk)*Math.min(1,Math.abs(q.lk)*c.v*c.v*SC*.028);
   const acc=(c.v-v.pv)/Math.max(dt,.008);v.pv=c.v;v.ac=lerp(v.ac||0,clamp(acc,-30,30),Math.min(1,dt*6));
@@ -121,15 +124,19 @@ export function frame(R,t,W,Hh,dpr,simRate){if(!ok||!G||G.R!==R)return false;
   v.sl=lerp(v.sl,turn*.115+slide,Math.min(1,dt*4));v.st=lerp(v.st||0,tn,Math.min(1,dt*10));
   /* heading: a critically damped spring aimed slightly ahead, so the nose swings through a bend in one motion */
   {const hw=13,qa=T.at(s+sp*2/hw),tg=qa.a+qa.la,wp=d=>Math.atan2(Math.sin(d),Math.cos(d));if(v.hd===undefined||Math.abs(wp(q.a+q.la-v.hd))>.9){v.hd=q.a+q.la;v.hv=0}const st=Math.max(1,Math.ceil(dt/.02)),h=dt/st;for(let z=0;z<st;z++){v.hv+=(hw*hw*wp(tg-v.hd)-2*hw*v.hv)*h;v.hd+=v.hv*h}}
-  const a=v.hd+v.sl+v.st+sa;v.roll=lerp(v.roll,LOD.ng?clamp(turn*.34,-.38,.38):clamp(-turn*.088,-.095,.095),Math.min(1,dt*(LOD.ng?4:5)));v.pitch=lerp(v.pitch,clamp(v.ac*.0034,-.05,.055),Math.min(1,dt*5));
+  /* drifting. Street racers hang the tail out of every real bend, club cars slide a little, pros barely move. The nose stays on the line and the tail swings wide, so it never costs road at the front. Less of it with someone alongside or the kerb close */
+  {const TF=LOD.ng?0:G.th.seed<200?.37:G.th.seed<301?.17:.07,qb=T.at(s+Math.max(4,sp*.16)),k=Math.abs(qb.lk)>Math.abs(q.lk)?qb.lk:q.lk,sg=Math.sign(k),kr=G.kr||(G.kr=clamp(Math.max(...T.F.map(f=>Math.abs(f.lk)))*.8,.011,.024)),I=sm(.34,1,Math.abs(k)/kr)*sm(7,15,c.v);let am=TF*(DRF[c.e.frame]||1)*(v.dy=v.dy||.88+Math.random()*.24)*I*(c.nosT>0?1.15:1)*(v.crowd?.4:1)*(c.mist>0||c.fin?.3:1);
+   const rm=T.hw+.6-(-sg*lane+m.d.W*.5),mxa=Math.asin(clamp(rm/(m.d.L*.8),.04,.95));am=Math.min(am,mxa);
+   const w=5.2*Math.max(1,simRate*.7),n=Math.max(1,Math.ceil(dt/.02)),h=dt/n;v.dr=v.dr||0;v.drv=v.drv||0;for(let z=0;z<n;z++){v.drv+=(w*w*(am*sg-v.dr)-1.35*w*v.drv)*h;v.dr+=v.drv*h}}
+  const h0=v.hd+v.sl+v.st,a=h0+sa+v.dr,pv=m.d.L*.32;x+=(Math.cos(h0)-Math.cos(h0+v.dr))*pv;z+=(Math.sin(h0)-Math.sin(h0+v.dr))*pv;v.roll=lerp(v.roll,LOD.ng?clamp(turn*.34,-.38,.38):clamp(-turn*.088-v.dr*.10,-.12,.12),Math.min(1,dt*(LOD.ng?4:5)));v.pitch=lerp(v.pitch,clamp(v.ac*.0034,-.05,.055),Math.min(1,dt*5));
   const y=T.H(x,z)+.06,e=2.6,gy=(T.H(x+Math.cos(a)*e,z+Math.sin(a)*e)-T.H(x-Math.cos(a)*e,z-Math.sin(a)*e))/(2*e),gr=(T.H(x-Math.sin(a)*2,z+Math.cos(a)*2)-T.H(x+Math.sin(a)*2,z-Math.cos(a)*2))/4;
   m.group.position.set(x,y,z);m.group.rotation.set(-gr,-a,Math.atan(gy),'YZX');m.body.rotation.x=v.roll;m.body.rotation.z=v.pitch;m.body.position.y=m.drop+(LOD.ng?Math.sin(t*2.3+i*1.9)*.10+Math.abs(v.roll)*1.5:Math.sin(t*31+i*2)*.008*Math.min(1,c.v/20));
-  m.spin=(m.spin+sp*dt/m.d.R)%(PI*2);m.steer=lerp(m.steer||0,clamp(q.lk*(m.d.wf-m.d.wr)*1.7-(slide?v.sl*1.5:0)+v.st*.9,-.5,.5),Math.min(1,dt*9));m.wheels();v.x=x;v.z=z;v.y=y;v.a=a;v.dec.position.set(x,y-.06,z);v.dec.rotation.copy(m.group.rotation);
+  m.spin=(m.spin+sp*dt/m.d.R)%(PI*2);m.steer=lerp(m.steer||0,clamp(q.lk*(m.d.wf-m.d.wr)*1.7-(slide?v.sl*1.5:0)-v.dr*1.25+v.st*.9,-.6,.6),Math.min(1,dt*9));m.wheels();v.x=x;v.z=z;v.y=y;v.a=a;v.dec.position.set(x,y-.06,z);v.dec.rotation.copy(m.group.rotation);
   v.bh=v.ac<-6?.16:Math.max(0,(v.bh||0)-dt);const brk=v.bh>0&&v.ac<-1?1:!R.go?.25:0;v.bk=lerp(v.bk||0,brk,Math.min(1,dt*14));m.tailM.emissiveIntensity=1.5+v.bk*2.1;v.dec.children[2].material.color.set(m.glow||'#ff1828').multiplyScalar(LOD.ng?(G.th.day?.10:.26)+(v===pl?G.nos*.35:0):G.th.day?0:(G.th.sunset?.05:.13)+v.bk*(G.th.sunset?.08:.13));
   /* tyre smoke + marks */
-  const hard=spin||c.mist>0||(R.go&&R.t<1.1)||(v.ac<-14&&c.v>14)||Math.abs(v.sl)>.15;const near=Math.hypot(x-pl.x||0,z-pl.z||0)<90;
+  const hard=spin||c.mist>0||(R.go&&R.t<1.1)||(v.ac<-14&&c.v>14)||Math.abs(v.sl+v.dr)>.17;const near=Math.hypot(x-pl.x||0,z-pl.z||0)<90;
   if(hard&&near&&LOD.ng){v.sk+=dt;if((spin||c.mist>0)&&v.sk>.03){v.sk=0;for(const sd of[1,-1])emit(x-Math.sin(a)*sd*m.d.W*.5,y+.4,z+Math.cos(a)*sd*m.d.W*.5,Math.cos(q.a)*c.v*.5+(Math.random()-.5)*9,2+Math.random()*5,Math.sin(q.a)*c.v*.5+(Math.random()-.5)*9,.35,.5,[1,.75,.35],.8,.5)}}
-  else if(hard&&near){v.sk+=dt;const strong=spin||c.mist>0||R.t<1.1;if(v.sk>(strong?.035:.09)){v.sk=0;for(const sd of[1,-1]){const wx=x-Math.cos(a)*m.d.L*.3-Math.sin(a)*sd*m.d.W*.42,wz=z-Math.sin(a)*m.d.L*.3+Math.cos(a)*sd*m.d.W*.42;emit(wx,y+.4,wz,Math.cos(q.a)*c.v*.25+(Math.random()-.5)*3,1.2+Math.random()*1.6,Math.sin(q.a)*c.v*.25+(Math.random()-.5)*3,1.1,strong?1.3:.7,G.th.sunset||G.th.day?[.86,.84,.82]:[.40,.36,.50],strong?.34:.13,4.4)}}
+  else if(hard&&near){v.sk+=dt;const strong=spin||c.mist>0||R.t<1.1||Math.abs(v.dr)>.24;if(v.sk>(spin||c.mist>0||R.t<1.1?.035:strong?.055:.09)){v.sk=0;for(const sd of[1,-1]){const wx=x-Math.cos(a)*m.d.L*.3-Math.sin(a)*sd*m.d.W*.42,wz=z-Math.sin(a)*m.d.L*.3+Math.cos(a)*sd*m.d.W*.42;emit(wx,y+.4,wz,Math.cos(q.a)*c.v*.25+(Math.random()-.5)*3,1.2+Math.random()*1.6,Math.sin(q.a)*c.v*.25+(Math.random()-.5)*3,1.1,strong?1.3:.7,G.th.sunset||G.th.day?[.86,.84,.82]:[.40,.36,.50],strong?.34:.13,4.4)}}
    for(const sd of[1,-1]){const k=sd>0?'l1':'l2',wx=x-Math.cos(a)*m.d.L*.3-Math.sin(a)*sd*m.d.W*.42,wz=z-Math.sin(a)*m.d.L*.3+Math.cos(a)*sd*m.d.W*.42,lp=v[k];const nx=-Math.sin(a)*.3,nz=Math.cos(a)*.3;if(lp&&Math.hypot(lp[0]-wx,lp[1]-wz)<6&&R.go){const o=G.ski*12,P=G.skP,ys=.1;P.set([lp[0]+lp[2],T.H(lp[0],lp[1])+ys,lp[1]+lp[3],lp[0]-lp[2],T.H(lp[0],lp[1])+ys,lp[1]-lp[3],wx+nx,T.H(wx,wz)+ys,wz+nz,wx-nx,T.H(wx,wz)+ys,wz-nz],o);const al=strong?.62:.3;G.skA.set([al,al,al,al],G.ski*4);G.ski=(G.ski+1)%G.SK;G.skd=1}v[k]=[wx,wz,nx,nz]}}
   else{v.l1=v.l2=null}});
  /* tail light trails: sampled by distance so their length tracks speed */
