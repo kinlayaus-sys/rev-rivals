@@ -10,6 +10,7 @@ import {mkRoof,frameRoof,bloom2d} from './roof.js';
 import {mkHangar} from './hangar.js';
 import {SPACE} from './space.js';
 import {mkPodium} from './podium.js';
+import {mkRoom,mkTrophy} from './room.js';
 import {ShaderPass} from 'three/examples/jsm/postprocessing/ShaderPass.js';
 const PI=Math.PI,wr=a=>{while(a>PI)a-=2*PI;while(a<-PI)a+=2*PI;return a};
 let studios={},rd=null,ok=null,envs={},G=null,studio=null,cvs=null,curW=0,curH=0,curD=0;
@@ -24,7 +25,7 @@ const FINAL={uniforms:{tDiffuse:{value:null},ex:{value:1.05},nos:{value:0},spd:{
   k=mix(vec3(l),k,mix(1.06,1.2,dy));k+=(1.-dy)*(1.-smoothstep(0.,.42,l))*vec3(-.006,.006,.012)*(.4+l*3.);k*=mix(vec3(1.),vec3(1.07,1.0,.88),smoothstep(.25,.9,l)*(1.-.7*dy));k=mix(k,k*k*(3.-2.*k),.22*(1.-.4*dy));
   k*=1.-vg*(1.-.55*dy)*smoothstep(.34,.92,r);k=pow(max(k,0.),vec3(1./2.2));k+=(h(gl_FragCoord.xy+3.)-.5)*.026;gl_FragColor=vec4(k,1.);}`};
 export function init(){if(ok!==null)return ok;try{cvs=document.createElement('canvas');rd=new THREE.WebGLRenderer({canvas:cvs,antialias:true,powerPreference:'high-performance',alpha:false});if(!rd.capabilities.isWebGL2)throw 0;rd.outputColorSpace=THREE.SRGBColorSpace;rd.toneMapping=THREE.ACESFilmicToneMapping;rd.toneMappingExposure=1.1;rd.shadowMap.enabled=true;rd.shadowMap.type=THREE.PCFShadowMap;rd.info.autoReset=false;initMats();ok=true;
-  cvs.addEventListener('webglcontextlost',e=>{e.preventDefault();ok=false;G=null;studio=null;studios={}})}catch(e){ok=false}return ok}
+  cvs.addEventListener('webglcontextlost',e=>{e.preventDefault();ok=false;G=null;studio=null;studios={};RM=TR=null;TRK=''})}catch(e){ok=false}return ok}
 const env=k=>envs[k]||(envs[k]=makeEnv(rd,ENVS[k]));
 export const canvas=()=>cvs,ready=()=>ok;
 /* ================= garage turntable ================= */
@@ -98,6 +99,16 @@ let POD=null;
 export function podium(o){if(!init())throw 0;if(POD)POD.dispose();POD=mkPodium(env(LOD.ng?'void':'night'),o);POD.b={b1:null,b2:null};SHEEN.uLK.value=0}
 export function podiumFrame(cv,t){if(!POD)return;const w=cv.width,h=cv.height;setSize(w,h,1);POD.step(t,w/h);rd.toneMapping=THREE.ACESFilmicToneMapping;rd.toneMappingExposure=1.15;rd.setRenderTarget(null);rd.render(POD.s,POD.cam);const g=cv.getContext('2d');g.globalCompositeOperation='source-over';g.globalAlpha=1;g.drawImage(cvs,0,0,w,h);bloom2d(POD.b,g,cvs,w,h,.5)}
 export function podiumEnd(){if(POD){POD.dispose();POD=null}}
+/* ================= the living garage ================= */
+let RM=null,TR=null,TRK='',RB={b1:null,b2:null},RT=0;
+/* o: what the garage looks like. pop 0: just be like that, 1: show what changed, 2: one after another */
+export function roomSet(o,pop=1){if(!init())return false;if(!RM||RM.k!=o.tier){if(RM)RM.dispose();RM=mkRoom(env,o.tier);pop=0}RM.set(o,pop);return true}
+export const roomView=f=>{if(RM)RM.view(f)},roomPts=()=>RM?RM.pts():null,roomClear=()=>RM?RM.clear():0,roomBusy=()=>!!RM&&RM.moving,roomRedo=()=>{if(RM)RM.dispose();RM=null};
+/* r: the part of the picture that isn't behind something, as fractions */
+export function roomFrame(cv,dt,r,o={}){if(!ok||!RM)return false;const w=cv.width,h=cv.height;setSize(w,h,1);let R=RM;if(o.tro){const k=JSON.stringify(o.tro);if(k!=TRK){if(TR)TR.dispose();TR=mkTrophy(env,o.tro);TRK=k}R=TR}
+ const sh=R.step(dt,w,h,r,o.ang||0,o.zoom||0),au=rd.shadowMap.autoUpdate;SHEEN.uLK.value=0;rd.toneMapping=THREE.ACESFilmicToneMapping;rd.toneMappingExposure=o.tro?1.15:[0,1.22,.95,.74,1.15][RM.k];rd.shadowMap.autoUpdate=false;rd.shadowMap.needsUpdate=sh||RT!=R;RT=R;rd.setRenderTarget(null);rd.info.reset();rd.render(R.s,R.cam);rd.shadowMap.autoUpdate=au;
+ const g=cv.getContext('2d');g.imageSmoothingEnabled=true;g.globalCompositeOperation='source-over';g.globalAlpha=1;g.drawImage(cvs,0,0,w,h);bloom2d(RB,g,cvs,w,h,o.tro?.5:RM.k==3?.1:RM.k==2?.3:.55);return true}
+export const roomEnd=()=>{if(RM){RM.dispose();RM=null}if(TR){TR.dispose();TR=null;TRK=''}};
 export const setMode=m=>{G_mode=m;if(G){G.mode=m=='dir'?'chase':m;G.dr=null;G.cy=null;G.tv=-1}};export const getMode=()=>G_mode=='dir'&&G?G.mode:G_mode;
 export const slide=()=>G?Math.abs(G.pl.dr||0):0;
 export const setQual=q=>{qual=q;if(G){G.q=q;G.w=0}};
@@ -198,7 +209,8 @@ function camera(t,dt,T,rate){const {pl,cam,R}=G,L=T.L,s=pl.s,lat=pl.q;
  else if(G.mode=='shot'){const D=G.dr,pl=D.a,s=pl.s,f=D.f,mx=f?(pl.x+f.x)/2:pl.x,mz=f?(pl.z+f.z)/2:pl.z,ms=f?s+(f.c.p-pl.c.p)*SC/2:s,hf=f?Math.abs(f.c.p-pl.c.p)*SC/2:0,W=(m,ds)=>clamp(2*Math.atan(m/ds/Math.min(1.25,cam.aspect))*180/PI,14,tall?86:66),side=(at,out,h)=>{let b=null;for(const e of[1,-1]){const q=T.at(at),o=T.hw+out,x=q.x+q.nx*e*o,z=q.z+q.nz*e*o,c=T.D(x,z)-(q.k*e>0?3:0);if(!b||c>b[0]+.2)b=[c,x,z]}return new THREE.Vector3(b[1],T.H(b[1],b[2])+h,b[2])};A.set(mx,pl.y+1.2,mz);
   if(D.m=='front'){const q=T.at(ms+hf+11.5),l=clamp((q.ln>0?-1:1)*T.hw*.45,-T.hw+2,T.hw-2);P.set(q.x+q.nx*l,T.H(q.x+q.nx*l,q.z+q.nz*l)+2.6,q.z+q.nz*l);fov=W(5.2+hf*.35,P.distanceTo(A))}
   else if(D.m=='crane'){const q=T.at(ms-hf-12),l=(D.n%2?1:-1)*T.hw*.6;P.set(q.x+q.nx*l,pl.y+9.5,q.z+q.nz*l);fov=W(6.5+hf*.6,P.distanceTo(A))}
-  else{if(!G.shp){const v=pl.c.v*SC*rate;G.shp=D.m=='line'?side(((R.race.laps*R.tr.L)*SC+4)%L,1.2,4.2):side(s+(D.m=='side'?14:clamp(v*1.3,24,110)),1.2,tall?5.4:4)}P.copy(G.shp);fov=W(D.m=='side'?6.5:6.5+hf,Math.max(7,P.distanceTo(A)))}}
+  else{if(!G.shp){const v=pl.c.v*SC*rate;G.shp=D.m=='line'?side(((R.race.laps*R.tr.L)*SC+4)%L,1.2,4.2):side(s+(D.m=='side'?14:clamp(v*1.3,24,tall?72:96)),1.2,tall?7:5.6)}P.copy(G.shp);fov=W(D.m=='side'?6.5:6.5+hf,Math.max(7,P.distanceTo(A)))}
+  /* two cars in it means both cars in it, nose to tail, on a tall screen too */if(f){const dx=A.x-P.x,dz=A.z-P.z,n=Math.hypot(dx,dz)||1,rx=-dz/n,rz=dx/n;let m=0,ds=1e9;for(const v of[pl,f]){const e=Math.abs(Math.cos(v.a)*rx+Math.sin(v.a)*rz)*4.6+1.6,o=Math.abs((v.x-A.x)*rx+(v.z-A.z)*rz)+e,q=Math.max(5,((v.x-P.x)*dx+(v.z-P.z)*dz)/n);m=Math.max(m,o/q)}fov=Math.max(fov,clamp(2*Math.atan(m/cam.aspect)*180/PI,14,tall?92:70))}}
  else{/* tv: fixed trackside cameras */const n=Math.max(4,Math.round(L/125)),k=Math.floor(((s+34)%L)/L*n);if(G.tv!=k||!G.tvp){G.tv=k;let best=null;for(const e of[1,-1])for(const u of[.5,.35,.65]){const q=T.at((k+u)/n*L-34),o=T.hw+1.2,x=q.x+q.nx*e*o,z=q.z+q.nz*e*o,c=T.D(x,z)-(q.k*e>0?3:0);if(!best||c>best[0]+.2)best=[c,x,z]}G.tvp=new THREE.Vector3(best[1],T.H(best[1],best[2])+(tall?5.4:3.6),best[2]);G.snap=1}P.copy(G.tvp);A.set(pl.x+Math.cos(pl.a)*2,pl.y+1.4,pl.z+Math.sin(pl.a)*2);const ds=P.distanceTo(A);let sp_=0;for(const v of G.cars)if(v!==pl){const d=Math.hypot(v.x-pl.x,v.z-pl.z);if(d<15)sp_=Math.max(sp_,d)}G.tsp=lerp(G.tsp||0,sp_,Math.min(1,dt*2));fov=clamp(2*Math.atan((6.5+G.tsp*.8)/ds/Math.min(1.25,cam.aspect))*180/PI,13,tall?88:72)}
  /* meet the rivals: a low shot off each nose */
  if(G.meet){const m=G.cars.find(q=>q.c===G.meet[0]);if(m){const k=G.meet[1],c=Math.cos(m.a),n=Math.sin(m.a),sd=m.c.lane>0?-1:1,f=lerp(7.6,5.4,k),l=lerp(6.6,7.4,k)*sd;P.set(m.x+c*f-n*l,m.y+1.7,m.z+n*f+c*l);A.set(m.x-c*1.5+n*sd*1.2,m.y+1.35,m.z-n*1.5-c*sd*1.2);fov=cam.aspect>1?44:62;G.snap=1}}
