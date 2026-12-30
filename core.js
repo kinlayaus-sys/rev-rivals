@@ -316,6 +316,35 @@ function fireNos(R,c,auto){if(!c||!c.own||c.nosM<1||c.nosT>0||c.fin)return false
 /* driver orders: save, race, push. m pace, e mistakes, w wear, n nitro refill */
 const ORD=[{n_:'Save',m:.992,e:.6,w:.8,n:1.1},{n_:'Race',m:1,e:1,w:1,n:1},{n_:'Push',m:1.011,e:1.45,w:1.3,n:.95}];
 function order(R,c,o){if(!R.go||c.fin||c.ord===o||R.t<(c.ordT||0))return false;c.ord=o;c.ordT=R.t+1.5*(R.spF||1);return true}
+/* ---- where to put the car. Everyone looks for the clearest strip of road: near the racing line when alone, round the car ahead in good time,
+   side by side with room to spare, and back to the line only once clear. All in offsets from the line, so a pack flows through a bend together ---- */
+const CW=3.3;/* a car's length and the width it needs beside another, with a little air */
+function steer(R,c,dt,idx){const CL=R.cl||(R.cl=[0,6,6.5,6.9][+String(R.race.tid||R.race.id)[1]]||6.2),{tr,cars}=R,here=lineAt(tr,c.p),lim=tr.lim,near=[.35,.75,1.15].map(t=>lineAt(tr,c.p+c.v*t));c.cap=999;if(c.tg===undefined)c.tg=c.off;
+ if(c.p<24){c.tg=c.off;c.lane=clamp(here+c.off,-lim,lim);return}
+ const home=c.mist>0&&!c.spin?-Math.sign(tr.rk[idx]||1)*lim*.8-here:c.fin?c.off*.98:c.bias;
+ c.think=(c.think||0)-dt;let hot=0,push=0;const N_=[];
+ for(const q of cars){if(q===c)continue;const g=q.p-c.p;if(g>34||g<-14)continue;const rel=c.v-q.v;let w=0;
+  if(Math.abs(g)<CL)w=1;
+  else if(g>0){w=Math.max(clamp(1-(g-CL)/Math.max(rel,.5)/3.2,0,1)*(rel>0?1:0),clamp(1-(g-CL)/7,0,1)*.45)}
+  else if(rel<0)w=clamp(1-(-g-CL)/-rel/1.4,0,1)*.5;
+  if(w>.02)N_.push([q,g,w]);
+  /* being squeezed to the wall by a car that is ahead: give up the corner and tuck in behind */
+  if(g>.3&&g<CL){const sd=c.off>q.off?1:-1,rm=Math.min(...[here,near[0],near[1]].map(l=>sd>0?lim-l-q.off:q.off+lim+l));if(rm<CW*.86)c.cap=Math.min(c.cap,q.v*(.84+.12*g/CL))}
+  /* door to door: hold your own strip */
+  if(Math.abs(g)<CL+.4){const d=c.off-q.off,o=3.25-Math.abs(d);if(o>0){const e=Math.abs(d)>.3?Math.sign(d):(c.tg-(q.tg||0)||c.e.id>q.e.id?1:-1)>0?1:-1;push+=e*o*45*clamp((CL+.4-Math.abs(g))/1.2,0,1)}}if(w>.6)hot=1;
+  /* close behind and lined up: match them */
+  if(g>0&&g<CL+Math.max(0,rel)*.55&&Math.abs(c.off-q.off)<2.6&&g>1.2)c.cap=Math.min(c.cap,q.v*(g<CL?.97:1)+Math.max(0,g-CL)*1.1)}
+ if(c.think<=0||hot&&c.think<.1){c.think=.22;
+  let lo=-lim-here,hi=lim-here;for(const l of near){const a=Math.max(lo,-lim-l),b=Math.min(hi,lim-l);if(b-a>CW*1.05){lo=a;hi=b}}const n=Math.max(2,Math.round((hi-lo)/.45));let best=1e9,bo=c.tg;
+  for(let i=0;i<=n+1;i++){const o=i>n?clamp(c.tg,lo,hi):lo+(hi-lo)*i/n;let k=.09*(o-home)**2+.10*Math.abs(o-c.tg)+(i>n?0:.12);
+   for(const[q,g,w]of N_){const qo=g>-CL&&q.tg!==undefined?(q.off+q.tg)/2:q.off,x=clamp(1-Math.abs(o-qo)/CW,0,1);k+=w*7*x*(2-x);
+    /* no swapping sides through a car that is alongside, and no diving across a nose */
+    if(Math.abs(g)<CL+1.2&&(o-q.off)*(c.off-q.off)<0)k+=w*14}
+   if(k<best){best=k;bo=o}}
+  c.tg=bo}
+ /* critically damped, with a cap on how fast it slides across, so the car leans over instead of hopping */
+ const w=hot?2.6:1.35,mv=1.2+c.v*.17;c.offV+=(w*w*clamp(c.tg-c.off,-3.4,3.4)-2*w*c.offV+push)*dt;c.offV=clamp(c.offV,-mv,mv);c.off+=c.offV*dt;
+ const l=clamp(here+c.off,-lim,lim);if(l!==here+c.off){c.off=l-here;c.offV*=.5}c.lane=l}
 function stepRace(R,dt,morale,spF){
  const {tr,race}=R,L=tr.L,tot=race.laps*L;
  if(!R.go){R.cd-=dt;if(R.cd<=0){R.go=true}return}
@@ -350,17 +379,12 @@ function stepRace(R,dt,morale,spF){
   if(c.nosT>0)m*=1+c.nos.boost*(c.nosAuto?NQ[3][0]:NQ[c.nosQ][0]);
   const ah=oi>0?ord[oi-1]:null;
   if(ah&&!c.fin){const gap=ah.p-c.p;if(gap>0&&gap<24)m*=1+.025*(1-gap/24)}
-  /* hold the racing line; pull out to pass, run wide on a mistake */
-  {const here=lineAt(tr,c.p),lim=tr.lim;let want=c.bias;
-   if(c.p<30)want=c.off*.999;
-   else if(!c.fin){let near=null,ng=99;for(const q of ord){if(q===c)continue;const g=q.p-c.p;if(g>-3.5&&g<11&&Math.abs(g)<ng){ng=Math.abs(g);near=q}}
-    if(near&&(near.p>c.p||near.rank>c.rank)&&near.p>=c.p-.01){if(!c.side||c.sideOf!==near){c.side=near.lane>here*.5?-1:1;c.sideOf=near}want=near.lane+c.side*3.1-here}else if(!near)c.side=0;
-    if(c.mist>0&&!c.spin)want=-Math.sign(tr.rk[idx]||1)*lim*.8-here;}
-   want=clamp(here+want,-lim,lim)-here;
-   /* critically damped, so the car leans across instead of hopping */
-   const w=c.p<60?1.1:1.7;c.offV+=(w*w*(want-c.off)-2*w*c.offV)*dt;c.off+=c.offV*dt;c.lane=clamp(here+c.off,-lim,lim)}
-  const target=c.prof[idx]*m*(c.fin?.7:1);
+  steer(R,c,dt,idx);
+  /* never drive through the car in front: lift until there is a way round */
+  let target=c.prof[idx]*m*(c.fin?.7:1);const want_=target;if(c.held>0&&c.cap>90&&!c.fin&&!(c.mist>0))target*=1+Math.min(.12,c.held*.10);if(c.p>=30&&!c.fin)target=Math.min(target,c.cap);
   if(target>c.v)c.v=Math.min(target,c.v+c.a*(c.nosT>0?2.4:1.3)*dt);else c.v=Math.max(target,c.v-c.b*2*dt);
+  /* road lost sitting behind someone comes back as a run at the pass, so clean driving costs a fast car nothing */
+  if(c.p>=30&&!c.fin){if(c.cap<want_)c.held=Math.min(20,(c.held||0)+(want_-Math.min(want_,c.v))*dt);else if(c.held>0)c.held=Math.max(0,c.held-Math.max(.02,c.v-want_)*dt)}
   c.p+=c.v*dt/tr.rr[idx];
   if(!c.fin&&c.p>=tot){c.fin=R.t;if(c.isP)note(R,'CHEQUERED FLAG!','#ffd23f')}
  }
