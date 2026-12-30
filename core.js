@@ -202,7 +202,7 @@ const NEED_STARS=10;
 const payBase=i=>Math.round((i<8?450*Math.pow(1.13,i):2300*Math.pow(1.11,i-8))/10)*10;
 
 /* pro races pay in a different league */
-const PK=2.6,payOf=m=>payBase(m.idx)*(m.t==3?PK:1);
+const PK=2.6,/* club money starts with the club, whatever the strength of the field */payOf=m=>(m.t>=2?Math.round(230*Math.pow(1.11,m.idx-8))*10:payBase(Math.min(m.idx,7.99)))*(m.t==3?PK:1);
 const TYN={circuit:'STREET',city:'DOWNTOWN',end:'ENDURANCE',final:'FINAL'};
 const PAINTS=['#16171c','#2ee6ff','#ffe45e','#9b5cff','#4dff9a','#ff7a3d','#4a7bff','#f4f1ff','#e8453c','#ff2e93','#6b7080'];
 

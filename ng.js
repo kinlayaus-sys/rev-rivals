@@ -1,6 +1,6 @@
 /* ===== New Game+: the same garage game, in space, and a proper grind. Names are swapped in place, numbers are leaned on, everything else is shared ===== */
 const NGT={/* how much rivals gain on you by level, what everything costs, how much cred a level takes */
- w:(x,t)=>t==3?.237+.0075*Math.min(6,x-15):t==2?.185+.023*(Math.min(x,15)-7.5):.11+.0095*x,cost:3,cred:2.5,purse:2.4};
+ w:(x,t)=>t==3?.182+.0075*Math.min(6,x-15):t==2?.112+.023*(Math.min(x,15)-7.5):.062+.0095*x,cost:3,cred:2.5,purse:2.4};
 const isNG=()=>!!(S&&S.ng);
 const NGF={hatch:['Scrap Pod','Three dead pods welded into one live one. Everyone starts here.'],kei2:['Second-hand Pod','Someone else\'s Scrap Pod. Smells of soup.'],gti:['Twinboom','Two engines on sticks. Cheap to build, corners early.'],muscle:['Ram Hauler','Big thrust early. Costs more to make it turn.'],wedge:['Needle','Dear to build. The quickest of the three once it is done.'],ghost:['Ghost\'s Phantom','Free craft, dear parts. You hear it after it has gone.'],
  sedan:['Courier','The cheapest club craft to build. Air brakes and coolant come early.'],rally:['Dust Skimmer','Stabilisers and boost come early. Fins are dear.'],gt:['Long Reach','Huge cores early. Air brakes and stabilisers cost more.'],proto:['Arrowhead','Fins and stabilisers come cheap. Everything else is dear.'],velvet:['Velvet\'s Nightjar','Free craft, and the pros let it in. Pads and boost suit it best.'],
