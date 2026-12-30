@@ -2,7 +2,7 @@
 @font-face{font-family:Saira;font-style:italic;font-weight:100 900;font-stretch:50% 125%;font-display:block;src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/saira@6.0.1/files/saira-latin-wdth-italic.woff2) format('woff2')}
 
 
-/* palette is lifted from the race: wet asphalt, sodium street light, NOS blue, one neon pink kept for the showdown */
+/* palette is lifted from the race: wet asphalt, sodium street light, nitro blue, one neon pink kept for the showdown */
 :root{color-scheme:dark;--bg:#0b0d12;--pn:#151922;--pn2:#212733;--ink:#f4f1ea;--dim:#a3abb8;--am:#ffa12b;--am2:#ff7a1a;--cy:#4cc9ff;--pink:#ff4a9e;--gr:#6fe3a6;--rd:#ff6a55;--ln:#ffffff17;--ye:#ffa12b;--g:16px}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.4 Saira,"Arial Narrow",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent;overflow-x:clip;user-select:none;-webkit-user-select:none}
