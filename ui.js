@@ -119,104 +119,6 @@ function buys(){const ts=(S.board&&S.board.length?S.board:club()?[RACES[9],RACES
  return BBV=[b,s]}
 const bestBuy=()=>buys()[0],saveFor=()=>buys()[1];
 /* the garage screens are in garage.js */
-/* ===== race screen ===== */
-/* nobody turns up in the same colour as you */
-const hueOf=h=>{const[r,g,b]=hex(h).map(v=>v/255),M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;return{h:!d?0:M==r?((g-b)/d+6)%6*60:M==g?((b-r)/d+2)*60:((r-g)/d+4)*60,s:d,v:M}};
-const clash=(a,b,t=16)=>{const x=hueOf(a),y=hueOf(b);if(x.s<.25||y.s<.25)return x.s<.25&&y.s<.25&&Math.abs(x.v-y.v)<.35;const d=Math.abs(x.h-y.h);return Math.min(d,360-d)<t};
-const blAdd=k=>{const b=S.bl=typeof S.bl=='object'&&S.bl||{},l=S.league||1;b[l]=k?(b[l]||0)+1:0};
-function respray(R,pl){/* rivals keep their own colour; only a clash with yours sends them to their spare car */for(const c of R.cars){if(c.own)continue;const v=RBY[c.e.id],hit=R.cars.some(q=>q.own&&clash(q.e.color,v.c,20));c.e.color=hit?v.c2:v.c;c.e.tag=c.e.color}}
-function startRace(race){const mt=mateOf(race),rv0=race.rv;race=field(race,mt);race.rv0=rv0;race.mt=mateE(race,mt);MATE=mt;const R=newRace(race,me(race),Math.floor(Math.random()*1e9)),pl=R.cars.find(c=>c.isP);respray(R,pl);
- RUN={race,R,pl,ae:[],cd:cur().id,tm:0,last:performance.now(),over:false,acc:0,tw:0,taps:0};
- closeM();document.body.style.overflow='hidden';$('#race').hidden=false;wipe();SND.whoosh();$('#race').classList.remove('meet');$('#slam').hidden=$('#ls').hidden=true;$('#race').scrollTop=0;
- $('#quit').textContent='Quit';inert(true);$('#enc').focus({preventScroll:true});$('#rname').textContent=race.n;$('#rsub').textContent=race.laps+' laps, '+(race.rv.length==1?'one on one':['','','','','four','five','six'][R.cars.length]+' cars')+(race.tw?'. '+(club()?TW[race.tw].t.replace('night','day'):TW[race.tw].t):'');$('#tower').innerHTML='';$('#rpos').innerHTML='';$('#rlap').textContent='';if(SPD>2&&!kit('ff'))SPD=2;$('#skip').hidden=!kit('skip');$('#spd').textContent=SPD+'×';camLbl();$('#rfeed').textContent='';
- const rv=RBY[race.rv[Math.floor(Math.random()*race.rv.length)]];setTimeout(()=>{if(RUN&&RUN.R==R)note(R,nk(rv.id)+': "'+(S.leg.runs&&S.races<6?AGAIN[Math.floor(Math.random()*AGAIN.length)]:rv.q[Math.floor(Math.random()*3)])+'"',(R.cars.find(c=>c.e.id==rv.id)||{e:{color:rv.c}}).e.color)},1800);
- placeCars(R);const me_=RUN;/* the garage and the race share a 3D canvas. Keep it covered until the first race frame, or the garage shot shows stretched */
- {const l=$('#rl');l.style.transition='none';l.classList.remove('off');void l.offsetWidth;l.style.transition=''}if(window.G3&&G3.canvas())G3.canvas().style.visibility='hidden';
- /* let the loading card paint before the heavy world build */
- setTimeout(()=>{if(RUN!==me_)return;G3OK=false;try{G3OK=!!(window.G3&&G3.start(R))}catch(e){console.error(e)}if(G3OK){const c=G3.canvas();if(c.parentNode!=$('#rv'))$('#rv').prepend(c)}$('#rc').hidden=G3OK;camLbl();try{drawRace(R,0,SPD)}catch(e){console.error(e)}if(G3OK)G3.canvas().style.visibility='';
-  requestAnimationFrame(()=>{if(RUN!==me_)return;$('#rl').classList.add('off');meetInit();RUN.last=performance.now();RUN.raf=requestAnimationFrame(loop)})},40)}
-function camLbl(){$('#zm').textContent=CAMN[CAMS[CAMI]];$('#vw').textContent=MAPV?'2D':'3D';if(window.G3)G3.setMode(MAPV?'map':CAMS[CAMI]);$('#zm').disabled=MAPV}
-let MAPV=false;
-function loop(ts){
- if(!RUN||RUN.over)return;
- const dtr=Math.min(.1,(ts-RUN.last)/1000);RUN.last=ts;RUN.tm+=dtr;
- if(meetTick(dtr)){placeCars(RUN.R);drawRace(RUN.R,RUN.tm,1);hud();RUN.raf=requestAnimationFrame(loop);return}
- const cd0=Math.ceil(RUN.R.cd),go0=RUN.R.go,fa=RUN.fo!=null?RUN.tm-RUN.fo:-1;let rem=dtr*(!RUN.R.go?1:fa>=0&&fa<1.1?.3:photo()?.4:SPD*lesson());const h=1/30;
- while(rem>0){const d=Math.min(h,rem);rem-=d;stepRace(RUN.R,d,0,SPD)}
- if(!go0){if(RUN.R.go)SND.beep(1);else if(Math.ceil(RUN.R.cd)!=cd0&&RUN.R.cd<3)SND.beep(0)}
- placeCars(RUN.R);drawRace(RUN.R,RUN.tm,fa>=0&&fa<1.1?.6:SPD);hud();sound(dtr);
- if(RUN.pl.fin&&RUN.fo==null){RUN.fo=RUN.tm;const r=RUN.pl.rank;slam(POSN[r-1],r==1?'win':'');SND.slam()}
- if(RUN.fo!=null&&RUN.tm-RUN.fo>3.1){endRace();return}
- RUN.raf=requestAnimationFrame(loop)}
-/* meet the rivals: only faces you have not raced, and Ghost every time. Any key or click skips */
-function photo(){const{R,pl}=RUN,T=R.race.laps*R.tr.L;if(pl.fin||RUN.nph||pl.p<T-46)return false;if(RUN.ph)return true;const n=R.cars.some(c=>!c.isP&&!c.fin&&Math.abs(c.p-pl.p)<9);if(n){RUN.ph=1;slam('Photo finish','nosy');SND.whoosh()}else RUN.nph=1;return n}
-function meetInit(){const R=RUN.R;RUN.meet=R.cars.filter(c=>!c.own&&(BNK[c.e.id]||!S.rec[c.e.id])).slice(0,3);RUN.mt=0;RUN.mi=-1;R.meet=RUN.meet.length>0&&G3OK&&!MAPV;if(!R.meet)RUN.meet=[];$('#race').classList.toggle('meet',!!R.meet)}
-function meetTick(dt){const q=RUN.meet;if(!q||!q.length)return false;const D=1.7;RUN.mt+=dt;const i=Math.floor(RUN.mt/D);if(i>=q.length){meetEnd();return false}
- if(i!=RUN.mi){RUN.mi=i;const c=q[i],v=RBY[c.e.id],rc=S.rec[v.id];$('#mt').innerHTML=`<i style="background:${tagC(c.e)}"></i><div><h2>${esc(v.n)}</h2><p>${v.tag}. ${rc?'You '+rc.w+'–'+rc.l+'.':'First time you\'ve raced.'}</p></div>`;const m=$('#mt');m.hidden=false;m.style.animation='none';void m.offsetWidth;m.style.animation='';SND.whoosh()}
- G3.meet(q[i],(RUN.mt/D)%1);return true}
-function meetEnd(){if(!RUN||!RUN.meet||!RUN.meet.length)return;RUN.meet=[];RUN.R.meet=false;$('#race').classList.remove('meet');$('#mt').hidden=true;if(window.G3)G3.meet(null)}
-function wipe(){const e=$('#wipe');e.hidden=false;e.style.animation='none';void e.offsetWidth;e.style.animation='';clearTimeout(wipe.t);wipe.t=setTimeout(()=>e.hidden=true,720)}
-function slam(t,c=''){const e=$('#slam');e.textContent=t;e.className=c;e.hidden=false;e.style.animation='none';void e.offsetWidth;e.style.animation='';clearTimeout(slam.t);slam.t=setTimeout(()=>e.hidden=true,c=='nosy'||c=='pf'?750:3200)}
-function sound(dt){const{R,pl}=RUN,k=RUN.snd=RUN.snd||{r:pl.rank,n:0};const n=pl.nosT>0?1:0;if(n&&!k.n){SND.nos(pl.nosQ==2);if(pl.towOf&&!pl.nosAuto){SND.pass(1);slam('Stole '+nick(pl.towOf.e)+'’s tow','pf')}else slam(['Early','Good','Perfect'][pl.nosQ]&&!pl.nosAuto?(pl.nosQ==0&&pl.nosLate?'Late':['Early','Good','Perfect'][pl.nosQ]):'NOS',pl.nosQ==2?'pf':'nosy')}k.n=n;if(R.go&&!pl.fin&&R.t>3&&pl.sr!=k.r)SND.pass(pl.sr<k.r);k.r=pl.sr;SND.drive(R.rv||.3,pl.v*1.6,pl.mist>0?1:Math.min(1,Math.max(0,Math.abs(R.tr.rk[Math.floor((((pl.p%R.tr.L)+R.tr.L)%R.tr.L)/R.tr.ds)%R.tr.N])*pl.v*pl.v*.028-.55)),n,S.frame)}
-function hud(){const {R,pl}=RUN,L=R.tr.L,n=R.cars.length,set=(e,v)=>{if(e.__v!==v){e.__v=v;e.innerHTML=v}};
- set($('#rlap'),'Lap '+clamp(Math.floor(Math.max(0,pl.p)/L)+1,1,R.race.laps)+' of '+R.race.laps);
- set($('#rpos'),(pl.sr||pl.rank)+'<small>/'+n+'</small>');{const nb=$('#enc'),on=pl.nosT>0,rd=!on&&pl.nosM>=1,cl='enc'+(on?' go2':rd?gateNow()?' rdy now':' rdy':'');if(nb.className!=cl)nb.className=cl;$('#mor').style.width=pl.nosM/2*100+'%';set($('#nst'),on?pl.nosAuto?'Boosting':['Boosting','Good bonus','Perfect bonus'][pl.nosQ]:rd?gateTxt():'Filling')}
- gateBar();watch();
- const e=R.feed[0];set($('#rfeed'),e&&R.t-e.t<6?`<span style="--c:${e.col}">${esc(e.txt)}</span>`:'');
- const now=performance.now();if(now-RUN.tw>150){RUN.tw=now;const lead=R.order[0];RUN.gs=(RUN.gs||20)*.9+Math.max(8,lead.v)*.1;
-  set($('#tower'),(R.shown||R.order).map((c,i)=>`<div class="tw ${c.isP?'me':c.isM?'me m2':''}"><i style="background:${tagC(c.e)}"></i><span>${esc(nick(c.e))}</span><span>${!R.go||i==0?'':c.fin?'':'+'+((lead.p-c.p)/RUN.gs).toFixed(1)}</span></div>`).join(''))}}
-/* what a manager wants to know: how the driver is going, and what is riding on it */
-function watch(){const{R,pl,race}=RUN,n=performance.now();if(n-(RUN.wt||0)<250)return;RUN.wt=n;const s=(e,v)=>{if(e.__v!==v){e.__v=v;e.innerHTML=v}},c=CBY[RUN.cd],k=(pl.sr||pl.rank)-1;
- s($('#wcd'),`${helm(c.id,46)}<div><b>${fn(c.id)}</b><span>${R.ms?R.ms+' mistake'+(R.ms>1?'s':''):'Clean so far'}</span></div>`);
- s($('#stk'),race.boss?`<div><span>${need2()<2?'One race':'Best of three'}</span><b>${need2()<2?'Winner takes it':`You ${S.gs.w}–${S.gs.l}`}</b></div><div><span>Riding on it</span><b>${(pro()?S.cup3:club()?S.cup2:S.cleared)?'Bragging rights':club()&&!pro()?'Her car':'His car'}</b></div>`:`<div><span>${POSN[k]} pays</span><b>${money(prizeOf(race,k))}</b></div>${pinD()?`<div><span>${pinD().n}</span><b>${S.sp.k[pinD().id]||0} of ${pinD().n_}</b></div>`:''}`)}
-/* one honest line on why it went that way */
-function whyLine(pos,ms,race){if(!pos)return'';if(ms>=4)return`${ms} mistakes cost time. Training focus helps.`;const w=trackWants(race).map(q=>q.k),H=upgradeHints(race),h=H.find(q=>w.includes(q.k))||H[0];return `More ${LBL[h.k].toLowerCase()} would help most on this track.`}
-const FINE=matchMedia('(pointer:fine)').matches;
-/* the launch strip: the marker slides in, hit it on the orange */
-const gateNow=()=>{const g=nextGate(RUN.R,RUN.pl);return !!g&&Math.abs(g.t)<=GW[0]*1.15};
-const gateTxt=()=>gateNow()?(FINE?'Space for a bonus':'Tap for a bonus'):'Fires at the blue gate';
-/* the first gate slows down once to show the bonus; it never waits for you */
-function lesson(){const{R,pl}=RUN;if(S.tg||!R.go||pl.fin||MAPV)return 1;if(RUN.ls&&pl.nosT>0){lessonEnd();return 1}if(pl.nosM<1||pl.nosT>0)return 1;const g=nextGate(R,pl);if(!g||g.t>1.3)return 1;if(!RUN.ls){if(g.t<.2)return 1;RUN.ls=1;const e=$('#ls');e.innerHTML=`<h2>Your driver fires NOS at blue gates</h2><p>${FINE?'Press Space':'Tap the NOS button'} as you go under for a small bonus. Or just watch.</p>`;e.hidden=false}return .3}
-function lessonEnd(){if(RUN&&RUN.ls&&!S.tg){S.tg=1;save();setTimeout(()=>$('#ls').hidden=true,900)}}
-function gateBar(){const{R,pl}=RUN,e=$('#gate'),g=nextGate(R,pl);const on=R.go&&!pl.fin&&g&&pl.nosM>=1&&pl.nosT<=0&&!MAPV&&Math.abs(g.t)<3.2;e.classList.toggle('on',!!on);if(on){$('#gm').style.transform='translateX('+(-g.t/3.2*100).toFixed(1)+'%)';e.classList.toggle('hot',Math.abs(g.t)<GW[0])}}
-function quitRace(){const{race}=RUN;RUN.over=true;cancelAnimationFrame(RUN.raf);RUN=null;SND.quiet();$('#mt').hidden=$('#slam').hidden=$('#ls').hidden=true;inert(false);if(window.G3){G3.meet(null);G3.stop()}$('#race').hidden=true;document.body.style.overflow='';
- /* walking out costs you the event, but never your first race */
- let h='The event is gone.';if(S.races){spDrop();boardDone(race);if(race.co)S.co[race.co]=1;if(race.boss){S.gs.l++;if(S.gs.l>=need2())S.gs={w:0,l:0}}}else h='Have another go when you\'re ready.';S.mine=S.mineD=0;save();goHome();const e=$('#toast');toast(3,'<b>You pulled out</b><span>'+h+'</span>');e.firstChild.hidden=true}
-function tap(){if(RUN&&RUN.meet&&RUN.meet.length){meetEnd();return}if(!RUN||RUN.over||!RUN.R.go)return;if(fireNos(RUN.R,RUN.pl,false))lessonEnd()}
-let ENDT=0;
-function endRace(){
- if(!RUN)return;ENDT=performance.now();RUN.over=true;cancelAnimationFrame(RUN.raf);
- wipe();const R=RUN.R,race=RUN.race;if(!R.cars.every(c=>c.fin))finishRace(R);
- const ord=R.cars.slice().sort((a,b)=>a.fin-b.fin),pos1=ord.findIndex(c=>c.isP),pos2=ord.findIndex(c=>c.isM),mt=MATE,/* the garage gets the better of the two */pos=pos2>=0?Math.min(pos1,pos2):pos1,nc=ord.length,RUN0=RUN,cash0=S.cash;RUN=null;MATE=null;SND.quiet();$('#mt').hidden=$('#ls').hidden=true;if(window.G3){G3.meet(null);G3.stop()}$('#race').hidden=true;document.body.style.overflow='';
- const oldLv=lvl(),first=S.races==0,pb=payOf(race);
- if(race.co)S.co[race.co]=1;let sw=false,sl=false;if(race.boss){pos?S.gs.l++:S.gs.w++;sw=S.gs.w>=need2();sl=S.gs.l>=need2()}const gsc=S.gs.w+'–'+S.gs.l;if(sw||sl)S.gs={w:0,l:0};
- const prize=(race.boss&&!sw)?Math.round(pb*.15/10)*10:prizeOf(race,pos1),prize2=mt?prizeOf(race,pos2):0,repW=(race.boss||race.co)&&pos?0:Math.round(repP(pos,nc)*race.repm),rep=Math.min(repW,repRoom());
- const apB=first?Math.round(pb*.3/10)*10:0;
- let clr=false;if(sw&&(pro()?!S.cup3:club()?!S.cup2:!S.cleared)){if(pro()){S.cup3=1;S.leg.champ=1}else if(club()){S.cup2=1;S.leg.vel=1}else S.cleared=1;clr=true}
- if(club()&&(!pos||race.dl<1)){S.cl=(S.cl||0)*.9+1;S.cw=(S.cw||0)*.9+(pos==0?1:0)}
- if(clr&&pro()){S.owned.zero=1;S.cars.zero={...kitFor('zero',27,[],2),paint:RBY.r23.c,cos:{}}}else if(clr&&club()){S.owned.velvet=1;S.cars.velvet={...kitFor('velvet',15,['aero','cooling']),paint:RBY.r15.c,cos:{}}}else if(clr){S.clubAt=S.on||0;S.owned.ghost=1;(S.cars=S.cars||{}).ghost={...GKIT(),paint:RBY.r6.c,cos:{}}}if(clr)fixCars(S);S.cash+=prize+prize2+apB;addRep(rep);S.races++;S.wins=(S.wins||0)+(pos==0?1:0);if(!race.boss){S.str=pos==0?(S.sd===race.dl?S.str||0:0)+1:0;S.sd=race.dl}if(sl)blAdd(1);if(sw)blAdd(0);S.mk=pos&&(R.ms||0)>=3?cur().id:0;LASTT=race.tid;S.lt=[race.tid,...(S.lt||[])].slice(0,3);S.bad=pos>2&&race.dl>=0&&!race.boss&&!race.co?(S.bad||0)+1:0;
- const rl=[];for(const c of ord){if(c.own)continue;const rc=S.rec[c.e.id]||(S.rec[c.e.id]={w:0,l:0});const beat=ord.indexOf(c)>pos;const w0=rc.w;beat?rc.w+=pos==0&&race.pr==c.e.id&&race.tw=='paint'?2:1:rc.l++;rl.push({w0,n:c.e.name,col:tagC(c.e),beat,id:c.e.id})}
- const tro=rl.filter(r=>BNK[r.id]?clr:r.w0<5&&S.rec[r.id].w>=5&&!S.leg.paint.includes(r.id)).map(r=>r.id);const spq=spAfter({race,pos,beat:rl.filter(r=>r.beat).map(r=>r.id),np:R.np||0,hn:R.hn||0,pf:R.pf||0,mist:R.ms||0,frame:S.frame,aero0:S.eq.aero=='aero0'});const wk=cur(),wn=mt&&pos2<pos1?mt:wk,cut=Math.round(prize*(CBY[wk.id].cut||0)/10)*10+(mt?Math.round(prize2*(CBY[mt.id].cut||0)/10)*10:0);S.cash-=cut;const got={};trainOne(wk,IDLE.sess*2/trRate(wk),got);let g2='';if(mt){const o={};trainOne(mt,IDLE.sess*2/trRate(mt),o);g2=Object.entries(o).map(([k,v])=>'+'+v+' '+DR[k][0].toLowerCase()).join(', ');afterRace(pos2==0,mt)}const g=Object.entries(got).map(([k,v])=>'+'+v+' '+DR[k][0].toLowerCase()).join(', ');S.mine=S.mineD=0;afterRace(pos1==0,wk);boardDone(race);const e2s=Object.values(RUN0.ae.reduce((o,e)=>{const q=o[e.d]=o[e.d]||{d:e.d,n:0,cash:0};q.n++;q.cash+=e.cash;return o},{}));const net=S.cash-cash0;S.hist=[net,...S.hist].slice(0,10);logIt({d:wn.id,pos,n:race.n,cash:net,cred:rep,ms:R.ms||0});LASTM={...race,rv:race.rv0||race.rv,mt:null};save();
- const newLv=lvOf(S.rep),unl=newLv>oldLv?shopL().filter(p=>p.u+1>oldLv&&p.u+1<=newLv&&!EARLY.includes(p.id)).map(p=>p.n):[];
- const last=ord.length-1,msg=race.boss?(sw?'Your garage beat the best in town.':sl?nk(race.rv[0])+' takes it '+gsc+'. Upgrade and come back.':pos?'Lost that one. '+gsc+'.':'One in the bag. '+gsc+'.'):race.co?(pos?'They had your number tonight.':'Called you out, got beaten.'):pos==0?(mt&&pos1+pos2==1?'One, two. The whole podium is jealous.':fn(wn.id)+' won it.'):pos==last?'Last home.':pos==1?'So close.':pos==2?'On the podium.':'Beat '+(nc-1-pos-(mt&&pos2>=0?1:0)<1?'nobody much':['','one','two','three'][Math.min(3,Math.max(1,nc-1-pos-(mt?1:0)))])+' of them.';
- const t0=ord[0].fin,N=POSN[pos],q=wn===mt&&mt&&mt.car?(k=>({f:mt.car,p:k.paint,l:lookOf(k.eq,mt.car,k.cos||null),n:S.name.toUpperCase().slice(0,8)}))(carOf(mt.car)):SHOW(),bk=pos?ord.find(c=>!c.own):ord.find((c,i)=>i&&!c.own),sq=SHADE[bk.e.id][pos?'w':'l'],sqs=sq.filter(q=>clr||!/^(Take the car|Enjoy it\. Everyone)/.test(q)),shd=`<p class="shd" style="--c:${tagC(bk.e)}"><b>${esc(nick(bk.e))}</b> “${sqs[Math.floor(Math.random()*sqs.length)]}”</p>`;
- modal(`<div class="ph"><canvas id="rcar" width="900" height="560"></canvas><div><div class="n">${N[0]}<small>${N.slice(1)}</small></div></div></div><div class="rs"><p class="msg">${race.boss||race.co||!pos?msg:whyLine(pos,R.ms||0,race)}</p>${shd}
- ${ord.map((c,k)=>{const r=c.own?null:S.rec[c.e.id];return `<div class="fin ${c.isP?'me':c.isM?'me m2':''}"><span>${k+1}</span><i style="background:${tagC(c.e)}"></i><span>${esc(c.e.name)}</span><span class="${c.own?'':'dim'}" style="font-size:14px;font-weight:400">${r?'You '+r.w+'–'+r.l:''}</span><span>${k?'+'+(c.fin-t0).toFixed(1):raceTime(c.fin)}</span></div>`}).join('')}
- <div class="win"><div class="row"><span>Prize money</span><span class="big" data-n="${prize+prize2+apB}">+${money(prize+prize2+apB)}</span></div>${mt?`<div class="row dim sm"><span>${fn(wk.id)} ${POSN[pos1]}, ${fn(mt.id)} ${POSN[pos2]}</span><span>${money(prize)} + ${money(prize2)}</span></div>`:''}${apB?`<div class="row dim sm"><span>Includes first race bonus</span><span>${money(apB)}</span></div>`:''}${spq.step.map(x=>`<div class="row"><span>${x.d.n} challenge</span><b>${x.b} of ${x.d.n_}</b></div>`).join('')}<div class="row"><span>Street cred</span><b>${repW&&!rep?'Full. Rep up from Home':rep?'+'+rep:'None'}</b></div>${cut?`<div class="row"><span>${mt?'Drivers’ cut':fn(wk.id)+"'s cut"}</span><b class="rd">−${money(cut)}</b></div>`:''}${g?`<div class="row"><span>${fn(wk.id)} trained</span><b>${g}</b></div>`:''}${g2?`<div class="row"><span>${fn(mt.id)} trained</span><b>${g2}</b></div>`:''}${e2s.map(e=>`<div class="row"><span>${fn(e.d)} on auto, ${e.n} event${e.n>1?'s':''}</span><b class="am">+${money(e.cash)}</b></div>`).join('')}</div>
- ${tro.map(i=>`<div class="note tro"><i style="--c:${RBY[i].c}"></i><div><h3 class="am">You won ${RBY[i].n.split(' ').pop()}'s paint</h3><p>${BNK[i]?'You beat the boss.':'Five wins over '+esc(RBY[i].n)+'.'} Their pearl colour is in your garage now.</p></div></div>`).join('')}
- ${spq.offers.map(i=>`<div class="note ofr">${spTile(i)}<div><h3>${SPB[i].n} challenge done</h3><p>Sign with them on the home screen and ${PBY[rareId(SPB[i])].n} goes on sale.</p></div></div>`).join('')}
- 
- ${clr?`<div class="note"><h2 class="am">${race.rv[0]=='r15'?'Her car is yours':'His car is yours'}</h2><p>${race.rv[0]=='r23'?'World champion. The Zero is in your garage, and there is nobody left to beat. Act 4 is still being built.':race.rv[0]=='r15'?'City champion. Velvet\'s V12 is in your garage, and the pro scene is open.':'You cleared the Rookie Cup. Ghost\'s Wedge is in your garage, and the City Club wants a word.'}</p></div>`:''}
- ${S.bad>=2&&S.diff!=-1?`<div class="note row"><div><h3 class="am">Tough crowd?</h3><p>Easy has smaller prizes and much better odds.</p></div><button class="btn wh" data-a="easy">Try Easy</button></div>`:''}
- ${rl.filter(r=>r.beat&&!hasPaint(r.id)&&S.rec[r.id].w==4).map(r=>`<div class="row sm am"><span>One more win over ${RBY[r.id].n.split(' ').pop()} for their paint</span></div>`).join('')}
- ${nextUp()&&newLv<=oldLv&&!S.bad?`<div class="row dim sm"><span>${nextUp()}</span></div>`:''}
- ${newLv>oldLv?`<div class="note"><h3 class="am">Street cred is full</h3><p>Rep up now, or later from the home screen.${newLv>=3&&oldLv<3?' Three new cars unlock.':unl.length?' It unlocks '+unl.slice(0,3).join(', ')+'.':''} Rivals get tougher too.</p></div>`:''}
- <div class="end">${race.boss?`<button class="btn big" data-a="close">Done</button>`+goBtn(clr&&race.rv[0]=='r6'?'See your licence':clr&&race.rv[0]=='r15'?'What next?':sw?'Rematch':sl?'Try again':S.gs.w+S.gs.l==2?'The decider':'Race 2',clr&&race.rv[0]=='r6'?'licence':clr&&race.rv[0]=='r15'?'procard':'showdown','pk'):canUp()?`<button class="btn big" data-a="close">Done</button>`+goBtn('Rep up to level '+(lvl()+1),'repup'):`${bestBuy()?`<button class="btn big" data-a="close">Done</button>`+(fast()&&(S.cleared||lvl()<3||STREETC.some(k=>S.owned[k]))?goBtn('Buy all parts','buyall'):goBtn('Upgrade','togar')):pos&&!race.co&&race.kd!==''?`<button class="btn big" data-a="close">Done</button>`+goBtn('Go again','again'):goBtn('Done','close')}`}</div></div>`,'full');count();
- setTimeout(()=>{const c=$('#rcar');if(c&&window.G3)try{c.width=Math.min(900,c.clientWidth*2);c.height=Math.round(c.width*c.clientHeight/c.clientWidth);G3.preview(c,q.f,q.p,q.l,pos==0?Math.PI+.6:.95,{plate:q.n,view:'card',day:isC(q.f)})}catch(e){}},30);
- render()}
-
-const nextUp=()=>{const l=lvl(),n=REPL[l];if(!n||canUp())return'';const w=Math.ceil((n-S.rep)/100),u=l+1==3?'three new cars':shopL().filter(p=>p.u+1==l+1&&!EARLY.includes(p.id)).map(p=>p.n).slice(0,2).join(' and ')||(l+1==7?'your shot at Ghost':'');return `${(n-S.rep).toLocaleString('en-AU')} cred to level ${l+1}${u?', which unlocks '+u:''}`};
-function count(){const e=$('.win .big');if(!e||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const n=+e.dataset.n,t0=performance.now()+350;let k=-1;(function f(t){if(!e.isConnected)return;const q=clamp((t-t0)/900,0,1),v=Math.round(n*(1-(1-q)**3)/10)*10;e.textContent='+'+money(q>=1?n:v);const s=Math.floor(q*10);if(s!=k&&q>0){k=s;SND.cash()}if(q<1)requestAnimationFrame(f)})(performance.now())}
 /* a new level is a moment: what opened up, and fair warning */
 /* what the next level brings, asked before you commit to it */
 function levelCard(){const l=lvl()+1,o=[],ps=shopL().filter(p=>p.u+1==l&&!EARLY.includes(p.id)),cs=Object.values(FRAMES).filter(f=>f.lv==l&&!f.slip&&!f.hid&&!f.own&&((f.cl||1)==1||(f.cl==2?S.cleared:S.cup2)));
@@ -301,6 +203,7 @@ document.addEventListener('click',e=>{
  else if(a=='sgo'){const s=S.sel3||0;if(S.ssn)return;if(ssStart(s)){save();render();window.scrollTo(0,0);SND.stamp();note2(fn(S.ssn.ids[0])+' and '+fn(S.ssn.ids[1])+' are away','Back in '+hm(ssLen(s))+', even if you close the game.')}else note2('Someone has to mind the garage','The driver who stays home needs a car.')}
  else if(a=='sbuild'){const f=entry().car,c=f&&S.crew.find(c=>carFor(c)==f);closeM();if(c)pick(S.crew.indexOf(c));tab='garage';gtab=f?'parts':'cars';if(f&&!c&&fits(f,cur().id))assign(cur(),f);if(!f)S.seenCars=1;save();render();window.scrollTo(0,0);swing()}
  else if(a=='sres'){const q=S.ssn,z=ssCollect();if(z){save();tab='season';render();ssResult({...z,q});SND.stamp()}}
+ else if(a=='kg'){S.kg=S.kg>0?0:KGN;S.kgd=0;save();t.outerHTML=kgRow();kgArm()}
  else if(a=='procard'){S.proSeen=1;save();proCard()}
  else if(a=='coachf'){const c=S.crew.find(c=>c.id==S.mk),v=c?c.dr.focus:0,o=c?coachUp(c,Math.max(coachCost(c.dr.focus),S.cash*.25),'focus',5):{n:0};S.mk=0;if(o.n){save();if(SH=='needs')openSheet('needs');render();note2(fn(c.id)+'’s focus '+v+' to '+(v+o.n),money(o.p)+' of coaching.');SND.buy()}}
  else if(a=='buyall'){const o=buyAll();if(o.n||o.tr){closeM();save();goHome();note2((o.n?o.n+' upgrade'+(o.n>1?'s':'')+' fitted':'Drivers coached')+', '+money(o.cost),(o.b>o.a?'Score '+o.a+' to '+o.b+'. ':o.n?'NOS refills faster. ':'')+(o.tr&&o.n?'Drivers coached '+o.tr+' point'+(o.tr>1?'s':'')+'. ':'')+(o.t?'Kept '+money(o.t)+' for a new driver.':''));SND.buy()}}
