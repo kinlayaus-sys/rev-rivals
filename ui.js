@@ -10,7 +10,7 @@ function save(){try{S.last=Date.now();localStorage.setItem(KEY,JSON.stringify(S)
 function load(){try{const j=localStorage.getItem(KEY);if(j){const o=JSON.parse(j);if(o&&o.v==1){if(!FRAMES[o.frame])o.frame='hatch';o.owned=o.owned||{};o.owned.hatch=1;o.eq.nos=o.eq.nos||'nos0';o.parts.nos0=1;if(!o.lv)o.lv=lvOf(o.rep||0);for(const k in (o.cars||{})){const q=o.cars[k];q.eq.nos=q.eq.nos||'nos0';q.parts.nos0=1}for(const k in o.owned)if(!FRAMES[k])delete o.owned[k];return fixIdle(fixCrew(fixSp(o)))}}}catch(e){console.error(e);/* never lose a garage to a bug */try{localStorage.setItem(KEY+'_bad',localStorage.getItem(KEY))}catch(x){}}return null}
 function carStats(id=S.frame){const Q=carOf(id),F=FRAMES[id],c={...F.s};
  for(const[sl]of SLOTS){const p=pv(Q.eq[sl],id);if(!p)continue;const lv=Q.parts[p.id]||1;for(const k in p.s){const v=p.s[k];c[k]+=v>0?v*(1+.2*(lv-1)):v}}
- for(const k of STATS)c[k]=clamp(c[k],1,240);const np=PBY[Q.eq.nos]||PBY.nos0,nl=Q.parts[np.id]||1;c.nos={fill:np.nos.fill*(1-.1*(nl-1)),boost:np.nos.boost,dur:np.nos.dur};c.tm=F.tm||1;c.am=F.am||1;c.cg=F.cg||1;return c}
+ {const w=S&&S.leg?worksK():1;for(const k of STATS)c[k]=clamp(c[k]*w,1,999)}const np=PBY[Q.eq.nos]||PBY.nos0,nl=Q.parts[np.id]||1;c.nos={fill:np.nos.fill*(1-.1*(nl-1)),boost:np.nos.boost,dur:np.nos.dur};c.tm=F.tm||1;c.am=F.am||1;c.cg=F.cg||1;return c}
 const baseStats=()=>({...FRAMES[S.frame].s});
 const lookOf=(eq,f=S.frame,cos=S&&eq===S.eq?S.cos:null)=>{const o={};for(const k in eq)o[k]=lookN(eq[k],f);const n=SLOTS.reduce((a,[k])=>a+(o[k]?1:0),0);o.vinyl=n>=2?1+(n-2)%4:0;if(cos&&cos.vin!==undefined)o.vinyl=cos.vin;if(cos&&['liv',...ZN].some(k=>cos[k]))o.cos={...cos};return o};
 const me=m=>({id:'p',isP:true,name:CBY[cur().id].n,plate:S.name,pk:m?perk(cur(),m):null,color:S.paint,frame:S.frame,car:carStats(),dr:S.dr,look:lookOf(S.eq)});
@@ -20,7 +20,7 @@ const mateOf=(m=NM)=>mates(m).find(c=>c.id==(S.two||{})[m.t||1])||null;
 const mateE=(m,c=mateOf(m))=>{if(!c)return null;const q=carOf(c.car);return{id:'q',isM:true,cid:c.id,name:CBY[c.id].n,plate:fn(c.id),pk:perk(c,m,c.car),color:q.paint,tag:q.paint,frame:c.car,car:carStats(c.car),dr:c.dr,look:lookOf(q.eq,c.car,q.cos||null)}};
 /* who lines up: six cars at most, and your second car takes a rival's place */
 const field=(m,c=mateOf(m))=>({...m,rv:m.rv.slice(0,c?4:5)});
-const lvl=()=>S.lv||1;const canDown=()=>!!S.upB&&S.upB.r==S.races&&S.upB.c==S.cash&&S.upB.n==S.crew.length&&lvl()>1;const canUp=()=>lvOf(S.rep)>lvl()&&(lvl()<8||!!S.cleared)&&(lvl()<20||!!S.cup2);
+const lvl=()=>S.lv||1;const upWait=()=>lvl()<20?'Beat Ghost first':'Beat Velvet first';const canDown=()=>!!S.upB&&S.upB.r==S.races&&S.cash>=S.upB.c&&S.upB.n==S.crew.length&&lvl()>1;const canUp=()=>lvOf(S.rep)>lvl()&&(lvl()<8||!!S.cleared)&&(lvl()<20||!!S.cup2);
 
 const fmtT=s=>{s=Math.max(0,Math.round(s));return s>=3600?Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m':s>=60?Math.floor(s/60)+'m '+(s%60)+'s':s+'s'};
 const raceTime=t=>(t=Math.round(t*10)/10,Math.floor(t/60))+':'+(t%60).toFixed(1).padStart(4,'0');
@@ -33,7 +33,7 @@ let TWC={};
 function trackWants(m){const n=m.t||1,b={spd:60,acc:60,grip:60,aero:40,end:45,brk:50},K=['spd','acc','grip','aero','brk'],f=t=>{const tr=getTrack(t),l=lapTime(tr,b);return K.map(k=>1-lapTime(tr,{...b,[k]:b[k]+12})/l)};if(!TWC[n]){const l=RACES.filter(t=>(t.t||1)==n).map(f);TWC[n]=K.map((k,i)=>l.reduce((a,x)=>a+x[i],0)/l.length)}
  const o=f(m).map((g,i)=>({k:K[i],g:g/TWC[n][i]}));if(m.ty=='end')o.push({k:'end',g:9});return o.sort((a,b)=>b.g-a.g).slice(0,2)}
 /* trade-in: the first car you buy gives back half of what went into the Kei, and the Kei goes back to stock */
-function tradeIn(){if(S.traded||STREETC.some(k=>S.owned[k]))return 0;const q=S.frame=='hatch'?S.parts:((S.cars||{}).hatch||{}).parts||{};let t=0;for(const id in q){const p=PBY[id];if(!p||!p.p)continue;t+=p.p;for(let l=1;l<q[id];l++)t+=upCost(p,l)}return Math.round(t*.5/10)*10}
+function tradeIn(){if(S.traded||STREETC.some(k=>S.owned[k]))return 0;const q=S.frame=='hatch'?S.parts:((S.cars||{}).hatch||{}).parts||{};let t=0;for(const id in q){const p=PBY[id]&&pv(id,'hatch');if(!p||!p.p)continue;t+=p.p;for(let l=1;l<q[id];l++)t+=upCost(p,l)}return Math.round(t*.5/10)*10}
 const ti_=f=>f.cl>1||f.p<2000?0:tradeIn();
 function doTrade(){S.traded=1;if(S.frame=='hatch'){S.parts=stockParts();S.eq=stockEq()}else if((S.cars||{}).hatch){S.cars.hatch.parts=stockParts();S.cars.hatch.eq=stockEq()}}
 /* matchmaking: tracks random, opponents by rep */
@@ -153,7 +153,7 @@ document.addEventListener('click',e=>{
  else if(a=='freshask')freshModal(1);
  else if(a=='freshgo'){const g=startFresh(t.dataset.n===undefined?S.ng:+t.dataset.n);MENU=false;save();closeM();goHome();bonusModal(g);swing(1)}
  else if(a=='bonuses')bonusModal(0);
- else if(a=='bonus'){const b=BON.find(q=>q.id==t.dataset.i),c=bc(b)[lg(b.id)];S.leg.rf=0;if(c&&S.leg.pts>=c&&!(b.at>S.leg.runs)){S.leg.pts-=c;S.leg.r[b.id]=lg(b.id)+1;setCap();BBK='';save();const T=$('#modal').innerText,w=T.includes('You keep'),u=T.includes('Yours for good, whatever');render();u?unlocksModal():w?freshModal():bonusModal();SND.stamp()}}
+ else if(a=='bonus'){const b=BON.find(q=>q.id==t.dataset.i),c=bcost(b);S.leg.rf=0;if(c&&S.leg.pts>=c&&!(b.at>S.leg.runs)){S.leg.pts-=c;S.leg.r[b.id]=lg(b.id)+1;setCap();BBK='';save();const T=$('#modal').innerText,w=T.includes('You keep'),u=T.includes('Yours for good, whatever');render();u?unlocksModal():w?freshModal():bonusModal();SND.stamp()}}
  else if(a=='undo'){undoFresh();save();goHome()}
  else if(a=='callout'){const m=callout();if(m&&!RUN)startRace(m)}
  else if(a=='log')logModal();
