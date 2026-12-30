@@ -1,6 +1,7 @@
 /* streets, coast, sky and crowds. Split from world.js to keep files small */
 import {THREE,clamp,lerp,sm,rng,geo,merge,xf,box,cyl,rbox,canvasTex,LOD} from './util.js';
 import {buildCar,DEF} from './cars.js';
+import {spaceWorld} from './space.js';
 import {EXT,FACADE,NOISE,PAL,PI,SC,U,bladeDay,bladeTex,cached,cityBlocks,lit,signDay,signTex} from './world.js';
 export function wipe(root){root.traverse(o=>{if(o.isMesh||o.isPoints||o.isLineSegments){o.geometry.dispose();const m=o.material;if(!m.userData.shared){for(const k of['map','emissiveMap'])if(m[k]&&!m[k].userData.keep)m[k].dispose();const t=m.uniforms&&m.uniforms.t&&m.uniforms.t.value;if(t&&t.isTexture&&!t.userData.keep)t.dispose();m.dispose()}if(o.isInstancedMesh)o.dispose()}})}
 /* person: legs, torso, raised arms, head. uv.x marks shirt for colouring */
