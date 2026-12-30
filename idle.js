@@ -106,7 +106,7 @@ function needs(){const o=[];if(!S)return o;const l=lvl();
  if(S.cleared&&!S.licSeen)o.push(['You have a club licence','Open it','licence','',1]);
  if(S.cup2&&!S.proSeen)o.push(['The pros want a word','Open it','procard','',1]);
  if(pro()&&champOpen()&&l>=26)o.push([S.gs.w+S.gs.l?`Zero, ${S.gs.w}–${S.gs.l}. Race ${S.gs.w+S.gs.l+1} of 3 is on`:'Zero will race you, best of three','Race him','showdown','',1]);
- if(S.cup2)for(let k=0;k<slotN();k++)if(!ssAt(k)&&serOpen(serI())&&titles()<SER.length&&!SLS().some(q=>q.s==serI())&&checks(serI(),k).every(c=>c[0])){o.push(['You can enter the '+SER[serI()].n,SNM().split(' ').pop(),'steam',`data-i="${k}"`,1]);break}
+ if(seasonOn())for(let k=0;k<slotN();k++)if(!ssAt(k)&&serOpen(serI())&&titles()<SER.length&&!SLS().some(q=>q.s==serI())&&checks(serI(),k).every(c=>c[0])){o.push(['You can enter the '+SER[serI()].n,SNM().split(' ').pop(),'steam',`data-i="${k}"`,1]);break}
  if(!S.tpS&&S.races>12&&S.crew.some(canTrip))o.push(['Going away yourself? Send a driver on a trip','Have a look','trips',`data-i="${Math.max(0,S.crew.findIndex(c=>c!==cur()&&canTrip(c)))}"`,0]);
  if(canLaunch())o.push(['Space is open. Tiers 4, 5 and 6','Launch','ngcard','',1]);
  const stuck=club()&&!!S.bl&&(S.bl[S.league]||0)>=2&&(pro()?!S.cup3:!S.cup2);if(stuck)o.push([(pro()?'You\'ve hit a wall':'Velvet has your number')+`. Start fresh for ${ptsNow()} points`,'Have a look','fresh','',1]);
