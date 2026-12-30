@@ -126,3 +126,15 @@ He went through street and club in about 20 minutes with Skip: "too much cash an
 - If 3D fails, `ROK` goes false and `turn()` falls back to the old turntable, with everything still in List.
 - Velvet: `velI()` is 14.1 plus .3 for each earlier run she was beaten in, up to 15.0. Kyle wanted the club smoothed "medium". Cups being easy after the first and middle resets blurring together are intended: you're meant to move on.
 - Fixed: Home only offers a cup with a podium in it, the first race after a reset shows real odds, trips say when cred was full, two-car camera shots keep both cars in on a phone.
+
+## v27 (live 30 Dec, 21:10)
+- Auto rep up no longer waits for a better car on space levels 1 and 2, because the first craft opens at level 33 (space level 3). It used to stall there.
+- Space Zero is +4.5 stronger (29.1). Earth Zero is unchanged at 24.6. First race is about 75 to 90% for a player who resets, was 100%.
+- Tier 5 was over in about 25 minutes because its rivals barely gained on you. NGT.W tier 5 now climbs to .56 and settles at .5 (was .45 and .35). Balancer's player, four careers each way from the launch: time racing in tier 5 0.23 to 0.58 h before, 0.63 to 1.06 h after, one or two resets there, whole game still 8.2 to 8.7 h because tier 6 gets shorter. .58 was a wall (five resets).
+- Tier 4 now offers "Start fresh" on Home when you've won under a fifth of your last dozen or so races (once a level), or lost to space Ghost twice running. Before, the prompt only existed past the first tier.
+
+## Next up (Kyle, 30 Dec 21:03, for 31 Dec). Not built yet
+- First race tutorial for a new player: start with just enough cash for one part, a short guided path shows where to go and buys it (he suggested the engine), then the first race finishes 2nd. Coming last in race one annoyed him, and he thinks it annoyed the bots. This replaces the $0 start and the planned last place in race one. Brand new games only, not after a fresh start.
+- Small, out-of-the-way tips for a new player: you earn money even when you lose, so do a couple of races, then buy parts. Early races should be ones you can win (Kyle, 21:05).
+- Done in v27: tier 4 gain .36/.325 to .33/.27; perks at resets 4, 6, 8, 10 (were 10, 12, 14, 16), with the list shown from reset 4. Nebula Cup left at 4.6, easing it changed nothing.
+- To check: does losing on Hard in tier 4 pay better than winning on Normal?
