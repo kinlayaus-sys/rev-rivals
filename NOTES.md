@@ -141,3 +141,6 @@ He went through street and club in about 20 minutes with Skip: "too much cash an
 ## v28 (31 Dec): the first night
 - Brand new games only: Ghost lends you his car (`S.loan`, `loanOut()`), race one is a win every time, then he takes it back (`loanBack()`) and you have the Kei and $585. Rivals in that race run at `LOANI` 2.6, so it looks like a race. Beating Ghost for real is how you keep that car. Kyle's idea, after a friend's first race on v27 was a loss in the Kei.
 - `tutRow()` puts one line in the usual Home strip: buy an engine (Show me zooms into the car), go and race it, every finish pays. Gone by race five. Never after a fresh start.
+
+## v29 (31 Dec)
+- Keep going (5 races, 8 s between them) is pinned above the buttons on the results page, and shows from the first race after a reset. In six-car races it had been pushed under the buttons and Kyle thought it was gone. Still not offered after a boss race.
