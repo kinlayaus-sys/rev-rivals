@@ -144,3 +144,9 @@ He went through street and club in about 20 minutes with Skip: "too much cash an
 
 ## v29 (31 Dec)
 - Keep going (5 races, 8 s between them) is pinned above the buttons on the results page, and shows from the first race after a reset. In six-car races it had been pushed under the buttons and Kyle thought it was gone. Still not offered after a boss race.
+
+## v30 (31 Dec): twelve fixes from Jas, Dom and the critic, all approved by Kyle
+- Space garage: cool light, a landing pad, stars and a planet all around. Moving out clears the screen first. Darker fade behind cash and settings on close-ups. Results backdrop follows the race, not the car. Trophy room counts every paint and the current run's level.
+- First night: "Hand back the keys" goes on to the engine by itself. The "every finish pays" tip only shows when nothing is affordable. A rep up re-picks the race (S.bi=-1). The first room upgrade is suggested once there's no part worth buying.
+- Overdrive says what it does. Space Zero gets +3 (32.1) if you have Overdrive switched on, and Home says so. Tier 5 home road bonus 3.5% to 7.5%, same as pro cars.
+- Parked: one tier 5 cup split into technical and endurance halves, one team each (Dom). Hard pays last place about half as much again as Normal; could pay the bonus for a podium only.
