@@ -281,3 +281,5 @@ section.crw,section.evc{border:0!important;padding:12px 0 0!important}
 .sb{grid-template-columns:98px minmax(0,1fr) 62px}.prt .d{display:block}.prt .d>*{display:inline-block}
 .tag.ot{color:var(--ink)}.cue{margin:-4px 0 8px;font-size:15px}.cue.am{color:#ffa12b;background:none}.cd{font-size:14px;line-height:1.3;color:var(--ink);margin:6px 0 0}
 .cin{flex:1;min-width:0;height:48px;background:var(--pn);border:1px solid #ffffff30;color:var(--ink);font:700 18px Saira,sans-serif;padding:0 14px;text-transform:uppercase}
+/* keep going stays in view above the buttons, however long the results are */
+#modal .kg{position:sticky;bottom:80px;z-index:2;box-shadow:0 -10px 14px var(--bg)}body.ng #modal .kg{background:#10141f}
