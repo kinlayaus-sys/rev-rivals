@@ -88,7 +88,7 @@ function loanBack(){delete S.loan;if(S.frame!='hatch')switchCar('hatch');cur().c
 function tutRow(){if(S.loan)return['Ghost lent you his car. Go and win','','',''];if(!S.tut||S.tut==9||S.leg.runs)return null;const eng=S.eq.engine!='engine0';
  if(!eng&&S.races<6)return[S.races<2?'Back in your own car. It needs a better engine':'A new engine is the quickest way to win','Show me','tutcar','',1];
  if(S.races<2)return['Much quicker. Now go and race it','Got it','tut','',0];
- if(S.races<5)return['Every finish pays, even last. A race or two buys the next part','Got it','tut','',0];return null}
+ if(S.races<5&&!(b=>b&&b.c<=S.cash)(bestBuy()))return['Every finish pays, even last. A race or two buys the next part','Got it','tut','',0];return null}
 function logModal(){const l=S.log||[];modal(`<h2>Garage log</h2><div class="lgb" style="margin:12px 0">${l.length?l.map(logLine).join(''):'<p class="dim">Nothing yet. Send someone out.</p>'}</div>${goBtn('Done','close')}`)}
 function offerModal(id){const d=SPB[id];modal(`<div class="ofr">${spTile(id)}<div><h2>${d.n} wants to sponsor you</h2><p>“${d.offer}”</p></div></div><div class="rpc">${IC[d.sl]}<span><u>${BESTN[d.sl]} ${['','on the street','in the club','with the pros'][d.t]}</u><b>${PBY[rareId(d)].n}</b>${PBY[rareId(d)].d}</span></div><p class="dim">On sale for the rest of this run, for ${money(pv(rareId(d)).p)}.${S.sp.own.includes(id)?'':' Their paint job and '+d.pc.toLowerCase()+' are yours for good.'} Signing pays ${money(conCash(d))}.</p><div class="row" style="gap:8px;margin-top:14px"><button class="btn big" data-a="later" data-i="${id}">Not now</button>${goBtn('Sign','sign','','data-i="'+id+'"')}</div>`);drawLogos()}
 /* keep the phone awake while the garage runs itself */

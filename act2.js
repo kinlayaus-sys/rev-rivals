@@ -17,7 +17,7 @@ const T10=[1,1,2,2,3,3,4,4,5,5],BON=[
  /* only on show once you've reached the pros */
  {id:'quick',vis:()=>S.leg.vel||S.cup2||S.ng,n:'Short Season',c:[10,14,18,22,28,34,40,48,56,65],d:'Seasons finish 5% sooner'},
  /* one-off perks. They turn up one at a time, at later resets */
- {id:'over',pk:1,at:4,n:'Overdrive',c:[30],d:'Nitro at every gate. Each burst is about half as strong, and makes a mistake more likely'},
+ {id:'over',pk:1,at:4,n:'Overdrive',c:[30],d:'The boss beater. Nitro at every gate, not just one or two a race. Each burst is about half as strong, and mistakes are more likely'},
  {id:'salv',pk:1,at:6,n:'Salvage',c:[30],d:'Win a race and there\'s a 1 in 5 chance you keep a part off a rival\'s car'},
  {id:'nite',pk:1,at:8,n:'Night Shift',c:[40],d:'Autos can bank four levels of cred while the game is closed, not two'},
  {id:'loyal',pk:1,at:10,n:'Loyalty',c:[60],d:'One driver keeps everything they\'ve learnt when you start fresh'}];
@@ -97,7 +97,7 @@ const arOn=()=>!!(S&&S.leg&&(S.leg.runs||S.ng)),ARC=new Map();
 function repReady(){const T=S.crew.filter(c=>carFor(c)&&!c.ssn),n=Math.max(1,...T.map(c=>cls(carFor(c)))),c=T.filter(c=>cls(carFor(c))==n).sort((a,b)=>score(b)-score(a))[0];if(!c)return{ok:false,have:0,need:0};const l=lvl(),have=score(c),k=[l,n,c.id,have,S.ng?1:0].join();
  if(!ARC.has(k)){const L=RACES.filter(t=>(t.t||1)==n&&t.ty!='final').slice(0,6),V=RIV.filter(v=>(v.t||1)==n&&v.lv<=(n==3?Math.max(15,l):n==2?Math.max(8,l):l+1)).map(v=>v.id),x=n==3?Math.max(15,l+.5):n==2?Math.max(8,l+.05):Math.min(7,l+.5),g=L.reduce((a,t,i)=>a+gap({...t,tid:t.id,rv:[0,1,2,3,4].map(j=>V[(i+j)%V.length]),idx:x},c),0)/L.length;if(ARC.size>99)ARC.clear();ARC.set(k,Math.round(g))}
  const g=ARC.get(k);/* even match or a touch under */return{ok:g>=-15||S.ng&&l<3,have,need:have-g-15}}
-function autoRep(){let n=0;while(S&&S.ar&&arOn()&&!RUN&&canUp()&&repReady().ok&&n<30){n++;S.lv=lvl()+1}if(n){delete S.upB;S.lvOn=S.on||0;S.board=[];S.bf=0;NM=null;BBK=''}return n}
+function autoRep(){let n=0;while(S&&S.ar&&arOn()&&!RUN&&canUp()&&repReady().ok&&n<30){n++;S.lv=lvl()+1}if(n){delete S.upB;S.lvOn=S.on||0;S.board=[];S.bi=-1;S.bf=0;NM=null;BBK=''}return n}
 /* firsts: one-off points, paid the moment it happens and never again. [id, what, points, done yet?] */
 let FRS=null;const FIRST=()=>FRS||(FRS=[['g','Beat Ghost',5,()=>S.cleared||S.leg.vel],['v','Beat Velvet',10,()=>S.cup2||S.leg.vel],...[10,15,20,30].map((p,i)=>['c'+i,'Win the '+['Metro Cup','Speed Cup','Endurance Cup','World Tour'][i],p,()=>(S.leg.ti||0)>i]),['z','Beat Zero',50,()=>S.leg.champ],
  ['G','Beat Ghost in space',10,()=>S.ng&&S.cleared],['V','Beat Velvet in space',20,()=>S.ng&&S.cup2],...[20,30,40,60,80].map((p,i)=>['C'+i,'Win '+['the Nebula Cup','the Comet Cup','the Void Cup','the Galaxy Tour','Deep Space'][i],p,()=>(S.leg.tin||0)>i]),['Z','Beat Zero in space',100,()=>S.leg.champ2]]);
