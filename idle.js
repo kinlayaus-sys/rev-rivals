@@ -103,9 +103,9 @@ function needs(){const o=[];if(!S)return o;const l=lvl(),tr=tutRow();if(tr)o.pus
  if(canUp())o.push(['Street cred is full','Rep up to '+lvT(l+1),'repup','',1]);
  {const i=S.crew.findIndex(c=>c.al&&carFor(c));if(!S.seenAuto&&i>=0&&!S.crew.some(c=>c.auto&&c.al))o.push([`${fn(S.crew[i].id)} can race alone`,'Turn on','auto',`data-i="${i}"`,1])}
  {const i=S.crew.findIndex(c=>!c.al&&carFor(c));if(i>=0&&S.races>2&&S.cash>=aCost(S.crew[i])&&Object.values(carOf(carFor(S.crew[i])).eq).some(p=>PBY[p].p))o.push([`Teach ${fn(S.crew[i].id)} to race alone, ${money(aCost(S.crew[i]))}`,'Teach','autoup',`data-i="${i}"`,1])}
- if(S.cleared&&!S.licSeen)o.push(['You have a club licence','Open it','licence','',1]);
- if(S.cup2&&!S.proSeen)o.push(['The pros want a word','Open it','procard','',1]);
- if(pro()&&champOpen()&&l>=26)o.push([S.gs.w+S.gs.l?`Zero, ${S.gs.w}–${S.gs.l}. Race ${S.gs.w+S.gs.l+1} of 3 is on`:'Zero will race you, best of three','Race him','showdown','',1]);
+ if(S.cleared&&!S.licSeen&&!S.ng&&!S.cup2)o.push(['You have a club licence','Open it','licence','',1]);
+ if(S.cup2&&!S.proSeen&&!S.ng&&!S.cup3)o.push(['The pros want a word','Open it','procard','',1]);
+ if(pro()&&champOpen()&&l>=26)o.push([S.gs.w+S.gs.l?`Zero, ${S.gs.w}–${S.gs.l}. Race ${S.gs.w+S.gs.l+1} of 3 is on`:'Zero will race you, best of three'+(S.ng&&overOn()?'. He has Overdrive too':''),'Race him','showdown','',1]);
  if(seasonOn())for(let k=0;k<slotN();k++)if(!ssAt(k)&&serOpen(serI())&&titles()<SER.length&&!SLS().some(q=>q.s==serI())&&checks(serI(),k).every(c=>c[0])&&(q=>!q||q.m<3)(ssOdds(serI()))){o.push(['You can enter the '+SER[serI()].n,SNM().split(' ').pop(),'steam',`data-i="${k}"`,1]);break}
  if(!S.tpS&&S.races>12&&S.crew.some(canTrip))o.push(['Going away yourself? Send a driver on a trip','Have a look','trips',`data-i="${Math.max(0,S.crew.findIndex(c=>c!==cur()&&canTrip(c)))}"`,0]);
  if(canLaunch())o.push(['Space is open. Tiers 4, 5 and 6','Launch','ngcard','',1]);
@@ -129,13 +129,13 @@ function needs(){const o=[];if(!S)return o;const l=lvl(),tr=tutRow();if(tr)o.pus
  else if(!bb&&!nc&&S.crew.length>1&&anyBuy())o.push(['Better parts for your other cars','Upgrade cars','sheet','data-k="upall"',1]);
  else if(bb)o.push([bbN(bb)+(b2=>b2?'':', '+gSh(bb.g))(bb.full),money(bb.c),'qbuy',`data-p="${bb.p.id}"`,1]);
  if(S.crew.length>1&&(S.ng||S.crew.length<SEATS(l))&&cands().length&&S.cash>=feeOf(CBY[cands()[0]]))o.push([S.ng?CBY[cands()[0]].n+' is for hire':'A driver wants to sign with you','Meet them','tohire','',1]);
- const u=UPG.filter(u=>upShow(u)&&upC(u)<=S.cash&&(u.id!='gym'||S.crew.some(c=>DK.reduce((a,k)=>a+c.dr[k],0)/4<capOf(c)-6))).sort((a,b)=>upC(a)-upC(b))[0];if(!nc&&u&&l>=2&&(S.cash>=upC(u)*6||!bb&&!sv&&!(S.crew.length>1&&anyBuy())))o.push([u.n+', '+u.d.toLowerCase(),money(upC(u)),'upg',`data-i="${u.id}"`,0]);
+ const u=UPG.filter(u=>upShow(u)&&upC(u)<=S.cash&&(u.id!='gym'||S.crew.some(c=>DK.reduce((a,k)=>a+c.dr[k],0)/4<capOf(c)-6))).sort((a,b)=>upC(a)-upC(b))[0];const u1=!UPG.some(x=>upN(x.id))&&!bb;if(!nc&&u&&l>=2&&(u1||S.cash>=upC(u)*6||!bb&&!sv&&!(S.crew.length>1&&anyBuy())))o.push([u.n+', '+u.d.toLowerCase(),money(upC(u)),'upg',`data-i="${u.id}"`,u1?1:0]);
  {const i=S.crew.findIndex(c=>c.al&&c.al<5&&S.cash>=aCost(c)*1.3);if(!bb&&!nc&&i>=0)o.push([fn(S.crew[i].id)+' could earn more on auto, for '+money(aCost(S.crew[i])),'Raise','autoup',`data-i="${i}"`,0])}
  {const k=KITS.find(k=>!kit(k.id)&&S.cash>=k.c*1.4);if(k&&!nc&&S.races>6)o.push([k.n+', '+k.d.toLowerCase(),money(k.c),'kit',`data-i="${k.id}"`,0])}
  if(sv)o.push([(S.parts[sv.p.id]?'Saving to tune ':'Saving for ')+sv.p.n+(sv.full&&!S.parts[sv.p.id]?', fully tuned':''),money(sv.c),'tip',`data-s="${sv.p.slot}"`,0]);
  if(canUndo())o.push(['Changed your mind? Go back to your old garage','Undo','undo','',0]);
  /* biggest first: money waiting, then bosses, a new car, a real upgrade, a level, difficulty. Sponsors, small change and coaching wait their turn */
- const w=q=>{const a=q[2];if(q===tr)return-1;return{sres:0,tripin:1,bonuses:2,ngcard:3,showdown:4,procard:5,licence:5,join:6,seecars:q[4]?7:22,carfor:8,buyall:9,qbuy:big1(q)?9:15,sheet:/upall/.test(q[3])?(S.cash>=3*(b0?b0.c:1)?9:15):20,repup:10,diff:11,autoup:q[4]?12:17,auto:12,steam:12,trips:17,callout:13,two:14,tohire:14,fresh:q[4]?6:19,upg:16,kit:16,offer:18,coachf:21,tip:23,undo:24}[a]??20},big1=q=>!!bb&&bb.g>=.15;
+ const w=q=>{const a=q[2];if(q===tr)return-1;return{sres:0,tripin:1,bonuses:2,ngcard:3,showdown:4,procard:5,licence:5,join:6,seecars:q[4]?7:22,carfor:8,buyall:9,qbuy:big1(q)?9:15,sheet:/upall/.test(q[3])?(S.cash>=3*(b0?b0.c:1)?9:15):20,repup:10,diff:11,autoup:q[4]?12:17,auto:12,steam:12,trips:17,callout:13,two:14,tohire:14,fresh:q[4]?6:19,upg:q[4]?9:16,kit:16,offer:18,coachf:21,tip:23,undo:24}[a]??20},big1=q=>!!bb&&bb.g>=.15;
  return o.map((q,i)=>[w(q),i,q]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(q=>q[2])}
 /* which way to turn the difficulty, if either. Up only when you'd still have an even race */
 function diffTip(){const m=S.board&&S.board[0],d=S.diff||0;if(!m||!(S.cleared||STREETC.some(k=>S.owned[k])))return 0;if((S.bad||0)>=3&&d>-1)return-1;if((S.str||0)>=5&&d<1&&(L=>L.reduce((a,q)=>a+gap(applyDiff({...q},d+1)),0)/L.length>=0)(S.board))return 1;return 0}

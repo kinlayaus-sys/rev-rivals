@@ -26,7 +26,7 @@ function fixCrew(o){if(!o.crew||!o.crew.length){const c=mkCrew('robbie');if(o.dr
 const cur=()=>S.crew[S.act],fn=id=>CBY[id].n.split(' ')[0];
 /* what a driver brings to one race: pace, mistakes, tyre wear, late charge */
 /* pro cars are specialists, so their own kind of road is worth twice as much */
-const HOME=.035,homeOf=f=>f.cl==3?.075:HOME,homeK=(f,race)=>FRAMES[f]&&FRAMES[f].hm&&(FRAMES[f].hm==race.ty)?homeOf(FRAMES[f]):0;
+const HOME=.035,homeOf=f=>f.cl==3||S&&S.ng&&f.cl==2?.075:HOME,homeK=(f,race)=>FRAMES[f]&&FRAMES[f].hm&&(FRAMES[f].hm==race.ty)?homeOf(FRAMES[f]):0;
 /* second time round, the street gets blown away. That's the point of starting fresh */
 const RERUN=.05;
 function perk(c,race,f=S.frame){const d=CBY[c.id];return{m:1+(d.b&&d.ty.includes(race.ty)?d.b:0)+(100-FR0)*FRK+homeK(f,race)+((race.t||1)==1&&S.leg.runs&&!S.ng?RERUN:0),e:d.e||1,w:d.w||1,late:d.late||0}}
