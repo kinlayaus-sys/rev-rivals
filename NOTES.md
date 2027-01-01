@@ -150,3 +150,9 @@ He went through street and club in about 20 minutes with Skip: "too much cash an
 - First night: "Hand back the keys" goes on to the engine by itself. The "every finish pays" tip only shows when nothing is affordable. A rep up re-picks the race (S.bi=-1). The first room upgrade is suggested once there's no part worth buying.
 - Overdrive says what it does. Space Zero gets +3 (32.1) if you have Overdrive switched on, and Home says so. Tier 5 home road bonus 3.5% to 7.5%, same as pro cars.
 - Parked: one tier 5 cup split into technical and endurance halves, one team each (Dom). Hard pays last place about half as much again as Normal; could pay the bonus for a podium only.
+
+## v31, 1 Jan 2027: the phone on its side
+- Kyle: sideways was "horrible, the UI is just all over itself". Cause: a Pixel 8 is 915 wide sideways and the desktop layout started at 900 whatever the height. Desktop now also needs more than 520 of height (`WIDE()` and the media queries must agree).
+- Sideways: picture, cash, name and level on the left 42%, everything to tap on the right, tabs bottom right. Results: car and place left, money first on the right. All cards fill the right side with their buttons pinned.
+- Test at 915x360, 915x330, 915x290 (inside the Claude app), 740x320 and 915x170 (keyboard up), not just 860 wide.
+- UI critic (Mara): 2/10 before, 7/10 before her fixes. Her four broken items are fixed. Waiting on Kyle: dial and Nitro cover the car in the chase view, gap before Quit, training above the auto pay buttons, shorter pop-ups.
